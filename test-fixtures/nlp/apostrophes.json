@@ -1,0 +1,122 @@
+{
+  "id": "apostrophes",
+  "description": "直撇号 ' 与弯撇号 ' 混用；覆盖 contraction（it's、don't）与所有格（children's、James'）。",
+  "text": "It's a quiet morning. The children's books don't belong here. James' hat is old.",
+  "sentences": [
+    {
+      "text": "It's a quiet morning.",
+      "start": 0,
+      "end": 21
+    },
+    {
+      "text": "The children's books don't belong here.",
+      "start": 22,
+      "end": 61
+    },
+    {
+      "text": "James' hat is old.",
+      "start": 62,
+      "end": 80
+    }
+  ],
+  "tokens": [
+    {
+      "surface": "It's",
+      "start": 0,
+      "end": 4,
+      "lemma": "it is",
+      "pos": "PRON_VERB"
+    },
+    {
+      "surface": "a",
+      "start": 5,
+      "end": 6,
+      "lemma": "a",
+      "pos": "DET"
+    },
+    {
+      "surface": "quiet",
+      "start": 7,
+      "end": 12,
+      "lemma": "quiet",
+      "pos": "ADJ"
+    },
+    {
+      "surface": "morning.",
+      "start": 13,
+      "end": 21,
+      "lemma": "morning",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "The",
+      "start": 22,
+      "end": 25,
+      "lemma": "the",
+      "pos": "DET"
+    },
+    {
+      "surface": "children's",
+      "start": 26,
+      "end": 36,
+      "lemma": "child",
+      "pos": "NOUN_POS"
+    },
+    {
+      "surface": "books",
+      "start": 37,
+      "end": 42,
+      "lemma": "book",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "don't",
+      "start": 43,
+      "end": 48,
+      "lemma": "do not",
+      "pos": "VERB_NEG"
+    },
+    {
+      "surface": "belong",
+      "start": 49,
+      "end": 55,
+      "lemma": "belong",
+      "pos": "VERB"
+    },
+    {
+      "surface": "here.",
+      "start": 56,
+      "end": 61,
+      "lemma": "here",
+      "pos": "ADV"
+    },
+    {
+      "surface": "James'",
+      "start": 62,
+      "end": 68,
+      "lemma": "James",
+      "pos": "PROPN_POS"
+    },
+    {
+      "surface": "hat",
+      "start": 69,
+      "end": 72,
+      "lemma": "hat",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "is",
+      "start": 73,
+      "end": 75,
+      "lemma": "be",
+      "pos": "AUX"
+    },
+    {
+      "surface": "old.",
+      "start": 76,
+      "end": 80,
+      "lemma": "old",
+      "pos": "ADJ"
+    }
+  ]
+}

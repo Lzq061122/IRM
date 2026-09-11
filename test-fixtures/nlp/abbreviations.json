@@ -1,0 +1,94 @@
+{
+  "id": "abbreviations",
+  "description": "句末缩写 Mr.、e.g. 不应触发错误断句；整段应为 3 句。",
+  "text": "Mr. Smith went home. He was e.g. tired. We left.",
+  "sentences": [
+    {
+      "text": "Mr. Smith went home.",
+      "start": 0,
+      "end": 20
+    },
+    {
+      "text": "He was e.g. tired.",
+      "start": 21,
+      "end": 39
+    },
+    {
+      "text": "We left.",
+      "start": 40,
+      "end": 48
+    }
+  ],
+  "tokens": [
+    {
+      "surface": "Mr.",
+      "start": 0,
+      "end": 3,
+      "lemma": "Mr",
+      "pos": "NOUN_ABBR"
+    },
+    {
+      "surface": "Smith",
+      "start": 4,
+      "end": 9,
+      "lemma": "Smith",
+      "pos": "PROPN"
+    },
+    {
+      "surface": "went",
+      "start": 10,
+      "end": 14,
+      "lemma": "go",
+      "pos": "VERB"
+    },
+    {
+      "surface": "home.",
+      "start": 15,
+      "end": 20,
+      "lemma": "home",
+      "pos": "ADV"
+    },
+    {
+      "surface": "He",
+      "start": 21,
+      "end": 23,
+      "lemma": "he",
+      "pos": "PRON"
+    },
+    {
+      "surface": "was",
+      "start": 24,
+      "end": 27,
+      "lemma": "be",
+      "pos": "AUX"
+    },
+    {
+      "surface": "e.g.",
+      "start": 28,
+      "end": 32,
+      "lemma": "e.g.",
+      "pos": "ADV_ABBR"
+    },
+    {
+      "surface": "tired.",
+      "start": 33,
+      "end": 39,
+      "lemma": "tired",
+      "pos": "ADJ"
+    },
+    {
+      "surface": "We",
+      "start": 40,
+      "end": 42,
+      "lemma": "we",
+      "pos": "PRON"
+    },
+    {
+      "surface": "left.",
+      "start": 43,
+      "end": 48,
+      "lemma": "leave",
+      "pos": "VERB"
+    }
+  ]
+}

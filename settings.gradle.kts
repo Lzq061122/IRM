@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 rootProject.name = "IRM"
 include(":app")
 include(":core:domain")
+include(":core:text-processing")
+include(":test-fixtures")

@@ -1,0 +1,138 @@
+{
+  "generatedBy": "tools/make_fixtures.py",
+  "note": "每个 fixture 的相对路径、SHA-256、category 与预期行为。测试读取本文件做完整性/hash 校验。",
+  "fixtures": [
+    {
+      "path": "epub/epub3-reflowable.epub",
+      "category": "epub3",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "合法 EPUB3 重排样本，2 章原创短篇，含 nav 文档。",
+      "sha256": "49b47efb071d4a31d0a987221af22f3de5ae9f7dfe104e4378eb9644d899d966"
+    },
+    {
+      "path": "epub/epub2-reflowable.epub",
+      "category": "epub2",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "合法 EPUB2 样本，1 章原创田野笔记，含 NCX。",
+      "sha256": "25ac510d2f05177e172ffc69db54f6e37bdf8993baa919830d939e1de9df830d"
+    },
+    {
+      "path": "epub/fixed-layout.epub",
+      "category": "fixed-layout",
+      "expected": {
+        "status": "rejected",
+        "reason": "rendition:layout=pre-paginated，IRM 仅支持重排书"
+      },
+      "description": "fixed-layout 海报样本，应被 IRM 拒绝（断言预分页标记存在）。",
+      "sha256": "1d504fe9055e42be25390dcc4e8c54ca3f08043ec28a43de3cf585d334b6d714"
+    },
+    {
+      "path": "epub/complex-markup.epub",
+      "category": "epub3",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "合法 EPUB3，覆盖嵌套 span/em/strong、脚注与跨段落锚点。",
+      "sha256": "a7adb94a6358c62f11f4f4b1678f9c821abeaf5deac462a89869cc03587e6c17"
+    },
+    {
+      "path": "epub/corrupt-mimetype-wrong.epub",
+      "category": "corrupt-mimetype-wrong",
+      "expected": {
+        "status": "rejected",
+        "reason": "mimetype 内容非 application/epub+zip"
+      },
+      "description": "mimetype 内容错误，应被拒绝。",
+      "sha256": "109b221b1fe2d08f06805ec123d1d9d904cc632beda5fdea7a3ac438fccb823d"
+    },
+    {
+      "path": "epub/corrupt-mimetype-not-first.epub",
+      "category": "corrupt-mimetype-not-first",
+      "expected": {
+        "status": "rejected",
+        "reason": "mimetype 非压缩包首个文件"
+      },
+      "description": "mimetype 存在但非首个条目，应被拒绝。",
+      "sha256": "962f082bb82d8ba0d13e7e2de91fbc6bda7a2b4919cc70932e059f98f6500e2f"
+    },
+    {
+      "path": "epub/corrupt-missing-container.epub",
+      "category": "corrupt-missing-container",
+      "expected": {
+        "status": "rejected",
+        "reason": "缺少 META-INF/container.xml"
+      },
+      "description": "缺少 container.xml，应被拒绝。",
+      "sha256": "79d35d0b7caf98ad49c257627c879e98db249e860573729738acdd23b1df1b43"
+    },
+    {
+      "path": "epub/corrupt-opf-broken.epub",
+      "category": "corrupt-opf-broken",
+      "expected": {
+        "status": "rejected",
+        "reason": "OPF 不是合法 XML"
+      },
+      "description": "OPF 标签未闭合，解析应失败。",
+      "sha256": "170655e79ed70071920b905e21156e8b648f09fa28ca50c92534f0dcb5c9ae2b"
+    },
+    {
+      "path": "epub/corrupt-spine-missing.epub",
+      "category": "corrupt-spine-missing",
+      "expected": {
+        "status": "rejected",
+        "reason": "spine 指向不存在的资源"
+      },
+      "description": "spine 引用的 chapter2.xhtml 未出现在 zip 中。",
+      "sha256": "1f5a6b36240654c000d0e84ba44e576f27d5e8b44214059ebbdbf2ac30adae79"
+    },
+    {
+      "path": "nlp/apostrophes.json",
+      "category": "nlp-golden",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "直撇号 ' 与弯撇号 ' 混用；覆盖 contraction（it's、don't）与所有格（children's、James'）。",
+      "sha256": "a6e0f4b6d2401f4da1b07aac0f4fe0bcca979a8e94d89a398ad5665982cc9c3d"
+    },
+    {
+      "path": "nlp/hyphens.json",
+      "category": "nlp-golden",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "连字符两类：行末断词（re­ported，U+00AD 软连字符应被去掉，还原为 reported）与复合词（well-known 作为一个 token）。",
+      "sha256": "d813af49ba90c699201a71c1716e6c71e7c8e7b25c853b8d7c77c4a7c1e5eb64"
+    },
+    {
+      "path": "nlp/abbreviations.json",
+      "category": "nlp-golden",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "句末缩写 Mr.、e.g. 不应触发错误断句；整段应为 3 句。",
+      "sha256": "545825eaf2756a3793244797fc5a03c4845b591095656363a5bb3a6394e58e9f"
+    },
+    {
+      "path": "nlp/unicode.json",
+      "category": "nlp-golden",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "Unicode：非 ASCII 空格（U+00A0 不换行空格）与重音字母（café、naïve、résumé）。token 偏移需精确包含 NBSP。",
+      "sha256": "6fdc89ff1027199a1f2782d5d9ce5fc1c5ed9d8b93dcb182de593dfff4950476"
+    },
+    {
+      "path": "nlp/long_sentence.json",
+      "category": "nlp-golden",
+      "expected": {
+        "status": "ready"
+      },
+      "description": "超长单句（仅末尾一个句号），用于触发分词/断句的 fallback 路径；期望整段解析为 1 个句子。lemma 仅作近似（小写），本 fixture 重点在句子边界。",
+      "sha256": "8b4e181a398f78a196a78451d8f24ba6bbf98ba60fb953f3da9ee96ebe048ccb"
+    }
+  ]
+}

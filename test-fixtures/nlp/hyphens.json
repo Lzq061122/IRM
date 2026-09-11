@@ -1,0 +1,56 @@
+{
+  "id": "hyphens",
+  "description": "连字符两类：行末断词（re­ported，U+00AD 软连字符应被去掉，还原为 reported）与复合词（well-known 作为一个 token）。",
+  "text": "The captain re­ported the well-known signal.",
+  "sentences": [
+    {
+      "text": "The captain re­ported the well-known signal.",
+      "start": 0,
+      "end": 44
+    }
+  ],
+  "tokens": [
+    {
+      "surface": "The",
+      "start": 0,
+      "end": 3,
+      "lemma": "the",
+      "pos": "DET"
+    },
+    {
+      "surface": "captain",
+      "start": 4,
+      "end": 11,
+      "lemma": "captain",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "reported",
+      "start": 12,
+      "end": 21,
+      "lemma": "report",
+      "pos": "VERB"
+    },
+    {
+      "surface": "the",
+      "start": 22,
+      "end": 25,
+      "lemma": "the",
+      "pos": "DET"
+    },
+    {
+      "surface": "well-known",
+      "start": 26,
+      "end": 36,
+      "lemma": "well-known",
+      "pos": "ADJ"
+    },
+    {
+      "surface": "signal.",
+      "start": 37,
+      "end": 44,
+      "lemma": "signal",
+      "pos": "NOUN"
+    }
+  ]
+}

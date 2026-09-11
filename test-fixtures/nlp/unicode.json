@@ -1,0 +1,82 @@
+{
+  "id": "unicode",
+  "description": "Unicode：非 ASCII 空格（U+00A0 不换行空格）与重音字母（café、naïve、résumé）。token 偏移需精确包含 NBSP。",
+  "text": "The café serves naïve résumé clients. We counted 100 birds.",
+  "sentences": [
+    {
+      "text": "The café serves naïve résumé clients.",
+      "start": 0,
+      "end": 37
+    },
+    {
+      "text": "We counted 100 birds.",
+      "start": 38,
+      "end": 59
+    }
+  ],
+  "tokens": [
+    {
+      "surface": "The",
+      "start": 0,
+      "end": 3,
+      "lemma": "the",
+      "pos": "DET"
+    },
+    {
+      "surface": "café",
+      "start": 4,
+      "end": 8,
+      "lemma": "café",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "serves",
+      "start": 9,
+      "end": 15,
+      "lemma": "serve",
+      "pos": "VERB"
+    },
+    {
+      "surface": "naïve",
+      "start": 16,
+      "end": 21,
+      "lemma": "naïve",
+      "pos": "ADJ"
+    },
+    {
+      "surface": "résumé",
+      "start": 22,
+      "end": 28,
+      "lemma": "résumé",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "clients.",
+      "start": 29,
+      "end": 37,
+      "lemma": "client",
+      "pos": "NOUN"
+    },
+    {
+      "surface": "We",
+      "start": 38,
+      "end": 40,
+      "lemma": "we",
+      "pos": "PRON"
+    },
+    {
+      "surface": "counted",
+      "start": 41,
+      "end": 48,
+      "lemma": "count",
+      "pos": "VERB"
+    },
+    {
+      "surface": "100 birds.",
+      "start": 49,
+      "end": 59,
+      "lemma": "100 birds",
+      "pos": "NUM_NOUN"
+    }
+  ]
+}

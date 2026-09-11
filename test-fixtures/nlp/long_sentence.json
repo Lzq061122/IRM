@@ -1,0 +1,693 @@
+{
+  "id": "long_sentence",
+  "description": "超长单句（仅末尾一个句号），用于触发分词/断句的 fallback 路径；期望整段解析为 1 个句子。lemma 仅作近似（小写），本 fixture 重点在句子边界。",
+  "text": "Although the small museum closed its doors for the winter the curator still walked the empty halls each morning and although the visitors had gone she recorded the temperature of every room and although the letters had stopped arriving she answered each one in her head and although the clock on the stair had fallen silent she wound it anyway and although the garden beyond the window turned to frost she kept the lamp beside the desk burning and although the town forgot the little building she remembered every face that had ever paused before the glass.",
+  "sentences": [
+    {
+      "text": "Although the small museum closed its doors for the winter the curator still walked the empty halls each morning and although the visitors had gone she recorded the temperature of every room and although the letters had stopped arriving she answered each one in her head and although the clock on the stair had fallen silent she wound it anyway and although the garden beyond the window turned to frost she kept the lamp beside the desk burning and although the town forgot the little building she remembered every face that had ever paused before the glass.",
+      "start": 0,
+      "end": 557
+    }
+  ],
+  "tokens": [
+    {
+      "surface": "Although",
+      "start": 0,
+      "end": 8,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 9,
+      "end": 12,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "small",
+      "start": 13,
+      "end": 18,
+      "lemma": "small",
+      "pos": "WORD"
+    },
+    {
+      "surface": "museum",
+      "start": 19,
+      "end": 25,
+      "lemma": "museum",
+      "pos": "WORD"
+    },
+    {
+      "surface": "closed",
+      "start": 26,
+      "end": 32,
+      "lemma": "closed",
+      "pos": "WORD"
+    },
+    {
+      "surface": "its",
+      "start": 33,
+      "end": 36,
+      "lemma": "its",
+      "pos": "WORD"
+    },
+    {
+      "surface": "doors",
+      "start": 37,
+      "end": 42,
+      "lemma": "doors",
+      "pos": "WORD"
+    },
+    {
+      "surface": "for",
+      "start": 43,
+      "end": 46,
+      "lemma": "for",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 47,
+      "end": 50,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "winter",
+      "start": 51,
+      "end": 57,
+      "lemma": "winter",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 58,
+      "end": 61,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "curator",
+      "start": 62,
+      "end": 69,
+      "lemma": "curator",
+      "pos": "WORD"
+    },
+    {
+      "surface": "still",
+      "start": 70,
+      "end": 75,
+      "lemma": "still",
+      "pos": "WORD"
+    },
+    {
+      "surface": "walked",
+      "start": 76,
+      "end": 82,
+      "lemma": "walked",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 83,
+      "end": 86,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "empty",
+      "start": 87,
+      "end": 92,
+      "lemma": "empty",
+      "pos": "WORD"
+    },
+    {
+      "surface": "halls",
+      "start": 93,
+      "end": 98,
+      "lemma": "halls",
+      "pos": "WORD"
+    },
+    {
+      "surface": "each",
+      "start": 99,
+      "end": 103,
+      "lemma": "each",
+      "pos": "WORD"
+    },
+    {
+      "surface": "morning",
+      "start": 104,
+      "end": 111,
+      "lemma": "morning",
+      "pos": "WORD"
+    },
+    {
+      "surface": "and",
+      "start": 112,
+      "end": 115,
+      "lemma": "and",
+      "pos": "WORD"
+    },
+    {
+      "surface": "although",
+      "start": 116,
+      "end": 124,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 125,
+      "end": 128,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "visitors",
+      "start": 129,
+      "end": 137,
+      "lemma": "visitors",
+      "pos": "WORD"
+    },
+    {
+      "surface": "had",
+      "start": 138,
+      "end": 141,
+      "lemma": "had",
+      "pos": "WORD"
+    },
+    {
+      "surface": "gone",
+      "start": 142,
+      "end": 146,
+      "lemma": "gone",
+      "pos": "WORD"
+    },
+    {
+      "surface": "she",
+      "start": 147,
+      "end": 150,
+      "lemma": "she",
+      "pos": "WORD"
+    },
+    {
+      "surface": "recorded",
+      "start": 151,
+      "end": 159,
+      "lemma": "recorded",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 160,
+      "end": 163,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "temperature",
+      "start": 164,
+      "end": 175,
+      "lemma": "temperature",
+      "pos": "WORD"
+    },
+    {
+      "surface": "of",
+      "start": 176,
+      "end": 178,
+      "lemma": "of",
+      "pos": "WORD"
+    },
+    {
+      "surface": "every",
+      "start": 179,
+      "end": 184,
+      "lemma": "every",
+      "pos": "WORD"
+    },
+    {
+      "surface": "room",
+      "start": 185,
+      "end": 189,
+      "lemma": "room",
+      "pos": "WORD"
+    },
+    {
+      "surface": "and",
+      "start": 190,
+      "end": 193,
+      "lemma": "and",
+      "pos": "WORD"
+    },
+    {
+      "surface": "although",
+      "start": 194,
+      "end": 202,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 203,
+      "end": 206,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "letters",
+      "start": 207,
+      "end": 214,
+      "lemma": "letters",
+      "pos": "WORD"
+    },
+    {
+      "surface": "had",
+      "start": 215,
+      "end": 218,
+      "lemma": "had",
+      "pos": "WORD"
+    },
+    {
+      "surface": "stopped",
+      "start": 219,
+      "end": 226,
+      "lemma": "stopped",
+      "pos": "WORD"
+    },
+    {
+      "surface": "arriving",
+      "start": 227,
+      "end": 235,
+      "lemma": "arriving",
+      "pos": "WORD"
+    },
+    {
+      "surface": "she",
+      "start": 236,
+      "end": 239,
+      "lemma": "she",
+      "pos": "WORD"
+    },
+    {
+      "surface": "answered",
+      "start": 240,
+      "end": 248,
+      "lemma": "answered",
+      "pos": "WORD"
+    },
+    {
+      "surface": "each",
+      "start": 249,
+      "end": 253,
+      "lemma": "each",
+      "pos": "WORD"
+    },
+    {
+      "surface": "one",
+      "start": 254,
+      "end": 257,
+      "lemma": "one",
+      "pos": "WORD"
+    },
+    {
+      "surface": "in",
+      "start": 258,
+      "end": 260,
+      "lemma": "in",
+      "pos": "WORD"
+    },
+    {
+      "surface": "her",
+      "start": 261,
+      "end": 264,
+      "lemma": "her",
+      "pos": "WORD"
+    },
+    {
+      "surface": "head",
+      "start": 265,
+      "end": 269,
+      "lemma": "head",
+      "pos": "WORD"
+    },
+    {
+      "surface": "and",
+      "start": 270,
+      "end": 273,
+      "lemma": "and",
+      "pos": "WORD"
+    },
+    {
+      "surface": "although",
+      "start": 274,
+      "end": 282,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 283,
+      "end": 286,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "clock",
+      "start": 287,
+      "end": 292,
+      "lemma": "clock",
+      "pos": "WORD"
+    },
+    {
+      "surface": "on",
+      "start": 293,
+      "end": 295,
+      "lemma": "on",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 296,
+      "end": 299,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "stair",
+      "start": 300,
+      "end": 305,
+      "lemma": "stair",
+      "pos": "WORD"
+    },
+    {
+      "surface": "had",
+      "start": 306,
+      "end": 309,
+      "lemma": "had",
+      "pos": "WORD"
+    },
+    {
+      "surface": "fallen",
+      "start": 310,
+      "end": 316,
+      "lemma": "fallen",
+      "pos": "WORD"
+    },
+    {
+      "surface": "silent",
+      "start": 317,
+      "end": 323,
+      "lemma": "silent",
+      "pos": "WORD"
+    },
+    {
+      "surface": "she",
+      "start": 324,
+      "end": 327,
+      "lemma": "she",
+      "pos": "WORD"
+    },
+    {
+      "surface": "wound",
+      "start": 328,
+      "end": 333,
+      "lemma": "wound",
+      "pos": "WORD"
+    },
+    {
+      "surface": "it",
+      "start": 334,
+      "end": 336,
+      "lemma": "it",
+      "pos": "WORD"
+    },
+    {
+      "surface": "anyway",
+      "start": 337,
+      "end": 343,
+      "lemma": "anyway",
+      "pos": "WORD"
+    },
+    {
+      "surface": "and",
+      "start": 344,
+      "end": 347,
+      "lemma": "and",
+      "pos": "WORD"
+    },
+    {
+      "surface": "although",
+      "start": 348,
+      "end": 356,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 357,
+      "end": 360,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "garden",
+      "start": 361,
+      "end": 367,
+      "lemma": "garden",
+      "pos": "WORD"
+    },
+    {
+      "surface": "beyond",
+      "start": 368,
+      "end": 374,
+      "lemma": "beyond",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 375,
+      "end": 378,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "window",
+      "start": 379,
+      "end": 385,
+      "lemma": "window",
+      "pos": "WORD"
+    },
+    {
+      "surface": "turned",
+      "start": 386,
+      "end": 392,
+      "lemma": "turned",
+      "pos": "WORD"
+    },
+    {
+      "surface": "to",
+      "start": 393,
+      "end": 395,
+      "lemma": "to",
+      "pos": "WORD"
+    },
+    {
+      "surface": "frost",
+      "start": 396,
+      "end": 401,
+      "lemma": "frost",
+      "pos": "WORD"
+    },
+    {
+      "surface": "she",
+      "start": 402,
+      "end": 405,
+      "lemma": "she",
+      "pos": "WORD"
+    },
+    {
+      "surface": "kept",
+      "start": 406,
+      "end": 410,
+      "lemma": "kept",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 411,
+      "end": 414,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "lamp",
+      "start": 415,
+      "end": 419,
+      "lemma": "lamp",
+      "pos": "WORD"
+    },
+    {
+      "surface": "beside",
+      "start": 420,
+      "end": 426,
+      "lemma": "beside",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 427,
+      "end": 430,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "desk",
+      "start": 431,
+      "end": 435,
+      "lemma": "desk",
+      "pos": "WORD"
+    },
+    {
+      "surface": "burning",
+      "start": 436,
+      "end": 443,
+      "lemma": "burning",
+      "pos": "WORD"
+    },
+    {
+      "surface": "and",
+      "start": 444,
+      "end": 447,
+      "lemma": "and",
+      "pos": "WORD"
+    },
+    {
+      "surface": "although",
+      "start": 448,
+      "end": 456,
+      "lemma": "although",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 457,
+      "end": 460,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "town",
+      "start": 461,
+      "end": 465,
+      "lemma": "town",
+      "pos": "WORD"
+    },
+    {
+      "surface": "forgot",
+      "start": 466,
+      "end": 472,
+      "lemma": "forgot",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 473,
+      "end": 476,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "little",
+      "start": 477,
+      "end": 483,
+      "lemma": "little",
+      "pos": "WORD"
+    },
+    {
+      "surface": "building",
+      "start": 484,
+      "end": 492,
+      "lemma": "building",
+      "pos": "WORD"
+    },
+    {
+      "surface": "she",
+      "start": 493,
+      "end": 496,
+      "lemma": "she",
+      "pos": "WORD"
+    },
+    {
+      "surface": "remembered",
+      "start": 497,
+      "end": 507,
+      "lemma": "remembered",
+      "pos": "WORD"
+    },
+    {
+      "surface": "every",
+      "start": 508,
+      "end": 513,
+      "lemma": "every",
+      "pos": "WORD"
+    },
+    {
+      "surface": "face",
+      "start": 514,
+      "end": 518,
+      "lemma": "face",
+      "pos": "WORD"
+    },
+    {
+      "surface": "that",
+      "start": 519,
+      "end": 523,
+      "lemma": "that",
+      "pos": "WORD"
+    },
+    {
+      "surface": "had",
+      "start": 524,
+      "end": 527,
+      "lemma": "had",
+      "pos": "WORD"
+    },
+    {
+      "surface": "ever",
+      "start": 528,
+      "end": 532,
+      "lemma": "ever",
+      "pos": "WORD"
+    },
+    {
+      "surface": "paused",
+      "start": 533,
+      "end": 539,
+      "lemma": "paused",
+      "pos": "WORD"
+    },
+    {
+      "surface": "before",
+      "start": 540,
+      "end": 546,
+      "lemma": "before",
+      "pos": "WORD"
+    },
+    {
+      "surface": "the",
+      "start": 547,
+      "end": 550,
+      "lemma": "the",
+      "pos": "WORD"
+    },
+    {
+      "surface": "glass.",
+      "start": 551,
+      "end": 557,
+      "lemma": "glass.",
+      "pos": "WORD"
+    }
+  ]
+}
