@@ -1,0 +1,1843 @@
+{
+  "_meta": {
+    "description": "IRM-011 独立 gold 语料：gold 依据英语语言事实标注，不依赖实现资源表。",
+    "categories": {
+      "hard": "难例/反例/歧义/OOV/专有名词/撇号连字符",
+      "regular": "规则变形且 base lemma 在词表",
+      "base": "原形即 lemma（w==l）"
+    },
+    "size": 366
+  },
+  "entries": [
+    {
+      "w": "saw",
+      "l": "saw",
+      "cat": "hard"
+    },
+    {
+      "w": "left",
+      "l": "left",
+      "cat": "hard"
+    },
+    {
+      "w": "lay",
+      "l": "lay",
+      "cat": "hard"
+    },
+    {
+      "w": "reading",
+      "l": "reading",
+      "cat": "hard"
+    },
+    {
+      "w": "is",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "am",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "are",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "was",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "were",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "been",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "being",
+      "l": "be",
+      "cat": "hard"
+    },
+    {
+      "w": "better",
+      "l": "good",
+      "cat": "hard"
+    },
+    {
+      "w": "best",
+      "l": "good",
+      "cat": "hard"
+    },
+    {
+      "w": "worse",
+      "l": "bad",
+      "cat": "hard"
+    },
+    {
+      "w": "worst",
+      "l": "bad",
+      "cat": "hard"
+    },
+    {
+      "w": "caress",
+      "l": "caress",
+      "cat": "hard"
+    },
+    {
+      "w": "probe",
+      "l": "probe",
+      "cat": "hard"
+    },
+    {
+      "w": "general",
+      "l": "general",
+      "cat": "hard"
+    },
+    {
+      "w": "machine",
+      "l": "machine",
+      "cat": "hard"
+    },
+    {
+      "w": "orange",
+      "l": "orange",
+      "cat": "hard"
+    },
+    {
+      "w": "news",
+      "l": "news",
+      "cat": "hard"
+    },
+    {
+      "w": "goods",
+      "l": "goods",
+      "cat": "hard"
+    },
+    {
+      "w": "analysis",
+      "l": "analysis",
+      "cat": "hard"
+    },
+    {
+      "w": "address",
+      "l": "address",
+      "cat": "hard"
+    },
+    {
+      "w": "success",
+      "l": "success",
+      "cat": "hard"
+    },
+    {
+      "w": "glass",
+      "l": "glass",
+      "cat": "hard"
+    },
+    {
+      "w": "class",
+      "l": "class",
+      "cat": "hard"
+    },
+    {
+      "w": "grass",
+      "l": "grass",
+      "cat": "hard"
+    },
+    {
+      "w": "cross",
+      "l": "cross",
+      "cat": "hard"
+    },
+    {
+      "w": "boss",
+      "l": "boss",
+      "cat": "hard"
+    },
+    {
+      "w": "dress",
+      "l": "dress",
+      "cat": "hard"
+    },
+    {
+      "w": "guess",
+      "l": "guess",
+      "cat": "hard"
+    },
+    {
+      "w": "kiss",
+      "l": "kiss",
+      "cat": "hard"
+    },
+    {
+      "w": "miss",
+      "l": "miss",
+      "cat": "hard"
+    },
+    {
+      "w": "loss",
+      "l": "loss",
+      "cat": "hard"
+    },
+    {
+      "w": "mass",
+      "l": "mass",
+      "cat": "hard"
+    },
+    {
+      "w": "pass",
+      "l": "pass",
+      "cat": "hard"
+    },
+    {
+      "w": "plus",
+      "l": "plus",
+      "cat": "hard"
+    },
+    {
+      "w": "bus",
+      "l": "bus",
+      "cat": "hard"
+    },
+    {
+      "w": "gas",
+      "l": "gas",
+      "cat": "hard"
+    },
+    {
+      "w": "yes",
+      "l": "yes",
+      "cat": "hard"
+    },
+    {
+      "w": "this",
+      "l": "this",
+      "cat": "hard"
+    },
+    {
+      "w": "series",
+      "l": "series",
+      "cat": "hard"
+    },
+    {
+      "w": "species",
+      "l": "species",
+      "cat": "hard"
+    },
+    {
+      "w": "means",
+      "l": "means",
+      "cat": "hard"
+    },
+    {
+      "w": "children",
+      "l": "child",
+      "cat": "hard"
+    },
+    {
+      "w": "mice",
+      "l": "mouse",
+      "cat": "hard"
+    },
+    {
+      "w": "men",
+      "l": "man",
+      "cat": "hard"
+    },
+    {
+      "w": "women",
+      "l": "woman",
+      "cat": "hard"
+    },
+    {
+      "w": "people",
+      "l": "person",
+      "cat": "hard"
+    },
+    {
+      "w": "feet",
+      "l": "foot",
+      "cat": "hard"
+    },
+    {
+      "w": "teeth",
+      "l": "tooth",
+      "cat": "hard"
+    },
+    {
+      "w": "geese",
+      "l": "goose",
+      "cat": "hard"
+    },
+    {
+      "w": "oxen",
+      "l": "ox",
+      "cat": "hard"
+    },
+    {
+      "w": "lice",
+      "l": "louse",
+      "cat": "hard"
+    },
+    {
+      "w": "criteria",
+      "l": "criterion",
+      "cat": "hard"
+    },
+    {
+      "w": "phenomena",
+      "l": "phenomenon",
+      "cat": "hard"
+    },
+    {
+      "w": "analyses",
+      "l": "analysis",
+      "cat": "hard"
+    },
+    {
+      "w": "theses",
+      "l": "thesis",
+      "cat": "hard"
+    },
+    {
+      "w": "crises",
+      "l": "crisis",
+      "cat": "hard"
+    },
+    {
+      "w": "bases",
+      "l": "basis",
+      "cat": "hard"
+    },
+    {
+      "w": "axes",
+      "l": "axis",
+      "cat": "hard"
+    },
+    {
+      "w": "indices",
+      "l": "index",
+      "cat": "hard"
+    },
+    {
+      "w": "heroes",
+      "l": "hero",
+      "cat": "hard"
+    },
+    {
+      "w": "tomatoes",
+      "l": "tomato",
+      "cat": "hard"
+    },
+    {
+      "w": "potatoes",
+      "l": "potato",
+      "cat": "hard"
+    },
+    {
+      "w": "books",
+      "l": "book",
+      "cat": "hard"
+    },
+    {
+      "w": "buses",
+      "l": "bus",
+      "cat": "hard"
+    },
+    {
+      "w": "children's",
+      "l": "child",
+      "cat": "hard"
+    },
+    {
+      "w": "James'",
+      "l": "James",
+      "cat": "hard"
+    },
+    {
+      "w": "cats",
+      "l": "cat",
+      "cat": "hard"
+    },
+    {
+      "w": "dogs",
+      "l": "dog",
+      "cat": "hard"
+    },
+    {
+      "w": "boxes",
+      "l": "box",
+      "cat": "hard"
+    },
+    {
+      "w": "churches",
+      "l": "church",
+      "cat": "hard"
+    },
+    {
+      "w": "babies",
+      "l": "baby",
+      "cat": "hard"
+    },
+    {
+      "w": "parties",
+      "l": "party",
+      "cat": "hard"
+    },
+    {
+      "w": "leaves",
+      "l": "leaf",
+      "cat": "hard"
+    },
+    {
+      "w": "knives",
+      "l": "knife",
+      "cat": "hard"
+    },
+    {
+      "w": "wolves",
+      "l": "wolf",
+      "cat": "hard"
+    },
+    {
+      "w": "shelves",
+      "l": "shelf",
+      "cat": "hard"
+    },
+    {
+      "w": "wives",
+      "l": "wife",
+      "cat": "hard"
+    },
+    {
+      "w": "lives",
+      "l": "life",
+      "cat": "hard"
+    },
+    {
+      "w": "walked",
+      "l": "walk",
+      "cat": "hard"
+    },
+    {
+      "w": "talked",
+      "l": "talk",
+      "cat": "hard"
+    },
+    {
+      "w": "loved",
+      "l": "love",
+      "cat": "hard"
+    },
+    {
+      "w": "needed",
+      "l": "need",
+      "cat": "hard"
+    },
+    {
+      "w": "planned",
+      "l": "plan",
+      "cat": "hard"
+    },
+    {
+      "w": "stopped",
+      "l": "stop",
+      "cat": "hard"
+    },
+    {
+      "w": "preferred",
+      "l": "prefer",
+      "cat": "hard"
+    },
+    {
+      "w": "occurred",
+      "l": "occur",
+      "cat": "hard"
+    },
+    {
+      "w": "admitted",
+      "l": "admit",
+      "cat": "hard"
+    },
+    {
+      "w": "permitted",
+      "l": "permit",
+      "cat": "hard"
+    },
+    {
+      "w": "traveled",
+      "l": "travel",
+      "cat": "hard"
+    },
+    {
+      "w": "carried",
+      "l": "carry",
+      "cat": "hard"
+    },
+    {
+      "w": "tried",
+      "l": "try",
+      "cat": "hard"
+    },
+    {
+      "w": "cried",
+      "l": "cry",
+      "cat": "hard"
+    },
+    {
+      "w": "studied",
+      "l": "study",
+      "cat": "hard"
+    },
+    {
+      "w": "copied",
+      "l": "copy",
+      "cat": "hard"
+    },
+    {
+      "w": "running",
+      "l": "run",
+      "cat": "hard"
+    },
+    {
+      "w": "swimming",
+      "l": "swim",
+      "cat": "hard"
+    },
+    {
+      "w": "stopping",
+      "l": "stop",
+      "cat": "hard"
+    },
+    {
+      "w": "beginning",
+      "l": "begin",
+      "cat": "hard"
+    },
+    {
+      "w": "getting",
+      "l": "get",
+      "cat": "hard"
+    },
+    {
+      "w": "forgetting",
+      "l": "forget",
+      "cat": "hard"
+    },
+    {
+      "w": "making",
+      "l": "make",
+      "cat": "hard"
+    },
+    {
+      "w": "taking",
+      "l": "take",
+      "cat": "hard"
+    },
+    {
+      "w": "writing",
+      "l": "write",
+      "cat": "hard"
+    },
+    {
+      "w": "coming",
+      "l": "come",
+      "cat": "hard"
+    },
+    {
+      "w": "seeing",
+      "l": "see",
+      "cat": "hard"
+    },
+    {
+      "w": "faster",
+      "l": "fast",
+      "cat": "hard"
+    },
+    {
+      "w": "bigger",
+      "l": "big",
+      "cat": "hard"
+    },
+    {
+      "w": "happier",
+      "l": "happy",
+      "cat": "hard"
+    },
+    {
+      "w": "easier",
+      "l": "easy",
+      "cat": "hard"
+    },
+    {
+      "w": "largest",
+      "l": "large",
+      "cat": "hard"
+    },
+    {
+      "w": "smallest",
+      "l": "small",
+      "cat": "hard"
+    },
+    {
+      "w": "redder",
+      "l": "red",
+      "cat": "hard"
+    },
+    {
+      "w": "hotter",
+      "l": "hot",
+      "cat": "hard"
+    },
+    {
+      "w": "thinner",
+      "l": "thin",
+      "cat": "hard"
+    },
+    {
+      "w": "simpler",
+      "l": "simple",
+      "cat": "hard"
+    },
+    {
+      "w": "stronger",
+      "l": "strong",
+      "cat": "hard"
+    },
+    {
+      "w": "weaker",
+      "l": "weak",
+      "cat": "hard"
+    },
+    {
+      "w": "farther",
+      "l": "far",
+      "cat": "hard"
+    },
+    {
+      "w": "further",
+      "l": "far",
+      "cat": "hard"
+    },
+    {
+      "w": "elder",
+      "l": "old",
+      "cat": "hard"
+    },
+    {
+      "w": "eldest",
+      "l": "old",
+      "cat": "hard"
+    },
+    {
+      "w": "later",
+      "l": "late",
+      "cat": "hard"
+    },
+    {
+      "w": "latest",
+      "l": "late",
+      "cat": "hard"
+    },
+    {
+      "w": "earlier",
+      "l": "early",
+      "cat": "hard"
+    },
+    {
+      "w": "earliest",
+      "l": "early",
+      "cat": "hard"
+    },
+    {
+      "w": "nearer",
+      "l": "near",
+      "cat": "hard"
+    },
+    {
+      "w": "nearest",
+      "l": "near",
+      "cat": "hard"
+    },
+    {
+      "w": "fewer",
+      "l": "few",
+      "cat": "hard"
+    },
+    {
+      "w": "youngest",
+      "l": "young",
+      "cat": "hard"
+    },
+    {
+      "w": "quixotic",
+      "l": "quixotic",
+      "cat": "hard"
+    },
+    {
+      "w": "unfriend",
+      "l": "unfriend",
+      "cat": "hard"
+    },
+    {
+      "w": "emoji",
+      "l": "emoji",
+      "cat": "hard"
+    },
+    {
+      "w": "blogged",
+      "l": "blog",
+      "cat": "hard"
+    },
+    {
+      "w": "tweeted",
+      "l": "tweet",
+      "cat": "hard"
+    },
+    {
+      "w": "London",
+      "l": "London",
+      "cat": "hard"
+    },
+    {
+      "w": "James",
+      "l": "James",
+      "cat": "hard"
+    },
+    {
+      "w": "Shakespeare",
+      "l": "Shakespeare",
+      "cat": "hard"
+    },
+    {
+      "w": "England",
+      "l": "England",
+      "cat": "hard"
+    },
+    {
+      "w": "Google",
+      "l": "Google",
+      "cat": "hard"
+    },
+    {
+      "w": "Christmas",
+      "l": "Christmas",
+      "cat": "hard"
+    },
+    {
+      "w": "well-known",
+      "l": "well-known",
+      "cat": "hard"
+    },
+    {
+      "w": "don't",
+      "l": "do",
+      "cat": "hard"
+    },
+    {
+      "w": "it's",
+      "l": "it",
+      "cat": "hard"
+    },
+    {
+      "w": "y'all",
+      "l": "y'all",
+      "cat": "hard"
+    },
+    {
+      "w": "you're",
+      "l": "you",
+      "cat": "hard"
+    },
+    {
+      "w": "we're",
+      "l": "we",
+      "cat": "hard"
+    },
+    {
+      "w": "they're",
+      "l": "they",
+      "cat": "hard"
+    },
+    {
+      "w": "I'm",
+      "l": "i",
+      "cat": "hard"
+    },
+    {
+      "w": "can't",
+      "l": "can",
+      "cat": "hard"
+    },
+    {
+      "w": "won't",
+      "l": "will",
+      "cat": "hard"
+    },
+    {
+      "w": "shouldn't",
+      "l": "should",
+      "cat": "hard"
+    },
+    {
+      "w": "couldn't",
+      "l": "could",
+      "cat": "hard"
+    },
+    {
+      "w": "wouldn't",
+      "l": "would",
+      "cat": "hard"
+    },
+    {
+      "w": "o'clock",
+      "l": "o'clock",
+      "cat": "hard"
+    },
+    {
+      "w": "identified",
+      "l": "identify",
+      "cat": "hard"
+    },
+    {
+      "w": "modified",
+      "l": "modify",
+      "cat": "hard"
+    },
+    {
+      "w": "satisfied",
+      "l": "satisfy",
+      "cat": "hard"
+    },
+    {
+      "w": "identifying",
+      "l": "identify",
+      "cat": "hard"
+    },
+    {
+      "w": "talks",
+      "l": "talk",
+      "cat": "regular"
+    },
+    {
+      "w": "looks",
+      "l": "look",
+      "cat": "regular"
+    },
+    {
+      "w": "works",
+      "l": "work",
+      "cat": "regular"
+    },
+    {
+      "w": "starts",
+      "l": "start",
+      "cat": "regular"
+    },
+    {
+      "w": "learns",
+      "l": "learn",
+      "cat": "regular"
+    },
+    {
+      "w": "happens",
+      "l": "happen",
+      "cat": "regular"
+    },
+    {
+      "w": "develops",
+      "l": "develop",
+      "cat": "regular"
+    },
+    {
+      "w": "provides",
+      "l": "provide",
+      "cat": "regular"
+    },
+    {
+      "w": "includes",
+      "l": "include",
+      "cat": "regular"
+    },
+    {
+      "w": "considers",
+      "l": "consider",
+      "cat": "regular"
+    },
+    {
+      "w": "represents",
+      "l": "represent",
+      "cat": "regular"
+    },
+    {
+      "w": "occurs",
+      "l": "occur",
+      "cat": "regular"
+    },
+    {
+      "w": "refers",
+      "l": "refer",
+      "cat": "regular"
+    },
+    {
+      "w": "admits",
+      "l": "admit",
+      "cat": "regular"
+    },
+    {
+      "w": "permits",
+      "l": "permit",
+      "cat": "regular"
+    },
+    {
+      "w": "travels",
+      "l": "travel",
+      "cat": "regular"
+    },
+    {
+      "w": "smiles",
+      "l": "smile",
+      "cat": "regular"
+    },
+    {
+      "w": "dances",
+      "l": "dance",
+      "cat": "regular"
+    },
+    {
+      "w": "bakes",
+      "l": "bake",
+      "cat": "regular"
+    },
+    {
+      "w": "races",
+      "l": "race",
+      "cat": "regular"
+    },
+    {
+      "w": "faces",
+      "l": "face",
+      "cat": "regular"
+    },
+    {
+      "w": "places",
+      "l": "place",
+      "cat": "regular"
+    },
+    {
+      "w": "hopes",
+      "l": "hope",
+      "cat": "regular"
+    },
+    {
+      "w": "likes",
+      "l": "like",
+      "cat": "regular"
+    },
+    {
+      "w": "hates",
+      "l": "hate",
+      "cat": "regular"
+    },
+    {
+      "w": "dates",
+      "l": "date",
+      "cat": "regular"
+    },
+    {
+      "w": "lines",
+      "l": "line",
+      "cat": "regular"
+    },
+    {
+      "w": "cases",
+      "l": "case",
+      "cat": "regular"
+    },
+    {
+      "w": "phases",
+      "l": "phase",
+      "cat": "regular"
+    },
+    {
+      "w": "causes",
+      "l": "cause",
+      "cat": "regular"
+    },
+    {
+      "w": "praises",
+      "l": "praise",
+      "cat": "regular"
+    },
+    {
+      "w": "raises",
+      "l": "raise",
+      "cat": "regular"
+    },
+    {
+      "w": "forces",
+      "l": "force",
+      "cat": "regular"
+    },
+    {
+      "w": "pauses",
+      "l": "pause",
+      "cat": "regular"
+    },
+    {
+      "w": "curses",
+      "l": "curse",
+      "cat": "regular"
+    },
+    {
+      "w": "runs",
+      "l": "run",
+      "cat": "regular"
+    },
+    {
+      "w": "sits",
+      "l": "sit",
+      "cat": "regular"
+    },
+    {
+      "w": "cuts",
+      "l": "cut",
+      "cat": "regular"
+    },
+    {
+      "w": "puts",
+      "l": "put",
+      "cat": "regular"
+    },
+    {
+      "w": "lets",
+      "l": "let",
+      "cat": "regular"
+    },
+    {
+      "w": "hits",
+      "l": "hit",
+      "cat": "regular"
+    },
+    {
+      "w": "fits",
+      "l": "fit",
+      "cat": "regular"
+    },
+    {
+      "w": "shuts",
+      "l": "shut",
+      "cat": "regular"
+    },
+    {
+      "w": "splits",
+      "l": "split",
+      "cat": "regular"
+    },
+    {
+      "w": "spreads",
+      "l": "spread",
+      "cat": "regular"
+    },
+    {
+      "w": "reads",
+      "l": "read",
+      "cat": "regular"
+    },
+    {
+      "w": "leads",
+      "l": "lead",
+      "cat": "regular"
+    },
+    {
+      "w": "feeds",
+      "l": "feed",
+      "cat": "regular"
+    },
+    {
+      "w": "meets",
+      "l": "meet",
+      "cat": "regular"
+    },
+    {
+      "w": "bleeds",
+      "l": "bleed",
+      "cat": "regular"
+    },
+    {
+      "w": "speeds",
+      "l": "speed",
+      "cat": "regular"
+    },
+    {
+      "w": "feels",
+      "l": "feel",
+      "cat": "regular"
+    },
+    {
+      "w": "keeps",
+      "l": "keep",
+      "cat": "regular"
+    },
+    {
+      "w": "sleeps",
+      "l": "sleep",
+      "cat": "regular"
+    },
+    {
+      "w": "sweeps",
+      "l": "sweep",
+      "cat": "regular"
+    },
+    {
+      "w": "loses",
+      "l": "lose",
+      "cat": "regular"
+    },
+    {
+      "w": "finds",
+      "l": "find",
+      "cat": "regular"
+    },
+    {
+      "w": "holds",
+      "l": "hold",
+      "cat": "regular"
+    },
+    {
+      "w": "tells",
+      "l": "tell",
+      "cat": "regular"
+    },
+    {
+      "w": "sells",
+      "l": "sell",
+      "cat": "regular"
+    },
+    {
+      "w": "buys",
+      "l": "buy",
+      "cat": "regular"
+    },
+    {
+      "w": "brings",
+      "l": "bring",
+      "cat": "regular"
+    },
+    {
+      "w": "stands",
+      "l": "stand",
+      "cat": "regular"
+    },
+    {
+      "w": "wins",
+      "l": "win",
+      "cat": "regular"
+    },
+    {
+      "w": "understands",
+      "l": "understand",
+      "cat": "regular"
+    },
+    {
+      "w": "shakes",
+      "l": "shake",
+      "cat": "regular"
+    },
+    {
+      "w": "shrinks",
+      "l": "shrink",
+      "cat": "regular"
+    },
+    {
+      "w": "springs",
+      "l": "spring",
+      "cat": "regular"
+    },
+    {
+      "w": "strikes",
+      "l": "strike",
+      "cat": "regular"
+    },
+    {
+      "w": "sticks",
+      "l": "stick",
+      "cat": "regular"
+    },
+    {
+      "w": "forgets",
+      "l": "forget",
+      "cat": "regular"
+    },
+    {
+      "w": "swears",
+      "l": "swear",
+      "cat": "regular"
+    },
+    {
+      "w": "dreams",
+      "l": "dream",
+      "cat": "regular"
+    },
+    {
+      "w": "burns",
+      "l": "burn",
+      "cat": "regular"
+    },
+    {
+      "w": "deals",
+      "l": "deal",
+      "cat": "regular"
+    },
+    {
+      "w": "smells",
+      "l": "smell",
+      "cat": "regular"
+    },
+    {
+      "w": "spells",
+      "l": "spell",
+      "cat": "regular"
+    },
+    {
+      "w": "weeps",
+      "l": "weep",
+      "cat": "regular"
+    },
+    {
+      "w": "creeps",
+      "l": "creep",
+      "cat": "regular"
+    },
+    {
+      "w": "leaps",
+      "l": "leap",
+      "cat": "regular"
+    },
+    {
+      "w": "dives",
+      "l": "dive",
+      "cat": "regular"
+    },
+    {
+      "w": "flees",
+      "l": "flee",
+      "cat": "regular"
+    },
+    {
+      "w": "clings",
+      "l": "cling",
+      "cat": "regular"
+    },
+    {
+      "w": "slings",
+      "l": "sling",
+      "cat": "regular"
+    },
+    {
+      "w": "stings",
+      "l": "sting",
+      "cat": "regular"
+    },
+    {
+      "w": "swings",
+      "l": "swing",
+      "cat": "regular"
+    },
+    {
+      "w": "wrings",
+      "l": "wring",
+      "cat": "regular"
+    },
+    {
+      "w": "spins",
+      "l": "spin",
+      "cat": "regular"
+    },
+    {
+      "w": "digs",
+      "l": "dig",
+      "cat": "regular"
+    },
+    {
+      "w": "hangs",
+      "l": "hang",
+      "cat": "regular"
+    },
+    {
+      "w": "saved",
+      "l": "save",
+      "cat": "regular"
+    },
+    {
+      "w": "moved",
+      "l": "move",
+      "cat": "regular"
+    },
+    {
+      "w": "named",
+      "l": "name",
+      "cat": "regular"
+    },
+    {
+      "w": "used",
+      "l": "use",
+      "cat": "regular"
+    },
+    {
+      "w": "hated",
+      "l": "hate",
+      "cat": "regular"
+    },
+    {
+      "w": "liked",
+      "l": "like",
+      "cat": "regular"
+    },
+    {
+      "w": "hoped",
+      "l": "hope",
+      "cat": "regular"
+    },
+    {
+      "w": "baked",
+      "l": "bake",
+      "cat": "regular"
+    },
+    {
+      "w": "danced",
+      "l": "dance",
+      "cat": "regular"
+    },
+    {
+      "w": "raced",
+      "l": "race",
+      "cat": "regular"
+    },
+    {
+      "w": "faced",
+      "l": "face",
+      "cat": "regular"
+    },
+    {
+      "w": "placed",
+      "l": "place",
+      "cat": "regular"
+    },
+    {
+      "w": "based",
+      "l": "base",
+      "cat": "regular"
+    },
+    {
+      "w": "phased",
+      "l": "phase",
+      "cat": "regular"
+    },
+    {
+      "w": "caused",
+      "l": "cause",
+      "cat": "regular"
+    },
+    {
+      "w": "praised",
+      "l": "praise",
+      "cat": "regular"
+    },
+    {
+      "w": "raised",
+      "l": "raise",
+      "cat": "regular"
+    },
+    {
+      "w": "forced",
+      "l": "force",
+      "cat": "regular"
+    },
+    {
+      "w": "paused",
+      "l": "pause",
+      "cat": "regular"
+    },
+    {
+      "w": "cursed",
+      "l": "curse",
+      "cat": "regular"
+    },
+    {
+      "w": "answered",
+      "l": "answer",
+      "cat": "regular"
+    },
+    {
+      "w": "ordered",
+      "l": "order",
+      "cat": "regular"
+    },
+    {
+      "w": "numbered",
+      "l": "number",
+      "cat": "regular"
+    },
+    {
+      "w": "powered",
+      "l": "power",
+      "cat": "regular"
+    },
+    {
+      "w": "using",
+      "l": "use",
+      "cat": "regular"
+    },
+    {
+      "w": "moving",
+      "l": "move",
+      "cat": "regular"
+    },
+    {
+      "w": "naming",
+      "l": "name",
+      "cat": "regular"
+    },
+    {
+      "w": "hating",
+      "l": "hate",
+      "cat": "regular"
+    },
+    {
+      "w": "liking",
+      "l": "like",
+      "cat": "regular"
+    },
+    {
+      "w": "hoping",
+      "l": "hope",
+      "cat": "regular"
+    },
+    {
+      "w": "baking",
+      "l": "bake",
+      "cat": "regular"
+    },
+    {
+      "w": "dancing",
+      "l": "dance",
+      "cat": "regular"
+    },
+    {
+      "w": "racing",
+      "l": "race",
+      "cat": "regular"
+    },
+    {
+      "w": "facing",
+      "l": "face",
+      "cat": "regular"
+    },
+    {
+      "w": "placing",
+      "l": "place",
+      "cat": "regular"
+    },
+    {
+      "w": "basing",
+      "l": "base",
+      "cat": "regular"
+    },
+    {
+      "w": "causing",
+      "l": "cause",
+      "cat": "regular"
+    },
+    {
+      "w": "praising",
+      "l": "praise",
+      "cat": "regular"
+    },
+    {
+      "w": "raising",
+      "l": "raise",
+      "cat": "regular"
+    },
+    {
+      "w": "forcing",
+      "l": "force",
+      "cat": "regular"
+    },
+    {
+      "w": "pausing",
+      "l": "pause",
+      "cat": "regular"
+    },
+    {
+      "w": "answering",
+      "l": "answer",
+      "cat": "regular"
+    },
+    {
+      "w": "ordering",
+      "l": "order",
+      "cat": "regular"
+    },
+    {
+      "w": "numbering",
+      "l": "number",
+      "cat": "regular"
+    },
+    {
+      "w": "cat",
+      "l": "cat",
+      "cat": "base"
+    },
+    {
+      "w": "dog",
+      "l": "dog",
+      "cat": "base"
+    },
+    {
+      "w": "book",
+      "l": "book",
+      "cat": "base"
+    },
+    {
+      "w": "tree",
+      "l": "tree",
+      "cat": "base"
+    },
+    {
+      "w": "house",
+      "l": "house",
+      "cat": "base"
+    },
+    {
+      "w": "walk",
+      "l": "walk",
+      "cat": "base"
+    },
+    {
+      "w": "run",
+      "l": "run",
+      "cat": "base"
+    },
+    {
+      "w": "happy",
+      "l": "happy",
+      "cat": "base"
+    },
+    {
+      "w": "fast",
+      "l": "fast",
+      "cat": "base"
+    },
+    {
+      "w": "red",
+      "l": "red",
+      "cat": "base"
+    },
+    {
+      "w": "blue",
+      "l": "blue",
+      "cat": "base"
+    },
+    {
+      "w": "green",
+      "l": "green",
+      "cat": "base"
+    },
+    {
+      "w": "big",
+      "l": "big",
+      "cat": "base"
+    },
+    {
+      "w": "small",
+      "l": "small",
+      "cat": "base"
+    },
+    {
+      "w": "good",
+      "l": "good",
+      "cat": "base"
+    },
+    {
+      "w": "bad",
+      "l": "bad",
+      "cat": "base"
+    },
+    {
+      "w": "love",
+      "l": "love",
+      "cat": "base"
+    },
+    {
+      "w": "help",
+      "l": "help",
+      "cat": "base"
+    },
+    {
+      "w": "think",
+      "l": "think",
+      "cat": "base"
+    },
+    {
+      "w": "water",
+      "l": "water",
+      "cat": "base"
+    },
+    {
+      "w": "fire",
+      "l": "fire",
+      "cat": "base"
+    },
+    {
+      "w": "time",
+      "l": "time",
+      "cat": "base"
+    },
+    {
+      "w": "day",
+      "l": "day",
+      "cat": "base"
+    },
+    {
+      "w": "year",
+      "l": "year",
+      "cat": "base"
+    },
+    {
+      "w": "friend",
+      "l": "friend",
+      "cat": "base"
+    },
+    {
+      "w": "family",
+      "l": "family",
+      "cat": "base"
+    },
+    {
+      "w": "home",
+      "l": "home",
+      "cat": "base"
+    },
+    {
+      "w": "work",
+      "l": "work",
+      "cat": "base"
+    },
+    {
+      "w": "play",
+      "l": "play",
+      "cat": "base"
+    },
+    {
+      "w": "life",
+      "l": "life",
+      "cat": "base"
+    },
+    {
+      "w": "death",
+      "l": "death",
+      "cat": "base"
+    },
+    {
+      "w": "fear",
+      "l": "fear",
+      "cat": "base"
+    },
+    {
+      "w": "joy",
+      "l": "joy",
+      "cat": "base"
+    },
+    {
+      "w": "war",
+      "l": "war",
+      "cat": "base"
+    },
+    {
+      "w": "peace",
+      "l": "peace",
+      "cat": "base"
+    },
+    {
+      "w": "art",
+      "l": "art",
+      "cat": "base"
+    },
+    {
+      "w": "music",
+      "l": "music",
+      "cat": "base"
+    },
+    {
+      "w": "science",
+      "l": "science",
+      "cat": "base"
+    },
+    {
+      "w": "language",
+      "l": "language",
+      "cat": "base"
+    },
+    {
+      "w": "law",
+      "l": "law",
+      "cat": "base"
+    },
+    {
+      "w": "rule",
+      "l": "rule",
+      "cat": "base"
+    },
+    {
+      "w": "power",
+      "l": "power",
+      "cat": "base"
+    },
+    {
+      "w": "truth",
+      "l": "truth",
+      "cat": "base"
+    },
+    {
+      "w": "game",
+      "l": "game",
+      "cat": "base"
+    },
+    {
+      "w": "job",
+      "l": "job",
+      "cat": "base"
+    },
+    {
+      "w": "test",
+      "l": "test",
+      "cat": "base"
+    },
+    {
+      "w": "child",
+      "l": "child",
+      "cat": "base"
+    },
+    {
+      "w": "man",
+      "l": "man",
+      "cat": "base"
+    },
+    {
+      "w": "woman",
+      "l": "woman",
+      "cat": "base"
+    },
+    {
+      "w": "person",
+      "l": "person",
+      "cat": "base"
+    },
+    {
+      "w": "foot",
+      "l": "foot",
+      "cat": "base"
+    },
+    {
+      "w": "tooth",
+      "l": "tooth",
+      "cat": "base"
+    },
+    {
+      "w": "mouse",
+      "l": "mouse",
+      "cat": "base"
+    },
+    {
+      "w": "be",
+      "l": "be",
+      "cat": "base"
+    },
+    {
+      "w": "have",
+      "l": "have",
+      "cat": "base"
+    },
+    {
+      "w": "do",
+      "l": "do",
+      "cat": "base"
+    },
+    {
+      "w": "go",
+      "l": "go",
+      "cat": "base"
+    },
+    {
+      "w": "see",
+      "l": "see",
+      "cat": "base"
+    },
+    {
+      "w": "make",
+      "l": "make",
+      "cat": "base"
+    },
+    {
+      "w": "take",
+      "l": "take",
+      "cat": "base"
+    },
+    {
+      "w": "come",
+      "l": "come",
+      "cat": "base"
+    },
+    {
+      "w": "get",
+      "l": "get",
+      "cat": "base"
+    },
+    {
+      "w": "focus",
+      "l": "focus",
+      "cat": "base"
+    },
+    {
+      "w": "basis",
+      "l": "basis",
+      "cat": "base"
+    },
+    {
+      "w": "crisis",
+      "l": "crisis",
+      "cat": "base"
+    },
+    {
+      "w": "thesis",
+      "l": "thesis",
+      "cat": "base"
+    },
+    {
+      "w": "radius",
+      "l": "radius",
+      "cat": "base"
+    },
+    {
+      "w": "medium",
+      "l": "medium",
+      "cat": "base"
+    },
+    {
+      "w": "datum",
+      "l": "datum",
+      "cat": "base"
+    },
+    {
+      "w": "phenomenon",
+      "l": "phenomenon",
+      "cat": "base"
+    }
+  ]
+}

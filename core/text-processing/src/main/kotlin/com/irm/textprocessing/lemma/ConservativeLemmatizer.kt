@@ -250,6 +250,8 @@ class ConservativeLemmatizer : Lemmatizer {
             "helper", "player", "user", "loser", "buyer", "seller", "owner", "borrower",
             // 以 -s 结尾却是原形的词（避免被复数规则误伤）
             "news", "series", "species", "means", "this", "his", "us", "bus", "gas",
+            // 复数型-only（pluralia tantum）：goods（商品）不能还原为 good
+            "goods",
             "plus", "thus", "virus", "campus", "status", "success", "address", "glass",
             "class", "mass", "pass", "grass", "cross", "loss", "boss", "dress", "press",
             "stress", "less", "mess", "kiss", "miss", "gross", "toss", "bless", "guess",

@@ -16,7 +16,8 @@
 | Android SDK | `D:\dev\Android\Sdk`（android-35 / build-tools 35.0.0 / platform-tools 37.0.1） |
 | Gradle | 8.9（wrapper） |
 | Gradle 缓存 | 默认 `C:\Users\Administrator\.gradle`；**不要设 GRADLE_USER_HOME**（D 盘目录曾反复"拒绝访问"） |
-| 设备 | **当前无真机连接**，也无 AVD |
+| 设备 | **无真机连接；AVD 亦不可用**——`Sdk\emulator` 1.1G 已装，但 `Sdk\system-images\android-34\...\` 是空壳（仅 `.installer`，1.0K），需补下 1.5~2GB 系统镜像 |
+| cmdline-tools | 已复制一份到 `D:\dev\Android\Sdk\cmdline-tools\latest`（原 `D:\dev\Android\cmdline-tools` 保留）；avdmanager 会从 toolsdir 的父目录推 SDK 根，放错位置会导致"inconsistent location" |
 
 构建前需导出（PowerShell 5.1，不支持 `&&`）：
 ```powershell
