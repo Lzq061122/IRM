@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IRM-001: 质量门禁。这里只做最小必要配置，不做宽松化。 -->
+<lint>
+    <!-- 阅读是主路径：无障碍与国际化问题在建骨架时就提示，但先不阻塞构建。 -->
+    <issue id="ContentDescription" severity="Warning" />
+    <issue id="HardcodedText" severity="Warning" />
+    <issue id="MissingTranslation" severity="Warning" />
+    <issue id="UnusedResources" severity="Warning" />
+    <issue id="GradleDependency" severity="Warning" />
+    <issue id="NewerVersionAvailable" severity="Warning" />
+
+    <!-- 秘密与敏感能力必须报错。 -->
+    <issue id="HardcodedDebugMode" severity="Error" />
+    <issue id="SetAndroidEnables" severity="Error" />
+    <issue id="ExportedService" severity="Error" />
+</lint>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IRM</string>
+    <string name="app_subtitle">Immersive Reading Mentor</string>
+
+    <!-- 底部导航（IRM-001 占位，后续派单替换为真实页面） -->
+    <string name="nav_library">书架</string>
+    <string name="nav_reader">阅读</string>
+    <string name="nav_vocabulary">词汇</string>
+    <string name="nav_analytics">统计</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="placeholder_title">功能尚未实现</string>
+    <string name="placeholder_target">目标页面：%1$s</string>
+    <string name="placeholder_body">当前为 IRM-001/002 工程骨架。该页面将在后续派单中实现。</string>
+    <string name="placeholder_domain">领域契约：%1$s</string>
+    <string name="content_desc_app_icon">IRM 应用图标</string>
+</resources>

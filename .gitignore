@@ -1,0 +1,31 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+core/*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keystore / secrets（严禁入库）
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+
+# Release 产物
+*.apk
+*.aab

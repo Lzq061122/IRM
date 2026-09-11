@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose 应用仍需要一个非 ActionBar 的 Activity 主题。 -->
+    <style name="Theme.IRM" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
