@@ -43,3 +43,28 @@
 
 - **坑**：AGP 8.7.3 默认去拉 `build-tools;34.0.0` 并触发许可检查，而本机装的是 35.0.0。
 - **避免**：在 `libs.versions.toml` 显式锁 `buildTools` 并在 app 模块 `buildToolsVersion` 引用，不让 AGP 猜。
+
+## 2026-09-13 — MIUI 拦截 instrumentation 启动 Activity，插桩测试永久挂起
+
+- **坑**：真机（小米平板5 / M2105K81AC / Android 13 / MIUI）上跑 `connectedDebugAndroidTest`，凡涉及 Activity 的测试**永久卡死**：`AppSmokeTest`、`createComposeRule()`、连只有 `ActivityScenario.launch()` 的诊断用例也不返回。极易误判为"Compose 测试同步问题""动画未结束""Espresso 兼容性"。
+- **根因**：MIUI 的 **`MIUIOP(10021)`（后台弹出界面）** 权限默认 `ignore`，系统直接拒绝 instrumentation 进程（`tuid=10122`）发起的 Activity 启动。logcat 里的决定性证据：
+  ```
+  ActivityTaskManager: START u0 { ... cmp=com.irm.irm.debug/com.irm.irm.MainActivity }
+                       from uid 10234 ... callingPackage com.irm.irm.debug
+  ActivityStarterImpl: MIUILOG- Permission Denied Activity : ... uid : 10234 tuid : 10122
+  ```
+  `am start`（uid 2000/shell）走的是另一条路径所以放行——这正是"手动能启动、测试却卡死"的原因。
+- **排除过程（可复用）**：用**日志插桩法**逐层二分，无 root 也能定位。
+  1. 纯 JVM 断言（无 UI）→ **0.006s 通过** ⇒ Instrumentation 通道正常。
+  2. `ActivityScenario.launch()` → 卡死 ⇒ 问题在 Activity 启动，与 Compose/Espresso 无关。
+  3. 在 `@get:Rule` 前后打日志 → 连 `STAGE_1` 都没输出 ⇒ 卡在 **Rule 初始化**，即 Activity 启动阶段。
+  4. `dumpsys activity activities | grep topResumedActivity` → 测试卡住时顶层仍是桌面 ⇒ 测试 Activity **从未被创建**。
+- **修复**：
+  ```bash
+  adb shell appops set <pkg> 10021 allow
+  ```
+  设置后同一用例 **OK (1 test) / Time: 45.84s** 通过。
+- **另需一并处理的两个设备侧配置**（否则换机/重装后会复发）：
+  - `animator_duration_scale` 在部分 MIUI 上为 `null`，需 `settings put global animator_duration_scale 1.0`（并在 app 模块开启 `testOptions { animationsDisabled = true }`）。
+  - 屏幕休眠会让测试永久挂起，UTP 的 `am_instrument_timeout` 默认是**一年**，不会自行失败 —— 跑测试前必须 `svc power stayon true` + `input keyevent 224`。**给测试命令加超时是强制动作**，否则无人值守时会静默挂死。
+- **避免**：MIUI 真机做插桩测试前，固定执行设备预置脚本（见 `scripts/`）。看到"测试不返回"先查 `appops get <pkg> | grep 10021`，不要先怀疑测试代码。

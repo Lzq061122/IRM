@@ -3,34 +3,428 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-12",
-    "statuses": ["PENDING", "ASSIGNED", "IN_PROGRESS", "VERIFY", "DONE", "BLOCKED"]
+    "updated": "2026-09-13",
+    "statuses": [
+      "PENDING",
+      "ASSIGNED",
+      "IN_PROGRESS",
+      "VERIFY",
+      "DONE",
+      "BLOCKED"
+    ],
+    "note": "2026-09-13 真机门禁跑通。重要：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
   },
   "workOrders": [
-    { "id": "IRM-001", "title": "Android Project Bootstrap & Quality Gate", "phase": 0, "dependsOn": [], "status": "VERIFY", "owner": "orchestrator", "files": ["settings.gradle.kts", "build.gradle.kts", "gradle/libs.versions.toml", "app/"], "note": "单元/lint/assemble 已验证通过；【未验证】DoD 要求『空壳 app 真机启动』，无设备故未执行。补设备后转 DONE" },
-    { "id": "IRM-002", "title": "Domain Vocabulary and Architecture Contracts", "phase": 0, "dependsOn": ["IRM-001"], "status": "DONE", "owner": "orchestrator", "files": ["core/domain/**", "docs/adr/**"], "note": "DomainPurityTest 自动拦截平台依赖" },
-    { "id": "IRM-003", "title": "Room Schema v1 and Migration Harness", "phase": 0, "dependsOn": ["IRM-002"], "status": "VERIFY", "owner": "data-agent", "files": ["app/.../data/local/db/**"], "note": "代码 + schema 1.json 导出完成；【未验证】DAO/migration/rollback/FK 测试全在 androidTest，因无设备从未执行（app/build/test-results 仅 testDebugUnitTest）。补设备后转 DONE" },
-    { "id": "IRM-004", "title": "Fixed EPUB and NLP Test Corpus", "phase": 0, "dependsOn": ["IRM-001"], "status": "DONE", "owner": "corpus-agent", "files": ["test-fixtures/epub", "test-fixtures/nlp", "NOTICE_TEST_DATA.md"], "note": "2026-09-12 完成：9 个 EPUB（EPUB3/EPUB2/fixed-layout/复杂 markup/5 个损坏样本）+ 5 组 NLP golden + MANIFEST(SHA-256) + 完整性/一致性测试全绿。全部自制 CC0，无第三方版权" },
-    { "id": "IRM-005", "title": "Readium Word Interaction Feasibility Spike", "phase": 0, "dependsOn": ["IRM-001", "IRM-004"], "status": "BLOCKED", "owner": "reader-agent", "files": ["spikes/readium-word-interaction", "docs/spikes/IRM-005.md"], "blockingReason": "需真机 + Readium 集成；当前 adb devices 为空，无可用设备", "note": "GO/NO-GO 关口。未 GO 前 IRM-014 及以后不得声称完成" },
-    { "id": "IRM-006", "title": "Atomic EPUB Import and Bookshelf", "phase": 1, "dependsOn": ["IRM-003", "IRM-005"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/library", "data/publication", "reader-readium/import"], "blockingReason": "依赖 IRM-005 GO" },
-    { "id": "IRM-007", "title": "Reader Shell, TOC and Preferences", "phase": 1, "dependsOn": ["IRM-006"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/reader", "reader-readium/navigator", "data/preferences"], "blockingReason": "依赖 IRM-006" },
-    { "id": "IRM-008", "title": "Reading Position and Session Tracking", "phase": 1, "dependsOn": ["IRM-003", "IRM-007"], "status": "BLOCKED", "owner": "feature-agent", "files": ["domain/reading", "feature/reader", "data/session"], "blockingReason": "依赖 IRM-007" },
-    { "id": "IRM-009", "title": "Chapter Text Extraction and Stable Anchors", "phase": 2, "dependsOn": ["IRM-004", "IRM-005", "IRM-006"], "status": "BLOCKED", "owner": "text-agent", "files": ["core/text-processing/extraction", "data/chapter"], "blockingReason": "依赖 IRM-004/005/006" },
-    { "id": "IRM-010", "title": "Sentence Segmentation, Tokenization and Normalization", "phase": 2, "dependsOn": ["IRM-009"], "status": "DONE", "owner": "text-agent", "files": ["core/text-processing/segment", "core/text-processing/tokenize"], "deviation": "有意偏离依赖顺序：纯 Kotlin 内核自底向上先做（技术不依赖 EPUB 抽取），与 IRM-009 的集成推迟到 IRM-013", "note": "2026-09-12 完成：断句/分词/归一化，golden 覆盖缩写不误断句、直弯撇号、连字符、Unicode、超长句 SENTENCE_TRUNCATED fallback；surface 拼回源文本与 offset 不越界均有断言" },
-    { "id": "IRM-011", "title": "Conservative English Lemmatizer v0", "phase": 2, "dependsOn": ["IRM-010"], "status": "DONE", "owner": "text-agent", "files": ["core/text-processing/lemma", "assets/irregular_en.json"], "deviation": "同上（纯 Kotlin 内核先行）", "note": "2026-09-12 以**独立 gold 语料**重测通过（返修前 1.0/1.0 系语料自指，已废弃该数字）。新语料 lemma_gold_independent.json：366 条、0 重复、难例占 44.3%（含歧义词 saw/left/reading、不规则比较级、系动词、后缀假朋友 caress/probe/news/goods、复数所有格、规则动词、OOV、专有名词、连字符撇号）。全量 precision 98.6% / recall 99.5%（达标 97%/95%）。**已知局限**：① 难例子集 precision 96.9%，差 0.1pp，根因是无 POS 消歧（WSD 属规格 Non-Scope，非调参可解）；② recall 被 surface 兜底候选抬高（候选平均长度 1.73），precision 才是主信号。返修中修真实 bug：pluralia tantum `goods` 曾被 -s 规则误还原为 `good`" },
-    { "id": "IRM-012", "title": "Versioned Vocabulary List Import", "phase": 2, "dependsOn": ["IRM-003", "IRM-011"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/vocabulary_import", "data/vocabulary"], "blockingReason": "依赖 IRM-011" },
-    { "id": "IRM-013", "title": "Vocabulary Matching and Chapter Cache", "phase": 2, "dependsOn": ["IRM-009", "IRM-010", "IRM-011", "IRM-012"], "status": "BLOCKED", "owner": "text-agent", "files": ["domain/vocabulary", "core/text-processing/match", "data/occurrence"], "blockingReason": "依赖 IRM-009~012" },
-    { "id": "IRM-014", "title": "Production Reader Word Bridge", "phase": 3, "dependsOn": ["IRM-005", "IRM-013"], "status": "BLOCKED", "owner": "reader-agent", "files": ["reader-readium/bridge", "feature/reader"], "blockingReason": "依赖 IRM-005 GO" },
-    { "id": "IRM-015", "title": "Idempotent Learning Event Recorder", "phase": 3, "dependsOn": ["IRM-002", "IRM-003"], "status": "PENDING", "owner": "data-agent", "files": ["domain/events", "data/events"], "note": "依赖已满足，可立即开工" },
-    { "id": "IRM-016", "title": "Confirmed Encounter Use Case", "phase": 3, "dependsOn": ["IRM-008", "IRM-014", "IRM-015"], "status": "BLOCKED", "owner": "domain-agent", "files": ["domain/encounter", "feature/reader/observation"], "blockingReason": "依赖 IRM-014（需 IRM-005 GO）" },
-    { "id": "IRM-017", "title": "Discovery Policy and Non-blocking UI", "phase": 3, "dependsOn": ["IRM-015", "IRM-016"], "status": "BLOCKED", "owner": "feature-agent", "files": ["domain/intervention", "feature/discovery", "data/preferences"], "blockingReason": "依赖 IRM-016" },
-    { "id": "IRM-018", "title": "Licensed Local Dictionary Repository", "phase": 4, "dependsOn": ["IRM-003"], "status": "BLOCKED", "owner": "data-agent", "files": ["data/dictionary", "assets/dictionary", "THIRD_PARTY_NOTICES"], "blockingReason": "需产品确认词典数据源许可；未确认前只能用自制测试小词典" },
-    { "id": "IRM-019", "title": "Contextual Lookup Sheet and Lookup Event", "phase": 4, "dependsOn": ["IRM-014", "IRM-015", "IRM-018"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/lookup", "domain/lookup"], "blockingReason": "依赖 IRM-018（许可阻塞）" },
-    { "id": "IRM-020", "title": "Familiarity Model v0 and Projection Rebuild", "phase": 4, "dependsOn": ["IRM-015", "IRM-016", "IRM-019"], "status": "BLOCKED", "owner": "learner-agent", "files": ["domain/learner", "data/projection"], "blockingReason": "依赖 IRM-016/019；算法内核可用合成事件先行开发" },
-    { "id": "IRM-021", "title": "Vocabulary Profile and Manual Correction", "phase": 4, "dependsOn": ["IRM-012", "IRM-020"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/vocabulary_profile"], "blockingReason": "依赖 IRM-020" },
-    { "id": "IRM-022", "title": "Basic Reading Analytics", "phase": 5, "dependsOn": ["IRM-008", "IRM-015", "IRM-020"], "status": "BLOCKED", "owner": "feature-agent", "files": ["domain/analytics", "data/analytics", "feature/analytics"], "blockingReason": "依赖 IRM-020" },
-    { "id": "IRM-023", "title": "Privacy Controls, Deletion and Research Export", "phase": 5, "dependsOn": ["IRM-003", "IRM-015", "IRM-020", "IRM-022"], "status": "BLOCKED", "owner": "feature-agent", "files": ["feature/settings_privacy", "domain/privacy", "data/export"], "blockingReason": "依赖 IRM-022" },
-    { "id": "IRM-024", "title": "Offline, Failure Recovery and Diagnostics", "phase": 5, "dependsOn": ["IRM-006", "IRM-023"], "status": "BLOCKED", "owner": "cross-agent", "files": ["cross-feature error layer", "feature/diagnostics"], "blockingReason": "依赖 IRM-006~023" },
-    { "id": "IRM-025", "title": "Performance, Accessibility and Demo Release Gate", "phase": 5, "dependsOn": ["IRM-001", "IRM-024"], "status": "BLOCKED", "owner": "orchestrator", "files": ["benchmark/", "docs/demo", "release config"], "blockingReason": "依赖全部派单 + 真机验收" }
+    {
+      "id": "IRM-001",
+      "title": "Android Project Bootstrap & Quality Gate",
+      "phase": 0,
+      "dependsOn": [],
+      "status": "DONE",
+      "owner": "orchestrator",
+      "files": [
+        "settings.gradle.kts",
+        "build.gradle.kts",
+        "gradle/libs.versions.toml",
+        "app/"
+      ],
+      "note": "2026-09-13 真机验收通过：小米平板5（M2105K81AC / Android 13 / API 33 / arm64-v8a）上 AppSmokeTest 通过（app 冷启动 832ms，MainActivity 正常起为 topResumedActivity，底部导航切换可用）。单元/lint/assemble 此前已绿。"
+    },
+    {
+      "id": "IRM-002",
+      "title": "Domain Vocabulary and Architecture Contracts",
+      "phase": 0,
+      "dependsOn": [
+        "IRM-001"
+      ],
+      "status": "DONE",
+      "owner": "orchestrator",
+      "files": [
+        "core/domain/**",
+        "docs/adr/**"
+      ],
+      "note": "DomainPurityTest 自动拦截平台依赖"
+    },
+    {
+      "id": "IRM-003",
+      "title": "Room Schema v1 and Migration Harness",
+      "phase": 0,
+      "dependsOn": [
+        "IRM-002"
+      ],
+      "status": "DONE",
+      "owner": "data-agent",
+      "files": [
+        "app/.../data/local/db/**"
+      ],
+      "note": "2026-09-13 真机验收通过：androidTest 7 个用例（IrmDatabaseTest 6 + IrmSchemaMigrationHarnessTest 1）全部通过，覆盖 FK 约束拒绝孤儿行、book contentHash 唯一 + event dedupeKey 唯一、事务失败整体回滚、book 删除级联（chapter/session/event）而 occurrence 删除保留 event、list 删除级联 revision/member 但不删共享 entry、10 个必需索引齐全。两次连续运行均可复现（Time: 46.17s / 46.17s）。"
+    },
+    {
+      "id": "IRM-004",
+      "title": "Fixed EPUB and NLP Test Corpus",
+      "phase": 0,
+      "dependsOn": [
+        "IRM-001"
+      ],
+      "status": "DONE",
+      "owner": "corpus-agent",
+      "files": [
+        "test-fixtures/epub",
+        "test-fixtures/nlp",
+        "NOTICE_TEST_DATA.md"
+      ],
+      "note": "2026-09-12 完成：9 个 EPUB（EPUB3/EPUB2/fixed-layout/复杂 markup/5 个损坏样本）+ 5 组 NLP golden + MANIFEST(SHA-256) + 完整性/一致性测试全绿。全部自制 CC0，无第三方版权"
+    },
+    {
+      "id": "IRM-005",
+      "title": "Readium Word Interaction Feasibility Spike",
+      "phase": 0,
+      "dependsOn": [
+        "IRM-001",
+        "IRM-004"
+      ],
+      "status": "PENDING",
+      "owner": "reader-agent",
+      "files": [
+        "spikes/readium-word-interaction",
+        "docs/spikes/IRM-005.md"
+      ],
+      "note": "GO/NO-GO 关口。2026-09-13 设备已就绪，阻塞解除；未 GO 前 IRM-014 及以后不得声称完成。另需注意：真机跑插桩测试前必须执行 scripts/device-prep.ps1，详见 _shared/lessons-log.md 2026-09-13 条。"
+    },
+    {
+      "id": "IRM-006",
+      "title": "Atomic EPUB Import and Bookshelf",
+      "phase": 1,
+      "dependsOn": [
+        "IRM-003",
+        "IRM-005"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/library",
+        "data/publication",
+        "reader-readium/import"
+      ],
+      "blockingReason": "依赖 IRM-005 GO"
+    },
+    {
+      "id": "IRM-007",
+      "title": "Reader Shell, TOC and Preferences",
+      "phase": 1,
+      "dependsOn": [
+        "IRM-006"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/reader",
+        "reader-readium/navigator",
+        "data/preferences"
+      ],
+      "blockingReason": "依赖 IRM-006"
+    },
+    {
+      "id": "IRM-008",
+      "title": "Reading Position and Session Tracking",
+      "phase": 1,
+      "dependsOn": [
+        "IRM-003",
+        "IRM-007"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "domain/reading",
+        "feature/reader",
+        "data/session"
+      ],
+      "blockingReason": "依赖 IRM-007"
+    },
+    {
+      "id": "IRM-009",
+      "title": "Chapter Text Extraction and Stable Anchors",
+      "phase": 2,
+      "dependsOn": [
+        "IRM-004",
+        "IRM-005",
+        "IRM-006"
+      ],
+      "status": "BLOCKED",
+      "owner": "text-agent",
+      "files": [
+        "core/text-processing/extraction",
+        "data/chapter"
+      ],
+      "blockingReason": "依赖 IRM-004/005/006"
+    },
+    {
+      "id": "IRM-010",
+      "title": "Sentence Segmentation, Tokenization and Normalization",
+      "phase": 2,
+      "dependsOn": [
+        "IRM-009"
+      ],
+      "status": "DONE",
+      "owner": "text-agent",
+      "files": [
+        "core/text-processing/segment",
+        "core/text-processing/tokenize"
+      ],
+      "deviation": "有意偏离依赖顺序：纯 Kotlin 内核自底向上先做（技术不依赖 EPUB 抽取），与 IRM-009 的集成推迟到 IRM-013",
+      "note": "2026-09-12 完成：断句/分词/归一化，golden 覆盖缩写不误断句、直弯撇号、连字符、Unicode、超长句 SENTENCE_TRUNCATED fallback；surface 拼回源文本与 offset 不越界均有断言"
+    },
+    {
+      "id": "IRM-011",
+      "title": "Conservative English Lemmatizer v0",
+      "phase": 2,
+      "dependsOn": [
+        "IRM-010"
+      ],
+      "status": "DONE",
+      "owner": "text-agent",
+      "files": [
+        "core/text-processing/lemma",
+        "assets/irregular_en.json"
+      ],
+      "deviation": "同上（纯 Kotlin 内核先行）",
+      "note": "2026-09-12 以**独立 gold 语料**重测通过（返修前 1.0/1.0 系语料自指，已废弃该数字）。新语料 lemma_gold_independent.json：366 条、0 重复、难例占 44.3%（含歧义词 saw/left/reading、不规则比较级、系动词、后缀假朋友 caress/probe/news/goods、复数所有格、规则动词、OOV、专有名词、连字符撇号）。全量 precision 98.6% / recall 99.5%（达标 97%/95%）。**已知局限**：① 难例子集 precision 96.9%，差 0.1pp，根因是无 POS 消歧（WSD 属规格 Non-Scope，非调参可解）；② recall 被 surface 兜底候选抬高（候选平均长度 1.73），precision 才是主信号。返修中修真实 bug：pluralia tantum `goods` 曾被 -s 规则误还原为 `good`"
+    },
+    {
+      "id": "IRM-012",
+      "title": "Versioned Vocabulary List Import",
+      "phase": 2,
+      "dependsOn": [
+        "IRM-003",
+        "IRM-011"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/vocabulary_import",
+        "data/vocabulary"
+      ],
+      "blockingReason": "依赖 IRM-011"
+    },
+    {
+      "id": "IRM-013",
+      "title": "Vocabulary Matching and Chapter Cache",
+      "phase": 2,
+      "dependsOn": [
+        "IRM-009",
+        "IRM-010",
+        "IRM-011",
+        "IRM-012"
+      ],
+      "status": "BLOCKED",
+      "owner": "text-agent",
+      "files": [
+        "domain/vocabulary",
+        "core/text-processing/match",
+        "data/occurrence"
+      ],
+      "blockingReason": "依赖 IRM-009~012"
+    },
+    {
+      "id": "IRM-014",
+      "title": "Production Reader Word Bridge",
+      "phase": 3,
+      "dependsOn": [
+        "IRM-005",
+        "IRM-013"
+      ],
+      "status": "BLOCKED",
+      "owner": "reader-agent",
+      "files": [
+        "reader-readium/bridge",
+        "feature/reader"
+      ],
+      "blockingReason": "依赖 IRM-005 GO"
+    },
+    {
+      "id": "IRM-015",
+      "title": "Idempotent Learning Event Recorder",
+      "phase": 3,
+      "dependsOn": [
+        "IRM-002",
+        "IRM-003"
+      ],
+      "status": "PENDING",
+      "owner": "data-agent",
+      "files": [
+        "domain/events",
+        "data/events"
+      ],
+      "note": "依赖已满足，可立即开工"
+    },
+    {
+      "id": "IRM-016",
+      "title": "Confirmed Encounter Use Case",
+      "phase": 3,
+      "dependsOn": [
+        "IRM-008",
+        "IRM-014",
+        "IRM-015"
+      ],
+      "status": "BLOCKED",
+      "owner": "domain-agent",
+      "files": [
+        "domain/encounter",
+        "feature/reader/observation"
+      ],
+      "blockingReason": "依赖 IRM-014（需 IRM-005 GO）"
+    },
+    {
+      "id": "IRM-017",
+      "title": "Discovery Policy and Non-blocking UI",
+      "phase": 3,
+      "dependsOn": [
+        "IRM-015",
+        "IRM-016"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "domain/intervention",
+        "feature/discovery",
+        "data/preferences"
+      ],
+      "blockingReason": "依赖 IRM-016"
+    },
+    {
+      "id": "IRM-018",
+      "title": "Licensed Local Dictionary Repository",
+      "phase": 4,
+      "dependsOn": [
+        "IRM-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "data-agent",
+      "files": [
+        "data/dictionary",
+        "assets/dictionary",
+        "THIRD_PARTY_NOTICES"
+      ],
+      "blockingReason": "需产品确认词典数据源许可；未确认前只能用自制测试小词典"
+    },
+    {
+      "id": "IRM-019",
+      "title": "Contextual Lookup Sheet and Lookup Event",
+      "phase": 4,
+      "dependsOn": [
+        "IRM-014",
+        "IRM-015",
+        "IRM-018"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/lookup",
+        "domain/lookup"
+      ],
+      "blockingReason": "依赖 IRM-018（许可阻塞）"
+    },
+    {
+      "id": "IRM-020",
+      "title": "Familiarity Model v0 and Projection Rebuild",
+      "phase": 4,
+      "dependsOn": [
+        "IRM-015",
+        "IRM-016",
+        "IRM-019"
+      ],
+      "status": "BLOCKED",
+      "owner": "learner-agent",
+      "files": [
+        "domain/learner",
+        "data/projection"
+      ],
+      "blockingReason": "依赖 IRM-016/019；算法内核可用合成事件先行开发"
+    },
+    {
+      "id": "IRM-021",
+      "title": "Vocabulary Profile and Manual Correction",
+      "phase": 4,
+      "dependsOn": [
+        "IRM-012",
+        "IRM-020"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/vocabulary_profile"
+      ],
+      "blockingReason": "依赖 IRM-020"
+    },
+    {
+      "id": "IRM-022",
+      "title": "Basic Reading Analytics",
+      "phase": 5,
+      "dependsOn": [
+        "IRM-008",
+        "IRM-015",
+        "IRM-020"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "domain/analytics",
+        "data/analytics",
+        "feature/analytics"
+      ],
+      "blockingReason": "依赖 IRM-020"
+    },
+    {
+      "id": "IRM-023",
+      "title": "Privacy Controls, Deletion and Research Export",
+      "phase": 5,
+      "dependsOn": [
+        "IRM-003",
+        "IRM-015",
+        "IRM-020",
+        "IRM-022"
+      ],
+      "status": "BLOCKED",
+      "owner": "feature-agent",
+      "files": [
+        "feature/settings_privacy",
+        "domain/privacy",
+        "data/export"
+      ],
+      "blockingReason": "依赖 IRM-022"
+    },
+    {
+      "id": "IRM-024",
+      "title": "Offline, Failure Recovery and Diagnostics",
+      "phase": 5,
+      "dependsOn": [
+        "IRM-006",
+        "IRM-023"
+      ],
+      "status": "BLOCKED",
+      "owner": "cross-agent",
+      "files": [
+        "cross-feature error layer",
+        "feature/diagnostics"
+      ],
+      "blockingReason": "依赖 IRM-006~023"
+    },
+    {
+      "id": "IRM-025",
+      "title": "Performance, Accessibility and Demo Release Gate",
+      "phase": 5,
+      "dependsOn": [
+        "IRM-001",
+        "IRM-024"
+      ],
+      "status": "BLOCKED",
+      "owner": "orchestrator",
+      "files": [
+        "benchmark/",
+        "docs/demo",
+        "release config"
+      ],
+      "blockingReason": "依赖全部派单 + 真机验收"
+    }
   ]
 }

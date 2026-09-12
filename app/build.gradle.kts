@@ -72,6 +72,14 @@ android {
         warningsAsErrors = false
         checkDependencies = false
     }
+
+    // IRM-001/003 真机门禁环境适配：
+    // MIUI（小米平板5 / Android 13）下 Compose 插桩测试会卡在 waitForIdle——
+    // 系统动画/窗口过渡不结束，ComposeIdlingResource 永远判定 busy。
+    // AGP 的 animationsDisabled 会在测试期间把三项动画缩放置 0，从根上消除等待。
+    testOptions {
+        animationsDisabled = true
+    }
 }
 
 kotlin {
