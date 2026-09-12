@@ -26,15 +26,23 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 - 环境变量：PowerShell 5.1（不支持 `&&`）；构建时显式 `export JAVA_HOME='D:\dev\jdk17'`。**不要设 GRADLE_USER_HOME**，D 盘缓存目录会"拒绝访问"，用默认 `C:\Users\Administrator\.gradle`。
 - 已实测：**中文工程路径会导致 Gradle 测试 worker 报 ClassNotFoundException**（classpath URL 编码），必须用纯 ASCII 路径构建。`gradle.properties` 里的 `android.overridePathCheck=true` 只是为了绕过 AGP 的路径拒绝，不解决该问题。
 - 三个源：dl.google.com、plugins.gradle.org、repo1.maven.org 可达；developer.android.com 被拦。curl 下载大文件用 `--http1.1 -C -` 续传。
+- **真机（2026-09-13 起可用）**：小米平板5 `M2105K81AC`（elish），序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a，连接稳定。（曾用的小米手机 `6f587f13` / API 36 因 USB 线接触不良弃用。）
+
+## 真机插桩测试铁律（MIUI 专属，违反必静默挂死）
+- **不要直接跑 `./gradlew connectedDebugAndroidTest`。** UTP 运行前重装 APK → MIUI 重置 appops → `MIUIOP(10021)` 打回 `ignore` → 测试卡在 MIUI 的「启动应用 / 是否允许」弹窗上；UTP 的 `am_instrument_timeout` 是**一年**，不会自行失败。
+- 正确路径：`bash scripts/run-instrumented-tests.sh`（编译→装 APK→设 appops→`am instrument`，绕开 UTP 安装）。或先跑 `scripts/device-prep.ps1`。
+- 三条必备前置：① `appops set com.irm.irm.debug 10021 allow`（**每次重装 APK 后需重设**）；② 屏幕常亮 `svc power stayon true` + `input keyevent 224`，且三项动画缩放归 1.0（部分 MIUI 上 `animator_duration_scale` 为 `null`）；③ 给测试命令加超时，否则无人值守会静默挂死。
+- 诊断入口：卡住时先看 `dumpsys activity activities | grep topResumedActivity`（若是 `com.miui.securitycenter/...ConfirmStartActivity` 即为该坑）与 `appops get <pkg> | grep 10021`。
 
 ## 版本锁（catalog）
 - AGP 8.7.3 / Kotlin 2.0.21 / Gradle 8.9 / Compose BOM 2024.12.01 / minSdk 23 / compileSdk+targetSdk 35 / buildTools 35.0.0。
 - 图标用 `material-icons-extended`（core 只有 49 个图标，没有"书"类）。
 
 ## 进度台账（2026-09-13 核对 registry）
-- **DONE 4**：IRM-002 / 004 / 010 / 011。**VERIFY 2**：IRM-001、003（真机启动与 androidTest 从未执行）。**PENDING 1**：IRM-015（依赖已满足，可立即开工）。**BLOCKED 18**。
-- 单测 45 个全绿（domain 31 + app 2 + text-processing 7 + test-fixtures 5），最近一次 2026-09-12 03:01。
-- 两大阻塞：① **无真机**（IRM-005 go/no-go 级联阻塞 006~009/013/014/016/017/019~025）；② **词典许可未确认**（IRM-018/019）。
+- **DONE 6**：IRM-001 / 002 / 003 / 004 / 010 / 011。**PENDING 1**：IRM-005（设备已就绪，阻塞解除，是 go/no-go 咽喉）、IRM-015。**BLOCKED 18**。
+- 测试：45 个 JVM 单测 + **8 个真机插桩测试全绿**（`OK (8 tests)` / `Time: 46.17s`，两次可复现）。
+- IRM-001 真机验收：冷启动 832ms，MainActivity 正常，底部导航切换可用。IRM-003 真机验收：FK 拒绝孤儿行、book contentHash 唯一、event dedupeKey 唯一、事务整体回滚、book 删除级联（occurrence 删除保留 event）、list 删除级联不删共享 entry、10 个必需索引齐全。
+- 唯一阻塞：**词典许可未确认**（IRM-018/019）。
 - AVD 不可用原因：`Sdk\system-images\android-34\google_apis_playstore\x86_64\` 是空壳（仅 .installer），需补 1.5~2GB 镜像；且 IRM-005 按规格必须真机，模拟器过不了关口。
 - IRM-010/011 有意偏离依赖顺序：纯 JVM NLP 内核自底向上先行，与 IRM-009 的集成推迟到 IRM-013。
 - IRM-011 指标（独立 gold 语料 366 条、难例 44.3%）：precision 98.6% / recall 99.5%（门槛 97%/95%）；难例子集 precision 96.9%，根因无 POS 消歧，属规格 Non-Scope。
