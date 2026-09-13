@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Agent Collaboration & Authoring Policy
-Version: 1.0
+Version: 1.1
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-12
+Updated: 2026-09-13
 Target: All IRM Agents
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.1 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增第五节"共享知识层（先学后做）"，把红线/真机经验拆到 _shared/ 下，避免规则散落
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：参考 E:\MBmod 治理体系建立，适配 IRM 派单制与 domain 纯度约束
 -->
 
@@ -43,7 +44,22 @@ v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 - **只提交已验证的**：编译零错误、单测全绿、lint 无新增 Error，三者缺一不进 commit。
 - 提交信息用中文：`feat(IRM-0NN): <主语> <做了什么>` / `fix(IRM-0NN): ...`。
 
-## 五、IRM 特有的硬红线（违反即返工）
+## 五、共享知识层（先学后做，开工必读）
+
+规则不散落在会话里，统一放在 `_shared/`。**Agent 开工前按序读完**：
+
+| 文件 | 内容 | 何时读 |
+|---|---|---|
+| `_shared/iron-rules.md` | 语义铁律、架构纯度、验收红线、数据许可红线 | **总是** |
+| `_shared/device-guide.md` | 真机与插桩测试操作门禁（含会静默挂死的坑） | 派单涉及真机 |
+| `_shared/reusable-knowledge.md` | 跨项目可迁移的通用方法论 | **总是** |
+| `_shared/team-bootstrap.md` | 角色、独占区、回报格式、卡住自检测 | 新 Agent 或新并行波次 |
+| `_shared/lessons-log.md` | 历史踩坑流水账 | 排障时 |
+
+**沉淀义务**：完成派单后，新坑写 `lessons-log.md`，通用经验写 `reusable-knowledge.md`。
+只踩坑不沉淀 = 任务没完成。
+
+## 六、IRM 特有的硬红线（违反即返工）
 
 1. **domain 纯度**：`core/domain` 与 `core/text-processing` 不得引用 `android.*` / `androidx.*` / `org.readium.*` / `com.irm.irm.*`。由 `DomainPurityTest` 自动拦截。
 2. **语义铁律**：`TextOccurrence`（文本事实）≠ `ENCOUNTER_CONFIRMED`（行为近似）；`UNOBSERVED` 只能是 `score == null`，**绝不允许写成 score = 0**；`LocatorHash` 不含 progression。

@@ -68,3 +68,46 @@
   - `animator_duration_scale` 在部分 MIUI 上为 `null`，需 `settings put global animator_duration_scale 1.0`（并在 app 模块开启 `testOptions { animationsDisabled = true }`）。
   - 屏幕休眠会让测试永久挂起，UTP 的 `am_instrument_timeout` 默认是**一年**，不会自行失败 —— 跑测试前必须 `svc power stayon true` + `input keyevent 224`。**给测试命令加超时是强制动作**，否则无人值守时会静默挂死。
 - **避免**：MIUI 真机做插桩测试前，固定执行设备预置脚本（见 `scripts/`）。看到"测试不返回"先查 `appops get <pkg> | grep 10021`，不要先怀疑测试代码。
+
+---
+
+## 2026-09-14 — 「拒绝访问」不只发生在 D 盘，C 盘默认缓存目录同样会中招
+
+- **坑**：接入 Readium 后，`checkDebugAarMetadata` 与 `checkDebugDuplicateClasses` 反复失败，报
+  `C:/Users/Administrator/.gradle/.tmp/gradle_download*.bin (拒绝访问。)` 和
+  `...\caches\build-cache-1\*.part (拒绝访问。)`。
+- **不是网络问题**：同一时刻 curl 三个源（dl.google.com / repo1.maven.org / plugins.gradle.org）全部 200，
+  且绝大多数构件都下载成功了，只有零星几次写临时文件被拒。用 bash `touch` 测同目录 → 可写。
+- **根因**：与 2026-09-07 那条**同因**（本机对新文件的实时防护/权限拦截），但**换到 C 盘默认目录并不能根治** ——
+  这修正了 09-07 记录的"换回 C 盘就正常"的结论。表现是**间歇性**的。
+- **避免**：
+  1. **关闭构建缓存**：`gradle.properties` 设 `org.gradle.caching=false`。缓存只是加速手段，关了不影响正确性。
+     `build-cache-1\*.part` 的失败由此消失。
+  2. 依赖下载类失败（`.tmp\*bin`）**先重试一次**，大概率自愈；不要一看到就改依赖排除。
+  3. 任何构建/测试命令**显式加超时**，避免无人值守时静默挂死。
+
+## 2026-09-14 — Readium 3.0.0 接入的三个硬要求（照老教程写必返工）
+
+- **坑 1**：`org.readium.r2.streamer.Streamer` 与 `org.readium.r2.shared.publication.asset.FileAsset`
+  在 3.0.0 里是 `@Deprecated(level = DeprecationLevel.ERROR)` —— **是 ERROR 级，不是警告级**，用了直接编译失败。
+- **正确入口**：`AssetRetriever(contentResolver, httpClient)` → `retrieve(file)`；
+  `DefaultPublicationParser(context, httpClient, assetRetriever, pdfFactory)`；`PublicationOpener(parser).open(asset, ...)`。
+- **坑 2**：Readium 3.0.0 的 AAR 元数据**强制要求 core library desugaring**，
+  否则 `checkDebugAarMetadata` 报 "requires core library desugaring to be enabled"。
+  → `compileOptions { isCoreLibraryDesugaringEnabled = true }` + `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")`。
+- **坑 3**：`HtmlDecorationTemplates` 与 `EpubNavigatorFragment.Configuration` 的**主构造器是 private**，
+  只能走伴生 `invoke { }`；且装饰模板是按 `decoration.style::class` 查表的，
+  所以**要自定义一个 Parcelable 的 `Decoration.Style` 子类型**，现成的只有 `Highlight` / `Underline`。
+- **不要 fork Readium**：`registerJavascriptInterface(name) { link -> Any? }` + 自定义 `HtmlDecorationTemplate`
+  已足够做"只 instrument 指定词"。且 `WebViewServer` 用 `WebViewAssetLoader` 走虚拟 `https://readium/` 源，
+  **不开 socket、不需要 INTERNET 权限**（保住规格的隐私红线）。
+- **避免**：涉及第三方库的 API，**先下载 sources jar 逐行读**，不要凭文档记忆或网上教程写。本轮靠这招提前避掉了 3 个编译期死路。
+
+## 2026-09-14 — 子 Agent 被限流中断时，落盘代码是"未验证"状态，必须独立复核
+
+- **坑**：reader-agent 做 R4 时被 429 限流打断，**没有返回报告**，但代码已写入磁盘（跑了约 35 分钟）。
+  如果直接相信"文件在 = 活干完了"，就可能把未编译的代码当成可用成果。
+- **避免**：拿到落盘产物后，编排层**必须独立重跑编译 + 测试**，再据实判断。
+  本轮复核结论：`:app:assembleDebug` + `:app:testDebugUnitTest` + `:app:assembleDebugAndroidTest` 全绿，
+  24 个单测 0 失败 —— 代码确实处于可用状态，但**「能编译」不等于「验收通过」**：
+  A1~A8 的验收数字一个都没有，因为设备离线、插桩测试根本没跑。

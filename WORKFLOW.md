@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Development Workflow
-Version: 1.0
+Version: 1.1
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-12
+Updated: 2026-09-13
 Target: All IRM Agents
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.1 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增"第 0 步 先学后做"（共享知识层必读清单）、IRM-005 专用独占区、卡住自检测要求
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：派单生命周期、执行标准五步、并行分区表、持续改进机制
 -->
 
@@ -40,6 +41,7 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 
 | 步 | 动作 | 通过标准 |
 |---|---|---|
+| 0 先学后做 | 读 `_shared/iron-rules.md` → `_shared/device-guide.md`（涉真机必读）→ `_shared/reusable-knowledge.md` → `registry.json` | 启动汇报里能说清读了什么、怎么应用 |
 | 1 探针 | 读 registry 取最新状态、读依赖派单产出、核对现有代码真实签名 | 不靠记忆，不靠推测 |
 | 2 实现 | 只改本派单独占区内的文件 | 未越界改共享文件 |
 | 3 编译 | `./gradlew :core:domain:test testDebugUnitTest lintDebug assembleDebug` | **零错误、零新增 lint Error** |
@@ -47,6 +49,10 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 | 5 提交 | commit body 带 `Editor-Role/Model/WorkOrder` | 已验证才提交 |
 
 一键验证：`scripts/verify.ps1`（Windows PowerShell 5.1，不支持 `&&`）。
+
+**卡住自检测（无人值守时必须）**：任何可能阻塞的命令显式加超时；超时后先查环境再查代码；
+连续两次同现象就改用日志插桩二分定位。详见 `_shared/team-bootstrap.md` 第四节。
+不要反复重试同一条命令。
 
 ## 三、多智能体并行分区（防冲突命脉）
 
@@ -59,6 +65,9 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 | `app/.../data/**` | 数据层 Agent 独占 | IRM-015 |
 | `app/.../domain/learner`、`app/.../data/projection` | Learner Agent 独占 | IRM-020 |
 | `test-fixtures/**` | 语料 Agent 独占 | IRM-004 |
+| `app/src/debug/**`（尖刺代码，不进 release） | Reader Agent 独占 | IRM-005 |
+| `app/src/androidTest/**` | 各派单按测试类分文件，同一文件单写入方 | IRM-005 验收矩阵 |
+| `spikes/**`、`docs/spikes/**` | Reader Agent 独占 | IRM-005 |
 | `settings.gradle.kts` / `build.gradle.kts` / `libs.versions.toml` | **编排层独占** | Agent 不得改 |
 | `workorders/registry.json` | **编排层独占** | Agent 不得改 |
 

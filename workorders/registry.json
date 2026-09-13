@@ -83,13 +83,23 @@
         "IRM-001",
         "IRM-004"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "owner": "reader-agent",
       "files": [
         "spikes/readium-word-interaction",
-        "docs/spikes/IRM-005.md"
+        "docs/spikes/IRM-005.md",
+        "app/src/debug/**",
+        "app/src/androidTest/**"
       ],
-      "note": "GO/NO-GO 关口。2026-09-13 设备已就绪，阻塞解除；未 GO 前 IRM-014 及以后不得声称完成。另需注意：真机跑插桩测试前必须执行 scripts/device-prep.ps1，详见 _shared/lessons-log.md 2026-09-13 条。"
+      "subTasks": [
+        "005-C1 语料真值表（corpus-agent，纯离线）",
+        "005-R1 SpikeActivity + Readium 渲染",
+        "005-R2 自定义 HtmlDecorationTemplate + Decoration 应用",
+        "005-R3 JS bridge 可见曝光批量上报",
+        "005-R4 验收矩阵 androidTest（A1~A8）",
+        "005-R5 真机跑矩阵 + 结论"
+      ],
+      "note": "GO/NO-GO 关口。2026-09-13 开工：依赖已接入（readium 3.0.0 锁定）。探针结论见 docs/spikes/IRM-005.md 第 1 节，已实测确认 ① 官方支持 registerJavascriptInterface 按资源注入 JS、② HtmlDecorationTemplate 可自定义包裹 HTML、③ WebViewServer 用 WebViewAssetLoader 不开 socket 故无需 INTERNET 权限 → 不 fork Readium 即可 instrument 指定词。未 GO 前 IRM-014 及以后不得声称完成。"
     },
     {
       "id": "IRM-006",
