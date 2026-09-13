@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  IRM-005 尖刺专用资源 id（只在 debug 源集）。
+
+  为什么单独放这里：SpikeActivity 需要给 FragmentContainerView 一个稳定的容器 id
+  才能 `commitNow { replace(...) }` EpubNavigatorFragment。写硬编码 View.NO_ID 会在
+  replace 时抛 "No view found for id"，而 main 源集禁止修改。
+-->
+<resources>
+    <item name="irm005_navigator_container" type="id" />
+</resources>

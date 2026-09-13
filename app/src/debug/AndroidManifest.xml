@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  IRM-005 尖刺的 debug-only manifest。
+
+  `android:exported="true"` 是硬要求：
+  - 插桩测试要用 `ActivityScenario`/`ActivityTestRule` 直接启动这个 Activity，
+    而 exported=false 的非 launcher Activity 跨进程启动时会被系统拒绝
+    （`ActivityNotFoundException` / `SecurityException`）。
+  - device-guide 里 MIUI 那条坑（UTP 重装会把 MIUIOP(10021) 重置）之所以难查，
+    就是因为 Activity 起不来时日志会被系统吞掉，看起来像"测试卡住"。
+
+  本文件在 debug 源集，会被合并进 `com.irm.irm.debug`，release 构建完全不包含。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name="com.irm.irm.spike.SpikeActivity"
+            android:exported="true"
+            android:label="IRM-005 Spike"
+            android:theme="@style/Theme.IRM"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>

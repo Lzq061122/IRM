@@ -44,9 +44,16 @@ android {
     // Room 的已导出 schema 作为 Android migration test 的 fixture 输入。
     sourceSets {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
+
+        // IRM-005 尖刺：直接把 IRM-004 的固定语料挂成 debug assets，
+        // 避免把 epub 二进制再复制一份进仓库造成双份真源。仅 debug，不进 release。
+        getByName("debug").assets.srcDir("$rootDir/test-fixtures/epub")
+        getByName("debug").assets.srcDir("$rootDir/spikes/readium-word-interaction/corpus/synthetic")
     }
 
     compileOptions {
+        // Readium 3.0.0 的 AAR 元数据强制要求开启，否则 checkDebugAarMetadata 直接失败。
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
@@ -106,6 +113,18 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+
+    // IRM-005：Readium。版本在 gradle/libs.versions.toml 锁定（升级另派单，见风险登记
+    // "Readium 版本升级破坏接口"）。只引入 shared/streamer/navigator 三个必要构件。
+    implementation(libs.readium.shared)
+    implementation(libs.readium.streamer)
+    implementation(libs.readium.navigator)
+    // navigator 通过 androidx.webkit.WebViewAssetLoader 在虚拟 https://readium/ 源上提供
+    // 资源，不监听真实端口，因此无需声明 INTERNET 权限（保住规格的隐私红线）。
+    implementation(libs.androidx.webkit)
+    // navigator 以 Fragment 形式提供，Compose 侧需显式依赖 fragment-ktx 而不能只靠传递。
+    implementation(libs.androidx.fragment.ktx)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
