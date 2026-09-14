@@ -214,3 +214,41 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
 
 → 凡在文档里写状态计数（DONE 几个、几个单测），**要么让它可被覆盖，要么同步时把全文搜一遍数字**，
 不要只改标题下面那一段。
+
+## 2026-09-15 — 真机不可得时的第三条路：AVD 可用于「规格没点名必须真机」的派单
+
+- **坑**：设备（小米平板5 / `2dc04571`）在 Windows **物理层完全不枚举** —— PnP 的
+  `AndroidUsbDeviceClass`（`{eec5ad98-…}`）与 `WPD`（`{6ac27878-…}`）`pnputil /enum-devices /connected`
+  均为"在系统上找不到任何设备"，USB 列表里也没有 `VID_18D1`(Google) / `VID_2717`(小米)。
+  无线调试能配对但休眠即掉线，一轮 1800s 的真机门禁跑到约 28 分钟失败。**"真机"整条路被卡死。**
+- **被忽略的前提**：`iron-rules.md` 第四节点名必须真机的只有 **IRM-001 验收 / IRM-005 go-no-go /
+  IRM-025 性能验收**。**IRM-006 不在其列**。此前"AVD 不可用"的结论（`system-images\android-34\…\x86_64\`
+  只剩 `.installer` 空壳）只是**没下载过**，不是**不能用**。
+- **本机可行性实测**：`emulator` 包与 qemu 二进制已装；`platforms/android-35` + `build-tools 35.0.0` 齐全；
+  `emulator-check accel` 报 **`WHPX(10.0.26200) is installed and usable`**。
+  ⚠️ 两个**误导信号**：`Get-WindowsOptionalFeature` 显示 `Microsoft-Hyper-V-All=Disabled`、
+  `HypervisorPlatform=Disabled`，`Win32_Processor.VirtualizationFirmwareEnabled=False`——
+  **都以 emulator-check 为准**（`HypervisorPresent=True` 才是真的）。磁盘 C 113G / D 151G 可用。
+- **修复**：`sdkmanager --install "system-images;android-35;google_apis;x86_64"`（约 1.5GB）。
+  额外好处：模拟器上没有 MIUI 的 `MIUIOP(10021)` 后台启动拦截，
+  `device-guide.md` 那一整套插桩前置（appops / 屏幕常亮 / 动画缩放）**全部不需要**。
+- **避免**：说"这个必须真机"之前，先去规格里确认这条约束**真的写在那个派单上**；
+  区分"物理上不可能"与"只是还没做过"——后者往往只差一次下载。
+  > 口径提醒：用 AVD 顶替真机属于**验收口径变更**，须在提交信息与 registry 里写明依据与适用范围，
+  > 不能悄悄把派单书的"真机"改成"跑过就行"。
+
+## 2026-09-15 — 复核子 agent 产出：先分清「它写的」和「它只是复用的」
+
+- **坑**：HANDOFF v3.5 要接手人"重点核对子 agent 对事件类型、`dedupeKey` 构成自行拍板的假设"。
+  实际一查：这两个**都不是子 agent 写的** —— 事件类型取自规格 L 第 311 行，
+  `dedupeKey` 由 IRM-002 基线既有的 `IrmDedupeKeys`（`Hashes.kt`，ADR-0005 禁止调用方拼字符串）集中定义；
+  `git log -- <文件>` 显示 `Events.kt` / `EventRecorder.kt` / `LearningEventContractTest.kt`
+  早在 `e7eb6e1`（治理基线）就已提交。子 agent 真正新增的只有 `LearningEventFactory` + data 层 4 个文件。
+- **教训**：复核落盘产出前，先 `git log -- <路径>` / `git status --porcelain` 分清**新建**与**复用**。
+  把既有基线的既有设计当成"它拍的板"去审，会审错对象，还会把已存在的 ADR 误判成缺失决策。
+- **顺带查出的真缺口**：规格 IRM-015 的 Tests 要求 **concurrency / rollback**，
+  而新增的 `RoomEventRecorderTest` 用的是 **Fake 存储** —— 它只能证明**编排语义**，
+  证明不了**存储契约**（`dedupe_key` 唯一索引 ABORT、事务回滚）。
+  真实 Room 层目前无任何自动化覆盖，需 androidTest。**Fake 测试绿 ≠ 存储层绿。**
+- 另：`HANDOFF` 里"87 个 JVM 单测"与实际不符 —— 本次按 XML 逐类汇总为
+  debug 103 + release 22。文档计数腐烂这条又中了一次。

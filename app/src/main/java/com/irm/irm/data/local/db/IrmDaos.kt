@@ -52,6 +52,16 @@ interface BookDao {
     suspend fun countAll(): Int
 
     /**
+     * 按来源文件名查书（IRM-006 导入矩阵用）：断言"某个损坏样本被拒绝后没有留下行"。
+     *
+     * 为什么不用 [countAll]：矩阵是**逐个**样本跑的，一旦某个样本被接受而产生一行，
+     * 后续每个被拒绝的样本都会撞上这个残留计数，报出假的"被拒绝了却仍在库里留了行"
+     * （2026-09-15 设备实测踩到过）。按来源名精确查才能定位到具体样本。
+     */
+    @Query("SELECT * FROM books WHERE source_file_name = :sourceFileName")
+    suspend fun findBySourceFileName(sourceFileName: String): BookEntity?
+
+    /**
      * 书架流。排序键用 `COALESCE(last_opened_at, created_at)`，
      * 让"刚导入还没打开的书"排在最新位置，而不是永远沉底。
      */
