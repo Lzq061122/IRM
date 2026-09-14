@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-15T00:14:39+08:00",
+    "updated": "2026-09-15T01:13:35+08:00",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -12,7 +12,7 @@
       "DONE",
       "BLOCKED"
     ],
-    "note": "2026-09-14 IRM-005 真机矩阵跑完，判定 CONDITIONAL GO（详见 docs/spikes/IRM-005.md 第 8 节）：基线 N=64 命中 100.00%，合成 N=32 命中 93.75%（仅 softHyphen 2/4），跨块级越界控制组 4/4 被误匹配，A8 两轮计数 0 项不一致。IRM-014 仍等 IRM-013。当日 IRM-006 已开工转 IN_PROGRESS（主干建成，卡真机验收）。另：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
+    "note": "2026-09-15 本轮最大阻塞不是代码而是设备：USB 在 Windows 物理层完全不枚举（PnP 的 WPD/AndroidUsbDeviceClass 全空，setupapi.dev.log 的最后一次更新经查是 Xbox Gaming Services 重装驱动，与平板无关）；无线调试可配对成功（pair 走管道喂配对码），但连接端口与配对端口不同且随机，mdns 在校园网被拦、需扫 30000-45000 端口才找到，且**平板休眠/Wi-Fi 一断即掉线**（报 10060），一轮 1800s 超时的真机门禁跑到约 28 分钟时即因掉线失败，输出已被回收、**未取得任何测试结论**。另：adb daemon 每次 Bash 调用结束会被回收，导致无线连接无法跨调用保持，必须单次调用内 connect+编译+安装+instrument。结论：优先修 USB（同一根线连手机是通的，毛病在平板端 USB 用途设置；用户已把默认 USB 配置改为 MTP，但未验证重插后是否生效）。IRM-006 仍卡真机验收，未验证清单一条未消。IRM-015 已派子 agent，产出在途、未验证。"
   },
   "workOrders": [
     {
@@ -262,13 +262,13 @@
         "IRM-002",
         "IRM-003"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "owner": "data-agent",
       "files": [
         "domain/events",
         "data/events"
       ],
-      "note": "依赖已满足，可立即开工"
+      "note": "2026-09-15 01:07 派出子 agent 实现（依赖 IRM-002/IRM-003 已满足，不需要设备）。子 agent 已落盘 9 个文件：domain 侧 core/domain/.../model/Events.kt、.../domain/events/LearningEventFactory.kt、.../domain/ports/EventRecorder.kt 及两个测试；data 侧 app/.../data/events/{EventLocalSource,EventMappers,RoomEventLocalSource,RoomEventRecorder}.kt；另改动 data/local/db/IrmDaos.kt。**这些产出未经任何验证**：未读 diff、未编译、未跑单测、未提交。接手后必须先读 diff → 跑 :app:testDebugUnitTest 与 :core:domain:test → 全绿才提交（带 Editor-Role/Model/WorkOrder trailer），不绿则修或整体退回。验证通过前 IRM-015 一律不成立。注意核对子 agent 对规格未定义处（事件类型、dedupeKey 构成规则）自行拍板的假设。"
     },
     {
       "id": "IRM-016",

@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.4
+Version: 3.5
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-14
+Updated: 2026-09-15
 Target: Incoming Agent (next session)
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.5 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=第 3 节重写"接手第一件事"：新增「🔴 先解决设备连不上」（三层判定法 + setupapi.dev.log 会骗人 + 平板端四项确认 + 无线调试完整步骤与两个致命限制 + 必须单次 Bash 调用内跑完）；如实记录真机门禁首次尝试"因无线掉线失败、未取得任何结论"；第 1 节计数改为 IN_PROGRESS 2 并置顶设备阻塞；IRM-015 改为"子 agent 产出在途、未经任何验证"并列出 9 个待核文件
 v3.4 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=坑 17 标注已修（尖刺单测移入 src/testDebug，:app:test 全绿 debug 36 / release 15）；第 4 节新增坑 19（插桩测试 assets 打进哪个 APK 取决于源集，且 test-fixtures/epub 已挂成 debug assets，别再复制）；第 3 节补"错误码不锁死、先当探针"的验收口径与 5 条预判
 v3.3 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-006 开工：第 1 节计数改为 DONE 7 / IN_PROGRESS 1 / PENDING 1 / BLOCKED 16；第 3 节"接手第一件事"改为 IRM-006 进展与真机待办；第 4 节补坑 18（Readium 3.0.0 EPUB 封面必须走 linkWithRel）；第 7 节提交历史补 IRM-006 首轮
 v3.2 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=同步状态口径：第 1 节改为"DONE 7 / PENDING 2 / BLOCKED 16"；第 3 节补全量 JVM 单测数字（80 个 / 16 类）、旧副本待删项改为已完成；第 4 节补坑 17（release 单测编译失败）；第 7 节提交历史补到 fb04492
@@ -49,9 +50,12 @@ v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本地优先 EPUB 阅读器**（Android）。
 不是 AI 阅读器，不是背词软件。规格基线 `IRM Implementation Specification v0.1.md`（工程内副本）。
 派单制推进 IRM-001～025。**当前 DONE 7 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/ 010 / 011；
-IN_PROGRESS 1 个：006（主干已建成，**卡真机验收**）；PENDING 1 个：015（依赖已满足，不需要设备）；
+IN_PROGRESS 2 个：006（主干已建成，**卡真机验收**）、015（子 agent 产出在途、**未经任何验证**）；
 BLOCKED 16 个。Phase 0 已 5/5 收口。**
 （本节计数只为速览，**权威仍是 `workorders/registry.json`**。）
+
+> ⚠️ **当前最大的阻塞不是代码，是设备连不上。** USB 在 Windows 物理层就不枚举，
+> 无线调试能配对但会掉线。**接手先读第 3 节的「🔴 先解决设备连不上」**。
 
 对外汇报稿见 `docs/reports/IRM-项目进度汇报-2026-09-14.md`（自包含，可直接转发给外部评审 AI）。
 
@@ -151,16 +155,67 @@ bash scripts/run-instrumented-tests.sh
 - **A7 缺内存增量**：耗时数字有了，内存没有（需注入前后取 PSS）。
 - **A3 证据偏弱**：locator 的 `progression` 恒为 0.0、`text` 为空，不足以支撑"≤1 段落"精度表述。
 
-### 接手第一件事：IRM-006 已开工，先把真机那道门过了
+### 接手第一件事：把 IRM-006 的真机那道门过了
 
-IRM-006（Atomic EPUB Import and Bookshelf）**主干已于 2026-09-14 建成并转 IN_PROGRESS**，
-但 DoD 要求"真机从文件选择到打开入口完整"，这一步**没做完**。设备插上后先跑：
+IRM-006（Atomic EPUB Import and Bookshelf）**主干已建成并转 IN_PROGRESS**，
+DoD 要求"真机从文件选择到打开入口完整"，**这一步至今没做完**。
+
+#### 🔴 先解决「设备连不上」—— 这一项卡了整整一个会话
+
+**USB 路径：Windows 那一侧完全感知不到平板。** 不是驱动、不是 adb、不是授权，
+是物理层就没建立。判定按"逐层更底层"的顺序查，实测有效：
+
+1. `adb devices` → 空
+2. Windows PnP 设备类 → `WPD` 与 `AndroidUsbDeviceClass` **全空**；
+   USB 列表里只有键鼠/麦克风/蓝牙 → 电脑没看到任何新设备进来
+3. `C:\Windows\INF\setupapi.dev.log` 的**最后修改时间** → 用它判断有没有插拔事件。
+   ⚠️ **时间戳会骗人**：本轮它跳了一次，解码后发现是 **Xbox Gaming Services 在重装自己的驱动**
+   （`xvdf.inf` / `gameflt.inf`）外加一条 Hyper-V 的 `ROOT\VMBUS`，**跟平板毫无关系**。
+   **必须看内容，不能只看 mtime。**（该文件是 UTF-16LE，从尾部截取再 decode 容易错位成乱码汉字。）
+
+**平板端要确认的四件事**：屏幕解锁；通知栏「正在通过 USB 充电」→ 改成「传输文件 (MTP)」；
+开发者选项 → USB 调试已开；**默认 USB 配置选 MTP，不要选 USB 网络共享**
+（后者是 RNDIS 把平板当网卡共享移动数据，跟 adb 无关，选了反而连不上）。
+注意 **默认 USB 配置只对下一次插入生效，改完必须拔掉重插**；
+重插时平板会弹「允许 USB 调试吗」，勾"一律允许"——这个弹窗只在亮屏解锁时出现，
+漏了就得去开发者选项「撤销 USB 调试授权」重来。
+> 本项目前状态：**用户已把平板默认 USB 配置改成 MTP，但"重插后是否真的能连上"尚未验证。**
+> 另有已知事实：**同一根线连手机是能连上的**，所以线材本身没问题，毛病锁死在平板端的 USB 用途设置。
+
+**无线调试（能配对成功，但会掉线，只当备胎）**：
+1. 平板：开发者选项 → 无线调试 → 「使用配对码配对设备」→ 记下 IP / 配对端口 / 6 位配对码
+2. `printf '<配对码>\n' | adb pair <IP>:<配对端口>` —— 配对码可以**管道喂**，不必交互。
+   成功会打印 `Successfully paired to ... [guid=adb-2dc04571-...]`，
+   guid 里含序列号，可当场确认连的是不是目标机
+3. **连接端口 ≠ 配对端口**，且随机、每次开都可能变。`5555` 直接被拒；
+   `adb mdns services` 在校园网里**发现不到**（mDNS 被拦）→ **直接扫端口**：
+   用 `socket.connect_ex` 并发扫 30000–45000，实测约 100 秒出结果
+   （本轮扫到 34543 是 adbd，36649 是干扰项）。比让用户再跑一趟看屏幕快得多。
+
+**⚠️ 无线调试的两个致命限制（本轮都踩到了）**：
+- **平板休眠或 Wi-Fi 一断，无线调试会话就终止**，IP 与端口都会变，报错是 `10060 连接超时`。
+  **它不适合跑长测试**——全量插桩要 15 分钟以上。
+- **adb daemon 一重启就丢光全部无线连接**（USB 不受影响，会自动重连）。
+  本机 Bash 工具**每次调用结束会回收子进程**，daemon 跟着没了，所以表现为"每次 adb 都 daemon not running"。
+  → **必须在同一次 Bash 调用内完成 `connect` + 编译 + 安装 + `am instrument`**，拆开必掉线。
+
+**结论：优先把 USB 修通**，无线只作应急。
+
+#### ⚠️ 本轮真机门禁的尝试结果：**没有结果，不许当通过**
+
+一次完整尝试（connect → 编译 → 安装 → instrument，超时放宽到 1800s）跑到约 28 分钟后
+**因无线掉线而失败**；后台任务输出已被回收，**没拿到任何测试结论**。
+所以下面「未验证」清单**一条都没消掉**——不许把这次尝试记成通过，也不许记成测试失败。
+
+#### 连接修好之后怎么跑
 
 ```bash
+export ANDROID_SERIAL=<设备序列号或 IP:端口>
 bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest（5 类用例）
 ```
 
 然后**手动走一遍**：SAF 选一个 .epub → 书架出现 → 点卡片能进打开入口。
+（脚本判定逻辑是对的：只认 `OK (N tests)` / `FAILURES!!!`，**不看** `INSTRUMENTATION_CODE: -1`。）
 
 #### 已落地（不需要设备，已验证）
 
@@ -190,11 +245,25 @@ bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest�
 - SAF 选择路径（插桩测试里造不出 content URI，矩阵里把来源换成了 assets）。
 - 封面能否真的取到（走 `linkWithRel("cover")` 读原始字节，见坑 18）。
 
-#### 另一个可开工项
+#### IRM-015：子 agent 产出在途，**未经任何验证**
 
-| 派单 | 内容 | 建议 |
+| 派单 | 内容 | 状态 |
 |---|---|---|
-| **IRM-015** | Idempotent Learning Event Recorder（`domain/events`、`data/events`） | 纯 Kotlin + Room，**不需要设备**，与 IRM-006 无文件重叠，可并行 |
+| **IRM-015** | Idempotent Learning Event Recorder（`domain/events`、`data/events`） | 子 agent 于 2026-09-15 01:07 派出，已落盘 9 个文件；**未提交、未编译、未跑单测** |
+
+已落盘（**我没逐行读过，一条都没验证过**）：
+- domain 主体：`core/domain/src/main/kotlin/com/irm/domain/model/Events.kt`、
+  `.../domain/events/LearningEventFactory.kt`、`.../domain/ports/EventRecorder.kt`
+- domain 测试：`.../domain/events/LearningEventFactoryTest.kt`、`.../domain/LearningEventContractTest.kt`
+- data 层：`app/src/main/java/com/irm/irm/data/events/`（`EventLocalSource.kt`、`EventMappers.kt`、
+  `RoomEventLocalSource.kt`、`RoomEventRecorder.kt`）
+- 另有改动：`app/src/main/java/com/irm/irm/data/local/db/IrmDaos.kt`
+
+**接手后必须做的**：读 diff 判断是否靠谱 → 跑 `./gradlew :app:testDebugUnitTest` 与
+`./gradlew :core:domain:test` → 绿了再提交（带 `Editor-Role/Model/WorkOrder` trailer），
+不绿就修或整体退回。**在验证通过之前，IRM-015 一律不成立。**
+特别注意规格可能没定义的地方（事件类型、`dedupeKey` 构成规则），子 agent 若自己拍板过，
+要**逐条核对这些假设**并写进 ADR 或注释。
 
 另外两件挂起的事：
 - **A5 / A7 补测**：要设备，且需先修 complex-markup 的标定流程。可在开 IRM-006 的同时另开一轮。
