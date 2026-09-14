@@ -31,18 +31,28 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 ## 真机插桩测试铁律（MIUI 专属，违反必静默挂死）
 - **不要直接跑 `./gradlew connectedDebugAndroidTest`。** UTP 运行前重装 APK → MIUI 重置 appops → `MIUIOP(10021)` 打回 `ignore` → 测试卡在 MIUI 的「启动应用 / 是否允许」弹窗上；UTP 的 `am_instrument_timeout` 是**一年**，不会自行失败。
 - 正确路径：`bash scripts/run-instrumented-tests.sh`（编译→装 APK→设 appops→`am instrument`，绕开 UTP 安装）。或先跑 `scripts/device-prep.ps1`。
-- 三条必备前置：① `appops set com.irm.irm.debug 10021 allow`（**每次重装 APK 后需重设**）；② 屏幕常亮 `svc power stayon true` + `input keyevent 224`，且三项动画缩放归 1.0（部分 MIUI 上 `animator_duration_scale` 为 `null`）；③ 给测试命令加超时，否则无人值守会静默挂死。
+- **从 Git Bash 跑必须先** `export PATH="/usr/bin:/bin:$PATH"`（本机 bash 的 PATH 是坏的，缺 `dirname` 等 coreutils），并显式 export `JAVA_HOME` / `ANDROID_HOME` / `ANDROID_SERIAL`。
+- 三条必备前置：① `appops set com.irm.irm.debug 10021 allow`（**每次重装 APK 后需重设**）；② 屏幕常亮 `svc power stayon true` + `input keyevent 224`，且三项动画缩放归 1.0（部分 MIUI 上 `animator_duration_scale` 为 `null`）；③ 给测试命令加超时（脚本默认 `TIMEOUT_SECS=900`），否则无人值守会静默挂死。跑完息屏：`svc power stayon false` + `input keyevent 223`。
 - 诊断入口：卡住时先看 `dumpsys activity activities | grep topResumedActivity`（若是 `com.miui.securitycenter/...ConfirmStartActivity` 即为该坑）与 `appops get <pkg> | grep 10021`。
+
+### 脚本层三个"让结果说谎"的坑（2026-09-14 已全部修掉）
+- **POSIX 路径喂 Windows 原生 `adb.exe` → 静默不装**：只印 `Performing Streamed Install`，不报 Success 也不报错。必须 `cygpath -w` 转盘符路径，并检查输出含 `Success`。
+- **不查 `gradlew` 退出码 → 编译失败时拿陈旧 APK 跑测试**，结论属于上一版代码。已改为非 0 直接终止 + 打印 APK mtime/size 留痕。
+- **`INSTRUMENTATION_CODE: -1` 不是成功标志**（用例全挂也是 -1）。必须解析 `OK (N tests)` / `FAILURES!!!`；两者都不匹配时报"无法判定"，不许当通过。
+- **设备离线先查物理层**：平板未插时 Windows PnP 里连 Android USB 设备都不会枚举（非驱动/授权问题）。
 
 ## 版本锁（catalog）
 - AGP 8.7.3 / Kotlin 2.0.21 / Gradle 8.9 / Compose BOM 2024.12.01 / minSdk 23 / compileSdk+targetSdk 35 / buildTools 35.0.0。
 - 图标用 `material-icons-extended`（core 只有 49 个图标，没有"书"类）。
 
-## 进度台账（2026-09-13 核对 registry）
-- **DONE 6**：IRM-001 / 002 / 003 / 004 / 010 / 011。**PENDING 1**：IRM-005（设备已就绪，阻塞解除，是 go/no-go 咽喉）、IRM-015。**BLOCKED 18**。
-- 测试：45 个 JVM 单测 + **8 个真机插桩测试全绿**（`OK (8 tests)` / `Time: 46.17s`，两次可复现）。
+## 进度台账（2026-09-14 核对 registry）
+- **DONE 7**：IRM-001 / 002 / 003 / 004 / **005（CONDITIONAL GO）** / 010 / 011。**PENDING 2**：IRM-006、IRM-015（均不需要设备）。**BLOCKED 16**。
+- 测试：24 个 JVM 单测全绿 + **13 个真机插桩测试全绿**（`OK (13 tests)`；145.319s / 144.784s 两次可复现）。
 - IRM-001 真机验收：冷启动 832ms，MainActivity 正常，底部导航切换可用。IRM-003 真机验收：FK 拒绝孤儿行、book contentHash 唯一、event dedupeKey 唯一、事务整体回滚、book 删除级联（occurrence 删除保留 event）、list 删除级联不删共享 entry、10 个必需索引齐全。
+- **IRM-005 真机矩阵（2026-09-14，两轮）**：A1 基线 N=64 **100.00%**（64/64，notProbed=0、noEvent=0）；A1 合成 N=32 **93.75%**（唯一失败类别 softHyphen 2/4，两轮方向一致 `s015->s018`/`s017->s018`）；跨块级越界控制组 **4/4 被误匹配**；A2 达标；A3/A4/A6 无破坏（A4 度量逐项相等）；**A5 无有效证据**（需重测）；A7 有时间数字、**内存增量未测**；A8 计数类指标 0 项不一致。完整结论在 `docs/spikes/IRM-005.md` 第 8 节。
+- **IRM-005 暴露的两条硬约束（已挂到 IRM-013/014）**：① 词级命中消歧必须用事件 `point` + 词自身字符级 rect 求交，不得依赖装饰 rect 命中测试；② Readium 的 `Locator.Text` 会**跨块级 `<p>` 拼接文本**（`green`+`house` → `greenhouse`）→ **"词边界是否允许跨块级"须由 IRM-009 在规格层面拍板**，否则会把读者没看过的"词"计入证据。
 - 唯一阻塞：**词典许可未确认**（IRM-018/019）。
 - AVD 不可用原因：`Sdk\system-images\android-34\google_apis_playstore\x86_64\` 是空壳（仅 .installer），需补 1.5~2GB 镜像；且 IRM-005 按规格必须真机，模拟器过不了关口。
 - IRM-010/011 有意偏离依赖顺序：纯 JVM NLP 内核自底向上先行，与 IRM-009 的集成推迟到 IRM-013。
 - IRM-011 指标（独立 gold 语料 366 条、难例 44.3%）：precision 98.6% / recall 99.5%（门槛 97%/95%）；难例子集 precision 96.9%，根因无 POS 消歧，属规格 Non-Scope。
+- 旧副本 `E:\lzq的文件\IRM` 已核查零独有内容、`.workbuddy/` 已留档到 `E:\IRM\.workbuddy\stale-copy-archive-2026-09-14.zip`，**待用户确认后删除**（破坏性操作）。
