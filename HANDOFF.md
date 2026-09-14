@@ -1,6 +1,6 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.0
+Version: 3.1
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
@@ -10,9 +10,9 @@ Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.1 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=旧副本已删除：第 0 节改为"已清理 + 留档位置 + 两条教训（删除范围要写清、删除判定要复查路径）"
 v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-005 结案（CONDITIONAL GO）：改写第 3 节为"已结 + 下一个可开工项"、补 5 个新坑、更新状态计数
 v2.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=重写：补共享知识层必读、IRM-005 精确卡点、构建缓存坑修正、接手第一步的可执行命令
-v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版交接
 -->
 
 # IRM 交接（HANDOFF）
@@ -26,12 +26,21 @@ v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 ## 0. 开工前必做（否则白干）
 
 **把工作区/工程根目录设为 `E:\IRM`（纯 ASCII）。**
-`E:\lzq的文件\IRM` 是**废弃旧副本**（停在 09-10，缺 `:core:text-processing` 与 `:test-fixtures` 两个模块）。
-09-10 出过一次事故：工作区指向旧副本，**那里的测试其实从未真正跑过**（build 产物是从别处拷来的）。
-旧副本核查结论：**无任何独有内容**，可删除；仅其 `.workbuddy/` 已留档在
-`E:\IRM\.workbuddy\stale-copy-archive-2026-09-14.zip`。
-> 注意：旧副本此前删不掉，因为它被 WorkBuddy 当作工作区根目录占用（`Move-Item` 报"项正在使用中"）。
-> 切换工作区到 `E:\IRM` 之后即可删除。
+09-10 出过一次事故：工作区指向了 `E:\lzq的文件\IRM`（中文路径的废弃旧副本），
+**那里的测试其实从未真正跑过**（build 产物是从别处拷来的）。
+
+> ✅ **该旧副本已于 2026-09-14 删除（进回收站，可恢复）**，`E:\lzq的文件\` 下现在只有 `大学` / `学习cpp`。
+> 删除前的独立复核结论：**零独有源码**（只在旧副本里的文件 = 0；6 个同名文件全是更小的旧版）。
+>
+> 留档（都在 `E:\IRM\.workbuddy\`）：
+> - `stale-copy-source-archive-2026-09-14.zip` —— 精简归档，**174 KB / 99 文件**（源码 + `.workbuddy/`），**长期保留**
+> - `stale-copy-FULL-archive-2026-09-14.zip` —— 全量包 112 MB / 2287 文件（含 `.gradle`/`.kotlin`/`build` 等
+>   **可再生的**构建产物，占 2188 个），仅为删除时的临时安全网，**确认无误后可删**
+>
+> 复盘教训（值得留着）：此前那句"旧副本零独有内容"是**只比源码树**得出的结论，
+> 而旧副本实际带着 189.7 MB 构建产物。**"无独有内容"要写清比的是什么范围**，否则删除时会心虚。
+> 另外：`SHFileOperationW` 一次调用没删干净（返回 120，2287 文件只删掉 2286 个、留了 187 个空目录），
+> 需**再跑一次**才彻底消失 —— 任何"删除成功"的判定都要以**复查路径是否还在**为准，不能信返回码。
 
 ## 1. 30 秒上手
 
@@ -202,9 +211,7 @@ registry 里 **PENDING 2 个**（依赖都已满足，**都不需要设备**）�
   否则 IRM-013 的词匹配会把读者没看过的"词"计入证据。归属：IRM-009。
 - **A5（链接不破坏）无有效证据、A7（内存增量）未测**：均在 IRM-014 开工前补，需设备。
   补测前先修 complex-markup 的标定流程（该轮残差 `meanCssPx=15.67`，其余三本 ≤0.65）。
-- **旧副本 `E:\lzq的文件\IRM` 待删**：工作区已切到 `E:\IRM`，占用应已解除。
-  已核查零独有内容 + `.workbuddy/` 已留档到 `E:\IRM\.workbuddy\stale-copy-archive-2026-09-14.zip`。
-  **删除是破坏性操作，必须用户确认后再动。**
+- **旧副本已清理完毕**（2026-09-14，用户确认后进回收站）。留档与教训见第 0 节。
 - **IRM-018 词典数据源许可未确认** → IRM-018/019 阻塞；未确认前只能用自制测试小词典。
 - 可用设备：小米平板5 `M2105K81AC`（序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a）。
   曾用的小米手机 `6f587f13` 因 USB 线接触不良弃用。

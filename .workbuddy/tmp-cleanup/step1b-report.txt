@@ -1,0 +1,40 @@
+源码树文件数（已排除 build/.gradle/.git/.workbuddy 等）：
+  旧副本 E:\lzq的文件\IRM ：91
+  真源   E:\IRM ：169
+
+只在旧副本里的文件：0
+
+只在真源里的文件：78（正常，真源更新）
+   + AGENTS.md
+   + AGENT_CONTEXT.md
+   + HANDOFF.md
+   + WORKFLOW.md
+   + _shared\device-guide.md
+   + _shared\iron-rules.md
+   + _shared\lessons-log.md
+   + _shared\reusable-knowledge.md
+   + _shared\team-bootstrap.md
+   + app\src\androidTest\java\com\irm\irm\spike\Irm005AcceptanceTest.kt
+   + app\src\debug\AndroidManifest.xml
+   + app\src\debug\assets\irm005\expected-words.json
+   + app\src\debug\assets\irm005\irm005-visibility.js
+   + app\src\debug\java\com\irm\irm\spike\ExpectedWords.kt
+   + app\src\debug\java\com\irm\irm\spike\Irm005Acceptance.kt
+
+同名但内容不同：6
+   ~ .gitignore  old=022c9302c65f new=e55b7a3acaa5
+   ~ app\build.gradle.kts  old=738cfa63bfee new=adae4b2bff30
+   ~ app\src\androidTest\java\com\irm\irm\AppSmokeTest.kt  old=2ff2f6a9d83f new=116ead58c3c2
+   ~ gradle.properties  old=0941ab3af168 new=1ceabaf2aa72
+   ~ gradle\libs.versions.toml  old=fd03737c8367 new=89d0912e1285
+   ~ settings.gradle.kts  old=5384fd2f3229 new=44ce86d1636d
+
+结论：旧副本零独有源码 ✅ 可以安全删除
+
+同名不同文件的体积对照（旧 / 新）：
+   .gitignore                                                                  280 /      411  旧更小(可能是旧版)
+   app\build.gradle.kts                                                       3596 /     5307  旧更小(可能是旧版)
+   app\src\androidTest\java\com\irm\irm\AppSmokeTest.kt                       1228 /     1712  旧更小(可能是旧版)
+   gradle.properties                                                           584 /     1455  旧更小(可能是旧版)
+   gradle\libs.versions.toml                                                  4117 /     4757  旧更小(可能是旧版)
+   settings.gradle.kts                                                         664 /      723  旧更小(可能是旧版)

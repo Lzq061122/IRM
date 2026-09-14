@@ -1,0 +1,5 @@
+删除前：E:\lzq的文件\IRM 存在，文件数 1
+SHFileOperationW 返回：2（0=成功）  用户中止=False
+删除后目标是否仍存在：False
+回收站：E:\$Recycle.Bin 存在=True，可见条目数≈20569
+结论：已删除（返回码非 0 但目标已消失，需人工确认）

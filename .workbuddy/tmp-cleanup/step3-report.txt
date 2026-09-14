@@ -1,0 +1,11 @@
+文件总数：1
+最长绝对路径长度：115
+路径长度 > 260 的文件数：0
+路径长度 > 200 的文件数：0
+不可 stat 的文件数：0
+
+最长的 8 条路径：
+   [ 115] E:\lzq的文件\IRM\core\domain\build\kotlin\compileTestKotlin\cacheable\caches-jvm\inputs\source-to-output.tab.keystream
+
+按顶层目录：
+   core                     files=   1  maxPathLen=115

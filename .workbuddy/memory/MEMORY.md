@@ -4,7 +4,7 @@
 Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积累**可解释**词汇证据。不是 AI 阅读器，不是背词软件。规格基线：`Immersive Reading Mentor（IRM）— Implementation Specification v0.1.md`。开发按 IRM-001～025 派单推进，Phase 0 = 001~005。
 
 ## 工程落点（唯一真源）
-- **`E:\IRM`**（纯 ASCII 路径，已 git 化）。`E:\lzq的文件\IRM`（中文路径，Obsidian 工作区）与 `E:\IRM_ascii` 均已废弃/删除，中文路径那份**停在 09/08，缺少 text-processing 与 test-fixtures 两个模块**。
+- **`E:\IRM`**（纯 ASCII 路径，已 git 化，唯一真源）。`E:\lzq的文件\IRM`（中文路径副本）与 `E:\IRM_ascii` **均已删除**；中文路径那份原本停在 09-10、缺 `text-processing` 与 `test-fixtures` 两个模块，**2026-09-14 经用户确认已进回收站**（删除前复核：零独有源码）。`E:\lzq的文件\` 下现存 `大学` / `学习cpp`。
 - 治理四件套在真源根目录：`AGENTS.md` / `WORKFLOW.md` / `AGENT_CONTEXT.md` / `HANDOFF.md`；复盘台账 `_shared/lessons-log.md`。
 - **派单状态唯一权威 = `workorders/registry.json`**，优先于任何文档题头与会话记忆（2026-09-12 建立）。
 
@@ -55,4 +55,9 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 - AVD 不可用原因：`Sdk\system-images\android-34\google_apis_playstore\x86_64\` 是空壳（仅 .installer），需补 1.5~2GB 镜像；且 IRM-005 按规格必须真机，模拟器过不了关口。
 - IRM-010/011 有意偏离依赖顺序：纯 JVM NLP 内核自底向上先行，与 IRM-009 的集成推迟到 IRM-013。
 - IRM-011 指标（独立 gold 语料 366 条、难例 44.3%）：precision 98.6% / recall 99.5%（门槛 97%/95%）；难例子集 precision 96.9%，根因无 POS 消歧，属规格 Non-Scope。
-- 旧副本 `E:\lzq的文件\IRM` 已核查零独有内容、`.workbuddy/` 已留档到 `E:\IRM\.workbuddy\stale-copy-archive-2026-09-14.zip`，**待用户确认后删除**（破坏性操作）。
+- 旧副本清理**已完成**（2026-09-14）：删除前独立复核为**零独有源码**；留档在 `E:\IRM\.workbuddy\` ——
+  `stale-copy-source-archive-2026-09-14.zip`（174 KB / 99 文件，长期保留）+
+  `stale-copy-FULL-archive-2026-09-14.zip`（112 MB，含可再生的构建产物，可删）。
+  **教训**：此前"零独有内容"其实是**只比源码树**得出的（旧副本另有 189.7 MB 构建产物）——
+  说"无独有内容"必须写清比对范围。另：`SHFileOperationW` 一次调用返回 120 且没删干净
+  （2287 文件只删 2286），**"删除成功"要以复查路径是否还在为准，不能信返回码**。

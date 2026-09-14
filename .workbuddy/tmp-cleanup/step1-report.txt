@@ -1,0 +1,8 @@
+源目录：E:\lzq的文件\IRM
+文件数：2287    总字节：189735089
+顶层条目：['.github', '.gitignore', '.gradle', '.kotlin', '.workbuddy', 'IRM Implementation Specification v0.1.md', 'README.md', 'app', 'build.gradle.kts', 'core', 'docs', 'gradle', 'gradle.properties', 'gradlew', 'gradlew.bat', 'lint.xml', 'local.properties', 'scripts', 'settings.gradle.kts']
+扩展名分布：{'.class': 626, '.xml': 235, '.len': 198, '.json': 196, '.flat': 180, '.dex': 128, '<无扩展名>': 112, '.bin': 87, '.tab': 75, '.keystream': 66, '.at': 66, '.tab_i': 65}
+备份已写入：E:\IRM\.workbuddy\stale-copy-FULL-archive-2026-09-14.zip
+备份校验：条目=2287  解压后总字节=189735089  testzip=OK
+备份文件大小：112766135 bytes
+备份完整性：一致 ✅（可以安全删除）
