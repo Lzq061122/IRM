@@ -1,6 +1,7 @@
 package com.irm.irm.spike
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,13 @@ class SpikeActivity : FragmentActivity() {
         private const val SCRIPT_ASSET = "irm005/irm005-visibility.js"
         private const val PAGE_LOAD_TIMEOUT_MS = 15_000L
         private const val NAVIGATOR_READY_TIMEOUT_MS = 20_000L
+
+        /**
+         * 主动挂载驱动的超时。必须**小于**插桩测试 `awaitNavigatorReady()` 的 20s，
+         * 否则测试先超时、Activity 侧的具体原因（[attachNote]）就来不及写进 lastError，
+         * 现场又会变成一句没有信息量的 "boot ok=false err=null"。
+         */
+        private const val ATTACH_TIMEOUT_MS = 12_000L
         private const val DECORATION_TIMEOUT_MS = 8_000L
         private const val POLL_INTERVAL_MS = 150L
         private const val STABLE_POLLS_REQUIRED = 3
@@ -243,6 +251,8 @@ class SpikeActivity : FragmentActivity() {
 
         navigator = buildNavigatorFragment(pub)
         stage = Stage.Working("等待 navigator 挂载")
+        // 主动驱动挂载，不等 Compose 的 AndroidView.update 回调（首轮真机证明那不可靠）。
+        startAttachDriver()
 
         if (intent?.getBooleanExtra(EXTRA_AUTO_PROBE, true) != false) {
             lifecycleScope.launch { runProbe() }
@@ -266,10 +276,11 @@ class SpikeActivity : FragmentActivity() {
     suspend fun awaitBoot(): Boolean = bootCompleted.await()
 
     /**
-     * 等 navigator Fragment 真正挂上宿主（Compose 的 AndroidView update 里才 attach）。
+     * 等 navigator Fragment 真正挂上宿主。
      *
      * `awaitBoot()` 返回时 Fragment **可能还没 attach**，此时 `evaluateJavascript` 拿不到东西，
      * 表现为"脚本没生效"而不是报错 —— 所以这一层必须显式等，不能省。
+     * 挂载由 [startAttachDriver] 在 boot 之后主动驱动（早于本函数被调用）。
      */
     suspend fun awaitNavigatorReady(timeoutMs: Long = 20_000L): Boolean =
         withTimeoutOrNull(timeoutMs) { navigatorReadySignal.await() } != null
@@ -360,49 +371,136 @@ class SpikeActivity : FragmentActivity() {
             EpubNavigatorFragment::class.java.name,
         ) as EpubNavigatorFragment
 
-        // 先装上监听再 add fragment，避免第一批 decoration 事件漏掉。
-        // DecorableNavigator.Listener 是 Kotlin 接口（含抽象方法），用 object 显式实现而不是 SAM lambda。
-        fragment.addDecorationListener(
-            Irm005Instrument.DECORATION_GROUP,
-            object : DecorableNavigator.Listener {
-                override fun onDecorationActivated(event: DecorableNavigator.OnActivatedEvent): Boolean {
-                    val intended = SpikeRuntime.intendedTapId
-                    SpikeRuntime.probe.recordTap(
-                        Irm005ProbeState.TapRecord(
-                            intendedId = intended,
-                            actualId = event.decoration.id,
-                            group = event.group,
-                        ),
-                    )
-                    SpikeRuntime.log(
-                        "decorationActivated id=${event.decoration.id} intended=$intended " +
-                            "point=${event.point} rect=${event.rect}",
-                    )
-                    return true
-                }
-            },
-        )
-        SpikeRuntime.log(
-            "supportsDecorationStyle(IrmWordStyle)=${fragment.supportsDecorationStyle(IrmWordStyle::class)}",
-        )
+        // ⚠️ 这里**不能**注册 decoration 监听、也不能查 supportsDecorationStyle ——
+        // 两者都只是转发到 `by viewModels`，fragment 未 attach 时必抛
+        // IllegalStateException: Can't access ViewModels from detached fragment。
+        // 见 registerDecorationListener() 的注释。注册动作挪到 attachNavigatorFragment()。
         return fragment
     }
 
-    /** 挂载点渲染完成后才 add Fragment，避免 "No view found for id"。 */
-    private fun attachNavigatorFragment() {
-        val fragment = navigator ?: return
-        if (supportFragmentManager.findFragmentById(R.id.irm005_navigator_container) != null) return
-        runCatching {
-            supportFragmentManager.commitNow {
-                replace(R.id.irm005_navigator_container, fragment)
-            }
+    /** 保证 decoration 监听只注册一次（attachNavigatorFragment 会被 Compose 的 update 反复调用）。 */
+    private var decorationListenerRegistered = false
+
+    /**
+     * 注册装饰点击监听（A1 的取数链路：Readium 回调 -> [Irm005ProbeState.recordTap]）。
+     *
+     * **必须在 fragment attach 之后调用。** 依据 Readium 3.0.0 sources jar（3.0.0-sources）：
+     *
+     * ```
+     * EpubNavigatorFragment.kt:302  private val viewModel: EpubNavigatorViewModel by viewModels { … }
+     * EpubNavigatorFragment.kt:751  override fun <T : Decoration.Style> supportsDecorationStyle(style: KClass<T>) =
+     *                                   viewModel.supportsDecorationStyle(style)
+     * EpubNavigatorFragment.kt:754  override fun addDecorationListener(group: String, listener: DecorableNavigator.Listener) {
+     *                                   viewModel.addDecorationListener(group, listener) }
+     * ```
+     *
+     * 也就是说这两个方法**看着是 Fragment API，实际是 ViewModel API**；`by viewModels` 在
+     * detached 状态下会抛 `IllegalStateException: Can't access ViewModels from detached fragment`。
+     * 2026-09-14 首轮真机矩阵的 5 个验收用例正是全部死在这一句上（boot 异常）。
+     *
+     * 原先"先装监听再 add fragment，避免第一批 decoration 事件漏掉"的写法是**错的**：
+     * applyDecorations 只会在 attach 之后由验收会话发起，attach 后再注册不会漏事件。
+     */
+    private fun registerDecorationListener(fragment: EpubNavigatorFragment) {
+        if (decorationListenerRegistered) return
+        val ok = runCatching {
+            // DecorableNavigator.Listener 是 Kotlin 接口（含抽象方法），用 object 显式实现而不是 SAM lambda。
+            fragment.addDecorationListener(
+                Irm005Instrument.DECORATION_GROUP,
+                object : DecorableNavigator.Listener {
+                    override fun onDecorationActivated(event: DecorableNavigator.OnActivatedEvent): Boolean {
+                        val intended = SpikeRuntime.intendedTapId
+                        SpikeRuntime.probe.recordTap(
+                            Irm005ProbeState.TapRecord(
+                                intendedId = intended,
+                                actualId = event.decoration.id,
+                                group = event.group,
+                            ),
+                        )
+                        SpikeRuntime.log(
+                            "decorationActivated id=${event.decoration.id} intended=$intended " +
+                                "point=${event.point} rect=${event.rect}",
+                        )
+                        return true
+                    }
+                },
+            )
+            SpikeRuntime.log(
+                "supportsDecorationStyle(IrmWordStyle)=${fragment.supportsDecorationStyle(IrmWordStyle::class)}",
+            )
         }.onFailure {
-            fail("挂载 navigator fragment 失败: ${it.message}")
-            return
+            fail("注册 decoration 监听失败: ${it.javaClass.simpleName}: ${it.message}")
         }
-        SpikeRuntime.log("navigator fragment attached")
+        if (ok.isSuccess) decorationListenerRegistered = true
+    }
+
+    /**
+     * 尝试把 navigator fragment 挂上容器并注册装饰监听。返回是否已就绪。
+     *
+     * **不依赖 Compose 的 `update` 回调。** 2026-09-14 首轮真机矩阵证明"等 Compose 调 update
+     * 来 attach"是不可靠的：5 个用例全部 `booted=true navigatorReady=false`（各自 20s 超时），
+     * 即 attach 从未发生。改为由 [startAttachDriver] 主动轮询；本函数只"试一次"，
+     * 且**失败不置 Failed** —— 容器尚未进入视图树属于正常中间态，不是错误。
+     */
+    private fun attachNavigatorFragmentOnce(): Boolean {
+        if (navigatorReadySignal.isCompleted) return true
+        val fragment = navigator ?: return false
+        val containerId = R.id.irm005_navigator_container
+        if (findViewById<View>(containerId) == null) {
+            attachNote = "容器 $containerId 尚未进入视图树（Compose 还没把 AndroidView 挂上）"
+            return false
+        }
+        if (supportFragmentManager.findFragmentById(containerId) == null) {
+            val r = runCatching { supportFragmentManager.commitNow { replace(containerId, fragment) } }
+            if (r.isFailure) {
+                val e = r.exceptionOrNull()
+                attachNote = "commitNow 失败: ${e?.javaClass?.simpleName}: ${e?.message}"
+                return false
+            }
+            SpikeRuntime.log("navigator fragment attached")
+        }
+        // commitNow 返回时 fragment 已 attach（mFragmentManager 非空），此时 viewModels 才可用。
+        registerDecorationListener(fragment)
+        if (!decorationListenerRegistered) {
+            attachNote = "decoration 监听注册未成功（见上面 timeline 的 fail 行）"
+            return false
+        }
+        attachNote = null
         if (stage !is Stage.Failed) stage = Stage.NavigatorReady
         navigatorReadySignal.complete(Unit)
+        return true
+    }
+
+    /** 挂载轮询最近一次失败原因，超时报错时用来给出可行动的线索。 */
+    private var attachNote: String? = null
+
+    private var attachDriverStarted = false
+
+    /**
+     * 挂载驱动：boot 之后主动轮询直到挂上，或超时**明确失败**。
+     *
+     * 为什么不能省：`awaitBoot()` 返回时 fragment 可能还没 attach，此时 `evaluateJavascript`
+     * 拿不到东西（表现为"脚本没生效"而非报错）。旧实现把这件事寄托在 Compose 的 update 回调上，
+     * 结果是静默超时、日志里什么都没有。现在超时会 `fail()` 出具体原因。
+     * 幂等，多次调用只有第一次生效。
+     */
+    private fun startAttachDriver() {
+        if (attachDriverStarted) return
+        attachDriverStarted = true
+        lifecycleScope.launch {
+            val deadline = System.currentTimeMillis() + ATTACH_TIMEOUT_MS
+            var attempts = 0
+            while (System.currentTimeMillis() < deadline) {
+                if (navigatorReadySignal.isCompleted) return@launch
+                attempts += 1
+                if (attachNavigatorFragmentOnce()) {
+                    SpikeRuntime.log("attach driver: 第 $attempts 次尝试后 navigator 就绪")
+                    return@launch
+                }
+                delay(POLL_INTERVAL_MS)
+            }
+            fail("navigator 挂载超时（${ATTACH_TIMEOUT_MS}ms / 尝试 $attempts 次）：${attachNote ?: "未知原因"}")
+        }
     }
 
     // ---------------------------------------------------------------- R2/R3: probe
@@ -663,7 +761,7 @@ class SpikeActivity : FragmentActivity() {
                         id = R.id.irm005_navigator_container
                     }
                 },
-                update = { attachNavigatorFragment() },
+                update = { attachNavigatorFragmentOnce() },
                 modifier = Modifier.fillMaxSize(),
             )
         }

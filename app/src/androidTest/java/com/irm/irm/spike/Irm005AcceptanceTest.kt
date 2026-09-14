@@ -84,6 +84,7 @@ class Irm005AcceptanceTest {
         try {
             val booted = host.awaitBoot()
             log.line("boot ok=$booted err=${SpikeRuntime.lastError}")
+            if (!booted) dumpTimeline(log)
             assertTrue("SpikeActivity boot 失败：${SpikeRuntime.lastError}", booted)
             val acc = host.acceptance()
             assertTrue("acceptance 会话为空", acc != null)
@@ -234,7 +235,9 @@ class Irm005AcceptanceTest {
         val host = Host(epubAsset, truthAsset, bookId)
         val scenario = host.launch()
         try {
-            assertTrue("boot 失败", host.awaitBoot())
+            val booted = host.awaitBoot()
+            if (!booted) dumpTimeline(log)
+            assertTrue("boot 失败：${SpikeRuntime.lastError}", booted)
             val acc = host.acceptance()!!
             val href = acc.words().firstOrNull()?.href
             if (href == null) {
@@ -310,6 +313,21 @@ class Irm005AcceptanceTest {
     }
 
     // ------------------------------------------------------------------ 报告
+
+    /**
+     * 把 Activity 侧的内存时间线倒进 logcat。
+     *
+     * `SpikeRuntime.log` 只写内存（`timeline` + `probe.note`），**不进 logcat** ——
+     * 于是设备上失败时只能看到一句 `boot ok=false err=null`，完全不知道卡在哪。
+     * 2026-09-14 排查"navigator 从未挂载"就吃了这个亏：光看 boot 结果推不出来。
+     * 失败路径一律先倒时间线再断言。
+     */
+    private fun dumpTimeline(log: StringBuilder) {
+        val lines = SpikeRuntime.timeline()
+        log.line("-- SpikeRuntime.timeline（${lines.size} 行，倒序前 60 行）--")
+        lines.takeLast(60).forEach { log.line("   $it") }
+        log.line("-- timeline end --")
+    }
 
     private fun logReport(log: StringBuilder, report: Irm005TapTally.Report) {
         val o = report.overall
