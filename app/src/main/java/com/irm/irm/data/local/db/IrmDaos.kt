@@ -114,6 +114,20 @@ interface EventDao {
     @Query("SELECT * FROM learning_events WHERE dedupe_key = :dedupeKey") suspend fun findByDedupeKey(dedupeKey: String): LearningEventEntity?
 
     /**
+     * 按词读取最近事件（IRM-015 开发诊断查询）：occurred_at 倒序、限条数。
+     * vocabulary_entry_id 列上有 (vocabulary_entry_id, occurred_at) 索引。
+     */
+    @Query(
+        """
+        SELECT * FROM learning_events
+        WHERE vocabulary_entry_id = :vocabularyEntryId
+        ORDER BY occurred_at DESC
+        LIMIT :limit
+        """,
+    )
+    suspend fun recentEventsForWord(vocabularyEntryId: String, limit: Int): List<LearningEventEntity>
+
+    /**
      * 把事件与某本书解绑（IRM-006 的"删书但保留历史"）。
      *
      * `learning_events.book_id` 的外键是 ON DELETE CASCADE，所以想留住事件，
