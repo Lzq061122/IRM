@@ -10,6 +10,21 @@
     <string name="nav_analytics">统计</string>
     <string name="nav_settings">设置</string>
 
+    <!-- 书架（IRM-006） -->
+    <string name="library_empty_title">书架还是空的</string>
+    <string name="library_empty_body">导入一本 EPUB 开始阅读。IRM 只支持无 DRM 的重排（reflowable）版式。</string>
+    <string name="library_action_import">导入 EPUB</string>
+    <string name="library_action_open">打开</string>
+    <string name="library_action_delete">从书架删除</string>
+    <string name="library_book_unknown_author">未知作者</string>
+    <string name="library_content_desc_cover">《%1$s》封面</string>
+    <string name="library_msg_imported">已导入《%1$s》</string>
+    <string name="library_msg_duplicate">《%1$s》已经在书架里了，没有重复导入</string>
+    <string name="library_msg_rejected">导入失败：%1$s</string>
+    <string name="library_msg_deleted">已删除《%1$s》，清理了 %2$d 条学习记录</string>
+    <string name="library_msg_delete_file_left">《%1$s》已从书架移除，但文件删除失败（可在设置里重新清理）</string>
+    <string name="library_msg_reader_pending">阅读器界面在 IRM-007 实现，这本书已可导入与打开：%1$s</string>
+
     <string name="placeholder_title">功能尚未实现</string>
     <string name="placeholder_target">目标页面：%1$s</string>
     <string name="placeholder_body">当前为 IRM-001/002 工程骨架。该页面将在后续派单中实现。</string>

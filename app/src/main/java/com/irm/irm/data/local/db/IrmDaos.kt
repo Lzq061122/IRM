@@ -7,6 +7,23 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * 书架列表的一行投影（IRM-006）。
+ *
+ * 刻意不带 `local_uri` 与正文：书架只需要能画出一格卡片的数据，
+ * 把整本书读进内存是 IRM-025 性能验收会点名的问题。
+ */
+data class BookSummaryRow(
+    val bookId: String,
+    val title: String,
+    val authorsJson: String,
+    val coverPath: String?,
+    val importStatus: String,
+    val lastOpenedAt: Long?,
+    val totalProgression: Double?,
+)
 
 @Dao
 interface BookDao {
@@ -18,6 +35,42 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE book_id = :bookId")
     suspend fun findById(bookId: String): BookEntity?
+
+    /**
+     * 去重查询（IRM-006）：content_hash 上有唯一索引，最多命中一行。
+     *
+     * 只用活跃行：被删除的书不参与去重，否则"删掉再导入"会被误判成重复。
+     */
+    @Query("SELECT * FROM books WHERE content_hash = :contentHash")
+    suspend fun findByContentHash(contentHash: String): BookEntity?
+
+    @Query("UPDATE books SET last_opened_at = :at WHERE book_id = :bookId")
+    suspend fun markLastOpened(bookId: String, at: Long)
+
+    /** 供导入矩阵断言"没有多出第二行/没有留下半本书"。 */
+    @Query("SELECT COUNT(*) FROM books")
+    suspend fun countAll(): Int
+
+    /**
+     * 书架流。排序键用 `COALESCE(last_opened_at, created_at)`，
+     * 让"刚导入还没打开的书"排在最新位置，而不是永远沉底。
+     */
+    @Query(
+        """
+        SELECT
+            b.book_id            AS bookId,
+            b.title              AS title,
+            b.authors_json       AS authorsJson,
+            b.cover_path         AS coverPath,
+            b.import_status      AS importStatus,
+            b.last_opened_at     AS lastOpenedAt,
+            p.total_progression  AS totalProgression
+        FROM books b
+        LEFT JOIN reading_positions p ON p.book_id = b.book_id
+        ORDER BY COALESCE(b.last_opened_at, b.created_at) DESC
+        """,
+    )
+    fun observeSummaries(): Flow<List<BookSummaryRow>>
 }
 
 @Dao
@@ -59,6 +112,22 @@ interface EventDao {
     /** ABORT makes dedupe violations observable; IRM-015 translates them to typed Duplicate. */
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(event: LearningEventEntity)
     @Query("SELECT * FROM learning_events WHERE dedupe_key = :dedupeKey") suspend fun findByDedupeKey(dedupeKey: String): LearningEventEntity?
+
+    /**
+     * 把事件与某本书解绑（IRM-006 的"删书但保留历史"）。
+     *
+     * `learning_events.book_id` 的外键是 ON DELETE CASCADE，所以想留住事件，
+     * 唯一办法是先让这三个外键列变 NULL——NULL 不参与外键约束，删书就不会级联。
+     * 返回受影响行数。
+     */
+    @Query(
+        """
+        UPDATE learning_events
+        SET book_id = NULL, chapter_id = NULL, session_id = NULL
+        WHERE book_id = :bookId
+        """,
+    )
+    suspend fun detachFromBook(bookId: String): Int
     @Query("SELECT COUNT(*) FROM learning_events WHERE book_id = :bookId") suspend fun countForBook(bookId: String): Int
     @Query("SELECT occurrence_id FROM learning_events WHERE event_id = :eventId") suspend fun occurrenceIdFor(eventId: String): String?
 }

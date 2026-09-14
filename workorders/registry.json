@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-14",
+    "updated": "2026-09-14T15:55+08:00",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -12,7 +12,7 @@
       "DONE",
       "BLOCKED"
     ],
-    "note": "2026-09-14 IRM-005 真机矩阵跑完，判定 CONDITIONAL GO（详见 docs/spikes/IRM-005.md 第 8 节）：基线 N=64 命中 100.00%，合成 N=32 命中 93.75%（仅 softHyphen 2/4），跨块级越界控制组 4/4 被误匹配，A8 两轮计数 0 项不一致。IRM-006 依赖已满足转 PENDING；IRM-014 仍等 IRM-013。另：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
+    "note": "2026-09-14 IRM-005 真机矩阵跑完，判定 CONDITIONAL GO（详见 docs/spikes/IRM-005.md 第 8 节）：基线 N=64 命中 100.00%，合成 N=32 命中 93.75%（仅 softHyphen 2/4），跨块级越界控制组 4/4 被误匹配，A8 两轮计数 0 项不一致。IRM-014 仍等 IRM-013。当日 IRM-006 已开工转 IN_PROGRESS（主干建成，卡真机验收）。另：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
   },
   "workOrders": [
     {
@@ -110,14 +110,16 @@
         "IRM-003",
         "IRM-005"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "owner": "feature-agent",
       "files": [
         "feature/library",
         "data/publication",
-        "reader-readium/import"
+        "reader-readium/import",
+        "di/AppContainer.kt",
+        "IrmApplication.kt"
       ],
-      "note": "依赖已满足（IRM-003 DONE + IRM-005 CONDITIONAL GO），可立即开工。须携带 IRM-005 派单书 8.5 的限制：仅 reflowable；装饰监听必须在 fragment attach 之后注册；不声明 INTERNET。"
+      "note": "2026-09-14 开工并建成主干：BookImporter（复制+哈希单读 → 查重 → 校验 → 原子晋升 → 事务落库，任一阶段失败都补偿删文件）、ReadiumPublicationInspector、RoomBookLocalSource、PublicationRepositoryImpl、书架 UI + SAF 选择、ADR-0008。JVM 单测新增 12 个全绿（去重不复制、晋升/落库失败补偿、delete 级联与保留历史），全项目 87 个 JVM 单测 0 失败；lint 零新增 Error；assembleDebug 通过。未完成（卡真机）：DoD 要求\"真机从文件选择到打开入口完整\"——语料导入矩阵 BookImportMatrixTest（3 本合法 + fixed-layout 拒绝 + 5 个损坏样本拒绝码 + 去重 + 删除级联）与 SAF 选择路径均未跑，设备当前离线（adb devices 为空）。设备插上后跑 scripts/run-instrumented-tests.sh。另：fixed-layout 与 5 个损坏样本的拒绝码依赖 Readium 实际行为，未经真机验证前不得声称通过。"
     },
     {
       "id": "IRM-007",

@@ -1,6 +1,6 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.1
+Version: 3.3
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
@@ -10,15 +10,16 @@ Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.3 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-006 开工：第 1 节计数改为 DONE 7 / IN_PROGRESS 1 / PENDING 1 / BLOCKED 16；第 3 节"接手第一件事"改为 IRM-006 进展与真机待办；第 4 节补坑 18（Readium 3.0.0 EPUB 封面必须走 linkWithRel）；第 7 节提交历史补 IRM-006 首轮
+v3.2 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=同步状态口径：第 1 节改为"DONE 7 / PENDING 2 / BLOCKED 16"；第 3 节补全量 JVM 单测数字（80 个 / 16 类）、旧副本待删项改为已完成；第 4 节补坑 17（release 单测编译失败）；第 7 节提交历史补到 fb04492
 v3.1 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=旧副本已删除：第 0 节改为"已清理 + 留档位置 + 两条教训（删除范围要写清、删除判定要复查路径）"
 v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-005 结案（CONDITIONAL GO）：改写第 3 节为"已结 + 下一个可开工项"、补 5 个新坑、更新状态计数
-v2.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=重写：补共享知识层必读、IRM-005 精确卡点、构建缓存坑修正、接手第一步的可执行命令
 -->
 
 # IRM 交接（HANDOFF）
 
 > **接手顺序：先读本文件 → `_shared/` 四件套 → `workorders/registry.json` → 再干活。**
-> 更新：2026-09-14 08:35
+> 更新：2026-09-14 12:05
 > **本文件不含生命周期状态；派单状态唯一权威是 `workorders/registry.json`。**
 
 ---
@@ -46,7 +47,12 @@ v2.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 
 IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本地优先 EPUB 阅读器**（Android）。
 不是 AI 阅读器，不是背词软件。规格基线 `IRM Implementation Specification v0.1.md`（工程内副本）。
-派单制推进 IRM-001～025。**当前 DONE 6 个：001/002/003/004/010/011；IN_PROGRESS：IRM-005；BLOCKED 18 个（多数卡在 005）**。
+派单制推进 IRM-001～025。**当前 DONE 7 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/ 010 / 011；
+IN_PROGRESS 1 个：006（主干已建成，**卡真机验收**）；PENDING 1 个：015（依赖已满足，不需要设备）；
+BLOCKED 16 个。Phase 0 已 5/5 收口。**
+（本节计数只为速览，**权威仍是 `workorders/registry.json`**。）
+
+对外汇报稿见 `docs/reports/IRM-项目进度汇报-2026-09-14.md`（自包含，可直接转发给外部评审 AI）。
 
 ## 2. 必读（先学后做，别跳）
 
@@ -120,7 +126,15 @@ IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本
 ```
 # 本机
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
--> BUILD SUCCESSFUL；单测 24 个 0 失败（IrmDestinationTest 3 / Irm005AccountingTest 13 / Irm005TapTallyTest 8）
+-> BUILD SUCCESSFUL；app 模块单测 24 个 0 失败（IrmDestinationTest 3 / Irm005AccountingTest 13 / Irm005TapTallyTest 8）
+
+# 本机（全模块口径，2026-09-14 复核）
+./gradlew :core:domain:test :core:text-processing:test :test-fixtures:test :app:testDebugUnitTest
+-> BUILD SUCCESSFUL；全工程 80 个单测 / 16 个测试类 / 0 失败
+   （core:domain 42 / app 24 / core:text-processing 9 / test-fixtures 5）
+   依据：build/test-results/**/TEST-*.xml 逐类汇总（failures=0 errors=0 skipped=0）
+   日志：.workbuddy/run-logs/jvm-test-gate-2026-09-14.txt
+   ⚠️ 别用聚合任务 `gradlew test` / `check`，见第 4 节坑 17
 
 # 真机（两轮）
 bash scripts/run-instrumented-tests.sh
@@ -136,20 +150,53 @@ bash scripts/run-instrumented-tests.sh
 - **A7 缺内存增量**：耗时数字有了，内存没有（需注入前后取 PSS）。
 - **A3 证据偏弱**：locator 的 `progression` 恒为 0.0、`text` 为空，不足以支撑"≤1 段落"精度表述。
 
-### 接手第一件事：在两个可开工项里选一个
+### 接手第一件事：IRM-006 已开工，先把真机那道门过了
 
-registry 里 **PENDING 2 个**（依赖都已满足，**都不需要设备**）：
+IRM-006（Atomic EPUB Import and Bookshelf）**主干已于 2026-09-14 建成并转 IN_PROGRESS**，
+但 DoD 要求"真机从文件选择到打开入口完整"，这一步**没做完**。设备插上后先跑：
+
+```bash
+bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest（5 类用例）
+```
+
+然后**手动走一遍**：SAF 选一个 .epub → 书架出现 → 点卡片能进打开入口。
+
+#### 已落地（不需要设备，已验证）
+
+| 部件 | 位置 | 说明 |
+|---|---|---|
+| 导入管线 | `data/publication/BookImporter.kt` | 复制+哈希单次读 → 查重 → 校验 → 原子晋升 → 事务落库；任一阶段失败都补偿删文件 |
+| 端口 | `data/publication/ImportPorts.kt` | 四个端口全用 `java.io.File`，因此能纯 JVM 单测 |
+| Readium 校验 | `reader/readium/importer/ReadiumPublicationInspector.kt` | 错误码分 CONTAINER / PACKAGE / RESOURCE / DRM |
+| 落库 | `data/publication/RoomBookLocalSource.kt` | book+chapters 同事务；`detachEventsFromBook` 实现"删书保留历史" |
+| 书架 UI | `feature/library/` | ViewModel + Compose 网格 + SAF 选择 |
+| 装配 | `di/AppContainer.kt` + `IrmApplication.kt` | 手写容器，未引 DI 框架（规格 I2） |
+| 决策留档 | `docs/adr/ADR-0008-import-atomicity-and-dedupe.md` | 十条规定，含"为什么失败不留 FAILED 行" |
+
+**验证证据**：app JVM 单测 **36 个 0 失败**（新增 `BookImporterTest` 12 个），
+全工程 87 个 0 失败；`lintDebug` 零新增 Error（`abortOnError=true` 通过）；`assembleDebug` 通过。
+
+#### ⚠️ 未验证（设备离线，不许声称通过）
+
+- 语料导入矩阵 `BookImportMatrixTest`：**3 本合法书 READY + fixed-layout 拒绝 +
+  5 个损坏样本的具体拒绝码（3×CONTAINER / PACKAGE / RESOURCE）+ 去重 + 删除级联**。
+  期望值按 `test-fixtures/README.md`；**Readium 实际怎么分类这 5 个损坏样本，我没跑过，不许猜**。
+  若跑出来与期望不一致，先改测试里的期望并把实际值写进结论——不要改代码去凑。
+- SAF 选择路径（插桩测试里造不出 content URI，矩阵里把来源换成了 assets）。
+- 封面能否真的取到（走 `linkWithRel("cover")` 读原始字节，见坑 18）。
+
+#### 另一个可开工项
 
 | 派单 | 内容 | 建议 |
 |---|---|---|
-| **IRM-006** | Atomic EPUB Import and Bookshelf（`feature/library`、`data/publication`、`reader-readium/import`） | **优先**。它是 Phase 1 的入口，IRM-007/008/009 都等它 |
-| **IRM-015** | Idempotent Learning Event Recorder（`domain/events`、`data/events`） | 纯 Kotlin + Room，与 IRM-006 无文件重叠，可**并行** |
-
-**注意**：IRM-006 携带第 3 节的 5 条硬约束（尤其第 5 条：装饰监听必须在 attach 之后）。
+| **IRM-015** | Idempotent Learning Event Recorder（`domain/events`、`data/events`） | 纯 Kotlin + Room，**不需要设备**，与 IRM-006 无文件重叠，可并行 |
 
 另外两件挂起的事：
 - **A5 / A7 补测**：要设备，且需先修 complex-markup 的标定流程。可在开 IRM-006 的同时另开一轮。
-- **旧副本 `E:\lzq的文件\IRM` 待删**：工作区已切到 `E:\IRM`，占用应已解除。删除前必须先确认（破坏性操作）。
+- ~~旧副本 `E:\lzq的文件\IRM` 待删~~ → **已于 2026-09-14 删除完毕**（用户确认后进回收站，留档见第 0 节）。
+- **测试布局待收口**：IRM-005 的两个 JVM 单测放在 `app/src/test/`，却引用了 `app/src/debug/` 的类型
+  → 裸 `gradlew test` 在 `:app:compileReleaseUnitTestKotlin` 编译失败（见第 4 节坑 17）。
+  建议随 IRM-006 一起把 spike 单测沉到 `app/src/testDebug/`。**不影响任何交付物**，但会让门禁口径含糊。
 
 ### 判据（已执行，留档备查，不许松动）
 - A1 tap 映射 **≥98%**；分母 = 64（基线表），合成表分母 = 32（排除 4 条 `expectedToFail`）。
@@ -194,6 +241,19 @@ registry 里 **PENDING 2 个**（依赖都已满足，**都不需要设备**）�
     ③ `INSTRUMENTATION_CODE: -1` **不是成功标志**（用例全挂也是 -1）→ 必须看 `OK (` / `FAILURES!!!`。
 16. **从 Git Bash 跑脚本必须先 `export PATH="/usr/bin:/bin:$PATH"`**，否则 `dirname` 等 coreutils 全部找不到
     （脚本用 `dirname "$0"` 定位工程根）。另：`timeout` 是外部程序，**不能执行 shell 函数**。
+17. **裸 `gradlew test`（聚合任务）在 `:app` 必失败**（2026-09-14 实测）：
+    `:app:compileReleaseUnitTestKotlin` 报 `Unresolved reference 'ExpectedWord' / 'Irm005TapTally'`。
+    根因：IRM-005 的两个单测在 `app/src/test/`（**不是** `src/testDebug/`），却引用了 `app/src/debug/` 的尖刺类型；
+    **debug 变体的单测能看到 debug source set，release 变体看不到** → release 变体编译期就挂。
+    → 门禁必须显式写 `:app:testDebugUnitTest`；说"单测全绿"前先问一句**跑的是哪个 variant**。
+    → 看到"构建失败"先分清**编译失败**还是**测试失败** —— 本例业务代码完全没问题。
+    详见 `_shared/lessons-log.md` 2026-09-14「裸 `gradlew test` 在 `:app` 必炸」。
+18. **Readium 3.0.0 的 EPUB 封面：`Publication.cover()` 恒为 null，`coverLink` 又废弃到 ERROR 级。**
+    从 r2-streamer 源码看，**只有 PDF 解析器**注册了 `InMemoryCoverService`
+    （`parser/pdf/PdfParser.kt`），EPUB 走 `cover()` 什么都拿不到。
+    正确路径：`publication.linkWithRel("cover")`（未废弃，语义与 `coverLink` 完全相同）
+    → `publication.get(link)` → `resource.read()` 取原始字节。
+    **凡是"文档说该用 A"的 API，先确认它在这个内容类型上真的被注册过。**
 
 ## 5. 语义铁律（违反会污染数据且不可修复）
 
@@ -221,6 +281,10 @@ registry 里 **PENDING 2 个**（依赖都已满足，**都不需要设备**）�
 ## 7. 提交历史（近期）
 
 ```
+fb04492 chore(IRM): 删除废弃旧副本，留档精简归档并记录两条教训
+16a05a0 docs(memory): 记录 IRM-005 真机结案过程与新学到的工具链坑
+5bc9741 docs(IRM-005): 真机矩阵两轮跑通，结案 CONDITIONAL GO
+644766f fix(IRM-005): 修复 navigator 挂载与装饰监听时序，堵住测试脚本三处假信号
 e26df93 docs(IRM): 重写交接文档，锁定 IRM-005 接手入口
 43b80a7 feat(IRM-005): 接入 Readium 3.0.0 并落地词交互尖刺（R1~R4）
 7c7bcf7 feat(IRM-005): 建立词定位真值表与高风险合成语料
@@ -229,5 +293,8 @@ d063e93 chore(IRM): 补共享知识层并定稿 IRM-005 派单书
 99ac6c7 IRM-001/003 真机验收通过；修复 MIUI 插桩测试静默挂死
 ```
 
-> **2026-09-14 结案轮**（修复 navigator 挂载/监听时序、脚本三项自检、跑通两轮矩阵、填第 8 节结论、
-> registry IRM-005→DONE、本文件升 v3.0）**随本文件自身的更新一起进仓库**，哈希见 `git log -1`。
+> **HEAD = `fb04492`**（2026-09-14）。结案轮的四处动作依次见上表：修复 navigator 挂载/监听时序（`644766f`）
+> → 跑通两轮矩阵并结案（`5bc9741`）→ registry IRM-005 `IN_PROGRESS → DONE`、IRM-006 转 PENDING（随 `5bc9741`）
+> → 本文件升 v3.x。
+> 本文件 v3.2 与 `docs/reports/IRM-项目进度汇报-2026-09-14.md`、`_shared/lessons-log.md` 新增的坑 17
+> 属**同一批次，尚未提交**。

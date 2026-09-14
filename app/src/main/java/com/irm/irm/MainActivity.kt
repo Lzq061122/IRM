@@ -1,23 +1,35 @@
 package com.irm.irm
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.irm.irm.ui.IrmApp
 import com.irm.irm.ui.theme.IrmTheme
 
 /**
- * IRM-001 空壳入口。
+ * IRM 入口。
  *
- * 后续派单（IRM-006 起）会在此挂载真实导航图与依赖注入；
- * 本文件只负责把 Compose 树接到 Activity 上。
+ * IRM-006 之后这里多了两件事：从 Application 取依赖容器，接住"打开某本书"。
+ * 真正的阅读界面是 IRM-007；现在只如实告诉用户这本书已经可以打开。
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = (application as IrmApplication).container.publicationRepository
+
         setContent {
             IrmTheme {
-                IrmApp()
+                IrmApp(
+                    repository = repository,
+                    onOpenBook = { book ->
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(R.string.library_msg_reader_pending, book.title),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                )
             }
         }
     }

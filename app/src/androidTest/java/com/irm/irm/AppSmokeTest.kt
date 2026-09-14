@@ -25,14 +25,18 @@ class AppSmokeTest {
 
     @Test
     fun app_launches_and_switchesTabs() {
-        // 首屏为书架占位页，同时展示领域契约版本以证明 domain 模块已接通。
-        composeRule.onNodeWithText("目标页面：书架").assertIsDisplayed()
-        composeRule.onNodeWithText("领域契约：IRM-002/2026-09-07").assertIsDisplayed()
+        // 首屏是 IRM-006 之后的真实书架页：靠"导入 EPUB"这个按钮认，
+        // 而不靠空状态文案——后者会因为设备上已经导入过书而消失。
+        composeRule.onNodeWithText("导入 EPUB").assertIsDisplayed()
 
         composeRule.onNodeWithText("词汇").performClick()
         composeRule.onNodeWithText("目标页面：词汇").assertIsDisplayed()
 
         composeRule.onNodeWithText("设置").performClick()
         composeRule.onNodeWithText("目标页面：设置").assertIsDisplayed()
+
+        // 回到书架页：Room + domain 仍在工作（ViewModel 能重新挂上）。
+        composeRule.onNodeWithText("书架").performClick()
+        composeRule.onNodeWithText("导入 EPUB").assertIsDisplayed()
     }
 }
