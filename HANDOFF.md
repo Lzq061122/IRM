@@ -1,6 +1,6 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.3
+Version: 3.4
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
@@ -10,6 +10,7 @@ Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.4 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=坑 17 标注已修（尖刺单测移入 src/testDebug，:app:test 全绿 debug 36 / release 15）；第 4 节新增坑 19（插桩测试 assets 打进哪个 APK 取决于源集，且 test-fixtures/epub 已挂成 debug assets，别再复制）；第 3 节补"错误码不锁死、先当探针"的验收口径与 5 条预判
 v3.3 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-006 开工：第 1 节计数改为 DONE 7 / IN_PROGRESS 1 / PENDING 1 / BLOCKED 16；第 3 节"接手第一件事"改为 IRM-006 进展与真机待办；第 4 节补坑 18（Readium 3.0.0 EPUB 封面必须走 linkWithRel）；第 7 节提交历史补 IRM-006 首轮
 v3.2 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=同步状态口径：第 1 节改为"DONE 7 / PENDING 2 / BLOCKED 16"；第 3 节补全量 JVM 单测数字（80 个 / 16 类）、旧副本待删项改为已完成；第 4 节补坑 17（release 单测编译失败）；第 7 节提交历史补到 fb04492
 v3.1 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=旧副本已删除：第 0 节改为"已清理 + 留档位置 + 两条教训（删除范围要写清、删除判定要复查路径）"
@@ -178,10 +179,14 @@ bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest�
 
 #### ⚠️ 未验证（设备离线，不许声称通过）
 
-- 语料导入矩阵 `BookImportMatrixTest`：**3 本合法书 READY + fixed-layout 拒绝 +
-  5 个损坏样本的具体拒绝码（3×CONTAINER / PACKAGE / RESOURCE）+ 去重 + 删除级联**。
-  期望值按 `test-fixtures/README.md`；**Readium 实际怎么分类这 5 个损坏样本，我没跑过，不许猜**。
-  若跑出来与期望不一致，先改测试里的期望并把实际值写进结论——不要改代码去凑。
+- 语料导入矩阵 `BookImportMatrixTest`：3 本合法书 READY + fixed-layout 拒绝 + 去重 + 删除级联，
+  这四类是**强断言**，跑出来就该绿。
+- **5 个损坏样本：只断言"必须被拒绝 + 库里不留行 + `filesDir/books` 不残留 `.import-*`"，
+  具体错误码先当探针**——实际码打进 logcat，tag `IRM006_CORPUS`，跑完再据实固化为强断言。
+  原因：`test-fixtures/README.md` 只规定"应被拒绝"没规定码，码的归属取决于 Readium 在哪一阶段失败；
+  未经实测就锁死期望值，不一致时就会去改期望值迁就实现。
+  固化时**必须在提交信息写明"依据是实测"**。预判已写在测试的文档注释里，其中
+  `corrupt-missing-container` 早先误写成 CONTAINER，按失败阶段推应是 **PACKAGE**（最可能是错的）。
 - SAF 选择路径（插桩测试里造不出 content URI，矩阵里把来源换成了 assets）。
 - 封面能否真的取到（走 `linkWithRel("cover")` 读原始字节，见坑 18）。
 
@@ -194,9 +199,8 @@ bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest�
 另外两件挂起的事：
 - **A5 / A7 补测**：要设备，且需先修 complex-markup 的标定流程。可在开 IRM-006 的同时另开一轮。
 - ~~旧副本 `E:\lzq的文件\IRM` 待删~~ → **已于 2026-09-14 删除完毕**（用户确认后进回收站，留档见第 0 节）。
-- **测试布局待收口**：IRM-005 的两个 JVM 单测放在 `app/src/test/`，却引用了 `app/src/debug/` 的类型
-  → 裸 `gradlew test` 在 `:app:compileReleaseUnitTestKotlin` 编译失败（见第 4 节坑 17）。
-  建议随 IRM-006 一起把 spike 单测沉到 `app/src/testDebug/`。**不影响任何交付物**，但会让门禁口径含糊。
+- ~~**测试布局待收口**~~ → **2026-09-14 晚已收口**：三个尖刺单测移入 `app/src/testDebug/`，
+  `:app:test` 全绿（debug 36 / release 15，均 0 失败），见第 4 节坑 17 的更新说明。
 
 ### 判据（已执行，留档备查，不许松动）
 - A1 tap 映射 **≥98%**；分母 = 64（基线表），合成表分母 = 32（排除 4 条 `expectedToFail`）。
@@ -248,12 +252,26 @@ bash scripts/run-instrumented-tests.sh        # 会带上 BookImportMatrixTest�
     → 门禁必须显式写 `:app:testDebugUnitTest`；说"单测全绿"前先问一句**跑的是哪个 variant**。
     → 看到"构建失败"先分清**编译失败**还是**测试失败** —— 本例业务代码完全没问题。
     详见 `_shared/lessons-log.md` 2026-09-14「裸 `gradlew test` 在 `:app` 必炸」。
+    > **2026-09-14 晚已修**：三个尖刺单测（含辅助 `Irm005TestFiles`）已移入 `app/src/testDebug/`，
+    > `:app:test` 全绿 —— debug 变体 36 个用例（3+12+13+8）、release 变体 15 个（3+12），均 0 失败。
+    > 门禁仍建议显式写变体（聚合任务更慢），但"跑全量必炸"这个陷阱不复存在。
 18. **Readium 3.0.0 的 EPUB 封面：`Publication.cover()` 恒为 null，`coverLink` 又废弃到 ERROR 级。**
     从 r2-streamer 源码看，**只有 PDF 解析器**注册了 `InMemoryCoverService`
     （`parser/pdf/PdfParser.kt`），EPUB 走 `cover()` 什么都拿不到。
     正确路径：`publication.linkWithRel("cover")`（未废弃，语义与 `coverLink` 完全相同）
     → `publication.get(link)` → `resource.read()` 取原始字节。
     **凡是"文档说该用 A"的 API，先确认它在这个内容类型上真的被注册过。**
+19. **插桩测试的 assets 打进哪个 APK，取决于放哪个源集**（2026-09-14 实测，差点埋雷）：
+    - `app/src/androidTest/assets/` → 打进**测试 APK**；
+    - `app/src/debug/assets/` 与 `build.gradle.kts` 里 `debug.assets.srcDir(...)` → 打进**被测 app-debug APK**。
+    - `ApplicationProvider.getApplicationContext()` 返回的是**被测 app** 的 Context，
+      `context.assets` 读的是 **app-debug APK**；想读测试 APK 的 assets 必须显式用
+      `InstrumentationRegistry.getInstrumentation().context.assets`。用错了就是
+      `FileNotFoundException`，而且报错不会告诉你是 APK 装错了。
+    - **`app/build.gradle.kts:50` 已把 `test-fixtures/epub` 与 spikes 合成语料挂成 debug assets**
+      （IRM-005 立的规矩：不把 epub 二进制再复制一份进仓库造成双份真源）。
+      写 androidTest 语料测试时**直接 `context.assets.open("xxx.epub")`**，别再复制一份。
+    - 验证办法：`unzip -l app/build/outputs/apk/{androidTest/debug/*,debug/*}.apk | grep epub`。
 
 ## 5. 语义铁律（违反会污染数据且不可修复）
 
