@@ -1,0 +1,329 @@
+﻿Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :app
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+
+> Task :core:domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:text-processing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :test-fixtures:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :test-fixtures:compileKotlin NO-SOURCE
+> Task :test-fixtures:compileJava NO-SOURCE
+> Task :test-fixtures:processResources NO-SOURCE
+> Task :test-fixtures:classes UP-TO-DATE
+> Task :test-fixtures:jar UP-TO-DATE
+> Task :core:text-processing:processResources UP-TO-DATE
+> Task :core:text-processing:processTestResources UP-TO-DATE
+> Task :core:domain:compileKotlin UP-TO-DATE
+> Task :core:domain:compileJava NO-SOURCE
+> Task :core:domain:processResources NO-SOURCE
+> Task :core:domain:classes UP-TO-DATE
+> Task :core:domain:jar UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest UP-TO-DATE
+> Task :app:buildKotlinToolingMetadata
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseResValues
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :test-fixtures:processTestResources NO-SOURCE
+> Task :core:domain:processTestResources NO-SOURCE
+> Task :test-fixtures:compileTestKotlin
+> Task :core:text-processing:compileKotlin
+> Task :core:domain:compileTestKotlin
+> Task :app:mergeReleaseResources
+> Task :test-fixtures:compileTestJava NO-SOURCE
+> Task :test-fixtures:testClasses UP-TO-DATE
+> Task :test-fixtures:test UP-TO-DATE
+> Task :core:domain:compileTestJava NO-SOURCE
+> Task :core:domain:testClasses UP-TO-DATE
+> Task :core:domain:test UP-TO-DATE
+> Task :core:text-processing:compileJava NO-SOURCE
+> Task :core:text-processing:classes UP-TO-DATE
+> Task :core:text-processing:jar UP-TO-DATE
+> Task :core:text-processing:compileTestKotlin
+> Task :core:text-processing:compileTestJava NO-SOURCE
+> Task :core:text-processing:testClasses UP-TO-DATE
+> Task :core:text-processing:test UP-TO-DATE
+> Task :app:packageReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileRelease
+> Task :app:javaPreCompileReleaseUnitTest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :app:kspReleaseKotlin
+
+> Task :app:compileReleaseKotlin
+w: file:///E:/IRM/app/src/main/java/com/irm/irm/ui/IrmApp.kt:29:44 'val Icons.Filled.LibraryBooks: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LibraryBooks.
+w: file:///E:/IRM/app/src/main/java/com/irm/irm/ui/IrmApp.kt:31:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:processReleaseJavaRes
+> Task :app:kspReleaseUnitTestKotlin
+
+> Task :app:compileReleaseUnitTestKotlin FAILED
+.\gradlew.bat : e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:27:21 Unresolved referenc
+e 'ExpectedWordsParser'.
+所在位置 行:445 字符: 76
++ ... "D:\dev\Android\Sdk"; .\gradlew.bat test --console=plain 2>&1 | Out-F ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (e: file:///E:/I...edWordsParser'.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:30:72 Unresolved reference 'bookId'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:30:74 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:30:86 Cannot infer type for this paramete
+r. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:30:86 Not enough information to infer typ
+e argument for 'T'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:30:86 Not enough information to infer typ
+e argument for 'K'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:31:72 Unresolved reference 'href'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:31:74 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:31:84 Cannot infer type for this paramete
+r. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:31:84 Not enough information to infer typ
+e argument for 'T'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:31:84 Not enough information to infer typ
+e argument for 'K'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:38:36 Unresolved reference 'bookId'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:38:38 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:38:50 Cannot infer type for this paramete
+r. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:38:50 Not enough information to infer typ
+e argument for 'T'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:38:50 Not enough information to infer typ
+e argument for 'K'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:45:36 Unresolved reference 'href'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:45:38 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:45:48 Cannot infer type for this paramete
+r. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:45:48 Not enough information to infer typ
+e argument for 'T'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:45:48 Not enough information to infer typ
+e argument for 'K'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:51:21 Unresolved reference 'ExpectedWords
+Parser'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:53:149 Unresolved reference 'id'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:53:151 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:60:88 Unresolved reference 'id'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:60:90 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:60:98 Overload resolution ambiguity betwe
+en candidates:
+fun <T> Array<out T>.toSet(): Set<T>
+fun BooleanArray.toSet(): Set<Boolean>
+fun ByteArray.toSet(): Set<Byte>
+fun CharArray.toSet(): Set<Char>
+fun DoubleArray.toSet(): Set<Double>
+fun FloatArray.toSet(): Set<Float>
+fun IntArray.toSet(): Set<Int>
+fun LongArray.toSet(): Set<Long>
+fun ShortArray.toSet(): Set<Short>
+fun <T> Iterable<T>.toSet(): Set<T>
+fun <T> Sequence<T>.toSet(): Set<T>
+fun CharSequence.toSet(): Set<Char>
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:63:42 Unresolved reference 'it'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:103:44 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:104:45 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:109:13 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:114:13 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:118:9 Cannot infer type for this paramete
+r. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:118:21 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:118:23 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:121:23 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:121:35 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:121:37 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:125:26 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:125:38 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:126:13 Unresolved reference 'Irm005TruthP
+ins'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:137:46 Unresolved reference 'ExpectedWord
+HrefResolver'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:138:47 Unresolved reference 'ExpectedWord
+HrefResolver'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:139:20 Unresolved reference 'ExpectedWord
+HrefResolver'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:143:13 Unresolved reference 'ExpectedWord
+HrefResolver'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:152:21 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:156:60 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:167:96 Overload resolution ambiguity betw
+een candidates:
+fun <T> Pair<T, T>.toList(): List<T>
+fun <T> Triple<T, T, T>.toList(): List<T>
+fun <T> Array<out T>.toList(): List<T>
+fun BooleanArray.toList(): List<Boolean>
+fun ByteArray.toList(): List<Byte>
+fun CharArray.toList(): List<Char>
+fun DoubleArray.toList(): List<Double>
+fun FloatArray.toList(): List<Float>
+fun IntArray.toList(): List<Int>
+fun LongArray.toList(): List<Long>
+fun ShortArray.toList(): List<Short>
+fun <T> Enumeration<T>.toList(): List<T>
+fun <T> Iterable<T>.toList(): List<T>
+fun <K, V> Map<out K, V>.toList(): List<Pair<K, V>>
+fun <T> Sequence<T>.toList(): List<T>
+fun CharSequence.toList(): List<Char>
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:171:28 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:192:21 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:210:21 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:211:37 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:212:25 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:213:25 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:214:25 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:228:24 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:238:18 Unresolved reference 'VisibleBatch
+Protocol'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:244:27 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:244:32 Unresolved reference 'items'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:244:41 Unresolved reference 'ratio'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:245:28 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:245:31 Unresolved reference 'items'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:245:40 Unresolved reference 'ratio'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:247:20 Unresolved reference 'VisibleBatch
+Protocol'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:248:20 Unresolved reference 'VisibleBatch
+Protocol'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:249:20 Unresolved reference 'VisibleBatch
+Protocol'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:254:21 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:275:21 Unresolved reference 'Irm005ProbeS
+tate'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:290:31 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:291:31 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:292:39 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:293:20 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:294:20 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:295:20 Unresolved reference 'JsResultNorm
+alizer'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:315:39 Unresolved reference 'ExpectedWord
+sTable'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:316:21 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:317:13 Cannot infer type for this paramet
+er. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:328:16 Unresolved reference 'ExpectedWord
+sTable'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005AccountingTest.kt:331:83 Unresolved reference 'ExpectedWord
+'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:20:21 Unresolved reference 'Irm005TapTally'
+.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:44:21 Unresolved reference 'Irm005TapTally'
+.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:61:21 Unresolved reference 'Irm005TapTally'
+.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:73:21 Unresolved reference 'Irm005TapTally'
+.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:95:21 Unresolved reference 'Irm005TapTally'
+.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:108:21 Unresolved reference 'Irm005TapTally
+'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:121:21 Unresolved reference 'Irm005TapTally
+'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:131:53 Unresolved reference 'accuracy'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:132:53 Unresolved reference 'accuracy'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:133:51 Unresolved reference 'notProbed'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:134:70 Unresolved reference 'accuracy'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:135:64 Unresolved reference 'probed'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:140:21 Unresolved reference 'Irm005TapTally
+'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:146:13 Cannot infer type for this parameter
+. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:146:13 Not enough information to infer type
+ argument for 'T'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:146:25 Cannot infer type for this parameter
+. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:146:25 Not enough information to infer type
+ argument for 'B'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:146:28 Unresolved reference 'Irm005TapTally
+'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:153:31 Unresolved reference 'ExpectedWord'.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:153:47 Cannot infer type for this parameter
+. Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:154:9 Cannot infer type for this parameter.
+ Please specify it explicitly.
+e: file:///E:/IRM/app/src/test/java/com/irm/irm/spike/Irm005TapTallyTest.kt:171:9 Unresolved reference 'ExpectedWord'.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileReleaseUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCo
+mpilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 52s
+62 actionable tasks: 28 executed, 34 up-to-date

@@ -163,3 +163,54 @@
   `reusable-knowledge.md` 4.3「冒烟链路上的信号必须可归因」。
 - B1 再次验证 `AGENTS.md` 的规则：**第三方库 API 先下 sources jar 逐行读**。
   这次是 `readium-navigator-3.0.0-sources.jar`，一读就定位，没读就在瞎猜。
+
+## 2026-09-14 — 裸 `gradlew test` 在 `:app` 必炸：单测引用了 debug source set
+
+**现象**（对外汇报轮顺手跑全量门禁时撞上）：
+
+```
+> Task :app:compileReleaseUnitTestKotlin FAILED
+e: Irm005TapTallyTest.kt: Unresolved reference 'ExpectedWord'
+e: Irm005TapTallyTest.kt: Unresolved reference 'Irm005TapTally'
+Execution failed for task ':app:compileReleaseUnitTestKotlin'.
+```
+
+**根因**：`app/src/test/` 下的 `Irm005AccountingTest` / `Irm005TapTallyTest` 引用了
+`app/src/debug/java/com/irm/irm/spike/ExpectedWords.kt`（`ExpectedWord`）与 `Irm005TapTally.kt`。
+AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**release** 不会
+→ release 变体在**编译期**就找不到符号（不是测试失败，是编译失败）。
+
+**为什么一直没暴露**：门禁命令始终是 `:app:testDebugUnitTest`（只编 debug 变体），
+`HANDOFF.md` / `AGENT_CONTEXT.md` 里从未出现过裸 `test` / `check`。
+
+**规则（写下来别再踩）**：
+1. **debug-only 代码（尖刺、调试工具）的伴随单测必须放 `src/testDebug/`**，不能放 `src/test/`。
+2. 说"单测全绿"之前先问：**跑的是哪个 variant**。`:app:testDebugUnitTest` 绿 ≠ `test` 绿。
+3. 门禁命令**显式写全四个模块的 test 任务**，不要用聚合任务 `test` / `check`——它们在 `:app` 上必失败，
+   会给出与业务代码无关的假警报。
+4. 反过来说：**看到"构建失败"先分清楚是编译失败还是测试失败**——本例业务代码完全没问题。
+
+## 2026-09-14 — 本机的"送回收站"是坏的：连自己刚建的临时文件都删不掉
+
+想清掉几条自己刚写下的临时输出（`gitlog*.txt` / `gitstatus*.txt`），`Remove-Item -Force` 全部失败：
+
+```
+[safe-delete][SAFE_DELETE_FAIL_CLOSED] {"reason":"trash-failed",
+ "detail":"Error during a `trash` operation: Unknown { description: \"Some operations were aborted\" }"}
+```
+
+- 宿主的删除走**回收站（safe-delete）**，而本机回收站 API 本身不稳
+  —— 与 09-14 那次 `SHFileOperationW` 返回 120 同源（删了 99.96% 却报失败）。
+- 注意 `-ErrorAction SilentlyContinue` 会让它**静默不删且返回 0**：**"命令成功"不等于"文件没了"**，
+  要复查路径是否存在（这条与旧副本删除的教训同构）。
+- **不要为了删自己建的临时文件去绕安全机制**（`rm`、永久删除 API）。
+  结论：**能不落地临时文件就不落地**；必须落地时，用完告知用户手动清理。
+
+## 复查两次的元教训：文档里的"状态计数"是最容易腐烂的东西
+
+同一天内，`HANDOFF.md` 第 1 节与 `AGENT_CONTEXT.md` 同时停在"IRM-005 进行中 / 45 个单测 / 8 个插桩"，
+而真实状态是"005 已结案 / 80 个单测 / 13 个插桩"。两份文件都**自己声明了"以 registry 为唯一权威"**，
+却仍保留了旧数字——**声明免责不解决问题，过期数字照样会被下一个人当真**。
+
+→ 凡在文档里写状态计数（DONE 几个、几个单测），**要么让它可被覆盖，要么同步时把全文搜一遍数字**，
+不要只改标题下面那一段。
