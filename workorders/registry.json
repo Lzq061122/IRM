@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-13",
+    "updated": "2026-09-14",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -12,7 +12,7 @@
       "DONE",
       "BLOCKED"
     ],
-    "note": "2026-09-13 真机门禁跑通。重要：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
+    "note": "2026-09-14 IRM-005 真机矩阵跑完，判定 CONDITIONAL GO（详见 docs/spikes/IRM-005.md 第 8 节）：基线 N=64 命中 100.00%，合成 N=32 命中 93.75%（仅 softHyphen 2/4），跨块级越界控制组 4/4 被误匹配，A8 两轮计数 0 项不一致。IRM-006 依赖已满足转 PENDING；IRM-014 仍等 IRM-013。另：MIUI 设备上跑插桩测试必须先放行 MIUIOP(10021)，且不能在测试前重装 APK（重装会重置 appops）。验收路径见 scripts/run-instrumented-tests.sh。"
   },
   "workOrders": [
     {
@@ -83,7 +83,8 @@
         "IRM-001",
         "IRM-004"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
+      "verdict": "CONDITIONAL GO",
       "owner": "reader-agent",
       "files": [
         "spikes/readium-word-interaction",
@@ -99,7 +100,7 @@
         "005-R4 验收矩阵 androidTest（A1~A8）",
         "005-R5 真机跑矩阵 + 结论"
       ],
-      "note": "GO/NO-GO 关口。2026-09-13 开工：依赖已接入（readium 3.0.0 锁定）。探针结论见 docs/spikes/IRM-005.md 第 1 节，已实测确认 ① 官方支持 registerJavascriptInterface 按资源注入 JS、② HtmlDecorationTemplate 可自定义包裹 HTML、③ WebViewServer 用 WebViewAssetLoader 不开 socket 故无需 INTERNET 权限 → 不 fork Readium 即可 instrument 指定词。未 GO 前 IRM-014 及以后不得声称完成。"
+      "note": "2026-09-14 真机矩阵跑完（两轮，OK (13 tests)，145.3s / 144.8s）。判定 CONDITIONAL GO，采用方案 A（装饰点击法，不 fork Readium）。实测：A1 基线 N=64 = 64/64 100.00%、合成 N=32 = 30/32 93.75%（唯一失败类别 softHyphen 2/4，两轮误匹配方向一致 s015->s018 / s017->s018）、跨块级越界控制组 4/4 被误匹配（Readium 的 Locator.Text 跨 <p> 拼接文本）；A2 每资源 1 批且批内条数=该页词数；A3/A4/A6 无破坏（A4 度量逐项相等）；A5 无有效证据（需重测）；A7 有时间数字、内存增量未测；A8 两轮计数 0 项不一致。严格读法（合成表也须 >=98%）则应为 NO-GO，两种读法见派单书 8.4。给 IRM-014 的 7 条硬约束见派单书 8.5。"
     },
     {
       "id": "IRM-006",
@@ -109,14 +110,14 @@
         "IRM-003",
         "IRM-005"
       ],
-      "status": "BLOCKED",
+      "status": "PENDING",
       "owner": "feature-agent",
       "files": [
         "feature/library",
         "data/publication",
         "reader-readium/import"
       ],
-      "blockingReason": "依赖 IRM-005 GO"
+      "note": "依赖已满足（IRM-003 DONE + IRM-005 CONDITIONAL GO），可立即开工。须携带 IRM-005 派单书 8.5 的限制：仅 reflowable；装饰监听必须在 fragment attach 之后注册；不声明 INTERNET。"
     },
     {
       "id": "IRM-007",

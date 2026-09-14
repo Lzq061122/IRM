@@ -1,0 +1,154 @@
+--------- beginning of main
+09-14 08:22:17.170  8584  8605 I IRM005-R4: awaitBoot: booted=true navigatorReady=true
+09-14 08:22:50.841  8584  8605 I IRM005-R4: =
+09-14 08:22:50.842  8584  8605 I IRM005-R4: A1/A2/A4/A7 book=high-risk epub=high-risk.epub truth=expected-words-synthetic.json
+09-14 08:22:50.843  8584  8605 I IRM005-R4: device=M2105K81AC/elish/Android13/API33
+09-14 08:22:50.843  8584  8605 I IRM005-R4: boot ok=true err=null
+09-14 08:22:50.843  8584  8605 I IRM005-R4: words=36 denominator=32 expectedToFail=4
+09-14 08:22:50.845  8584  8605 I IRM005-R4: hrefs=[OEBPS/ch01-splits.xhtml, OEBPS/ch02-boundaries.xhtml] readingOrder=[OEBPS/nav.xhtml, OEBPS/ch01-splits.xhtml, OEBPS/ch02-boundaries.xhtml]
+09-14 08:22:50.846  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/ch01-splits.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":980,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":873}
+09-14 08:22:50.847  8584  8605 I IRM005-R4: A1 calib href=OEBPS/ch01-splits.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2500x2.2479 offset=(1.0,61.4) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:22:50.848  8584  8605 I IRM005-R4: A1 locate href=OEBPS/ch01-splits.xhtml applied=26 located=26 missing=[]
+09-14 08:22:50.849  8584  8605 I IRM005-R4: A7 apply href=OEBPS/ch01-splits.xhtml count=26 tookMs=14
+09-14 08:22:50.850  8584  8605 I IRM005-R4: A4 after href=OEBPS/ch01-splits.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":980,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":26,"textLength":873}
+09-14 08:22:50.851  8584  8605 I IRM005-R4: A2 href=OEBPS/ch01-splits.xhtml observedCount=26 batchesInWindow=1 sizes=[26]
+09-14 08:22:50.852  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/ch01-splits.xhtml -> {"installed":true,"observedCount":26,"callbacks":1,"batchesSent":1,"itemsSent":26,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:22:50.854  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/ch02-boundaries.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":485,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":596}
+09-14 08:22:50.856  8584  8605 I IRM005-R4: A1 calib href=OEBPS/ch02-boundaries.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2500x2.2479 offset=(1.0,61.4) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:22:50.857  8584  8605 I IRM005-R4: A1 locate href=OEBPS/ch02-boundaries.xhtml applied=10 located=10 missing=[]
+09-14 08:22:50.858  8584  8605 I IRM005-R4: A7 apply href=OEBPS/ch02-boundaries.xhtml count=10 tookMs=27
+09-14 08:22:50.860  8584  8605 I IRM005-R4: A4 after href=OEBPS/ch02-boundaries.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":485,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":10,"textLength":596}
+09-14 08:22:50.860  8584  8605 I IRM005-R4: A2 href=OEBPS/ch02-boundaries.xhtml observedCount=10 batchesInWindow=1 sizes=[10]
+09-14 08:22:50.861  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/ch02-boundaries.xhtml -> {"installed":true,"observedCount":10,"callbacks":1,"batchesSent":1,"itemsSent":10,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:22:50.862  8584  8605 I IRM005-R4: A1 calib residual: samples=36 meanCssPx=0.65 maxCssPx=1.23
+09-14 08:22:50.862  8584  8605 I IRM005-R4: A7 total applied=36 totalMs=41 perWordMs=1.14
+09-14 08:22:50.862  8584  8605 I IRM005-R4: A7 padded50=50 tookMs=19
+09-14 08:22:50.862  8584  8605 I IRM005-R4: -- A1 总表 book=high-risk
+09-14 08:22:50.863  8584  8605 I IRM005-R4:    denominatorExpected=32 probed=32 exact=30 mismatch=2 noEvent=0 notProbed=0
+09-14 08:22:50.863  8584  8605 I IRM005-R4:    accuracy(strict)=0.9375 accuracy(exclNoEvent)=0.9375
+09-14 08:22:50.863  8584  8605 I IRM005-R4:    mismatchDetail=[s015->s018, s017->s018]
+09-14 08:22:50.863  8584  8605 I IRM005-R4:    noEventIds=[]
+09-14 08:22:50.864  8584  8605 I IRM005-R4:    notProbedIds=[]
+09-14 08:22:50.864  8584  8605 I IRM005-R4:    duplicates=[]
+09-14 08:22:50.864  8584  8605 I IRM005-R4: -- A1 per-book book=high-risk expected=32 probed=32 exact=30 mismatch=2 noEvent=0 notProbed=0 acc=0.9375
+09-14 08:22:50.865  8584  8605 I IRM005-R4: -- A1 per-risk risk=inlineTagSplit expected=6 probed=6 exact=6 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.865  8584  8605 I IRM005-R4: -- A1 per-risk risk=nbspInsideWord expected=4 probed=4 exact=4 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.866  8584  8605 I IRM005-R4: -- A1 per-risk risk=nbspAroundWord expected=4 probed=4 exact=4 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.866  8584  8605 I IRM005-R4: -- A1 per-risk risk=softHyphen expected=4 probed=4 exact=2 mismatch=2 noEvent=0 notProbed=0 acc=0.5000
+09-14 08:22:50.866  8584  8605 I IRM005-R4:      mismatchDetail=[s015->s018, s017->s018]
+09-14 08:22:50.866  8584  8605 I IRM005-R4: -- A1 per-risk risk=apostrophe expected=4 probed=4 exact=4 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.867  8584  8605 I IRM005-R4: -- A1 per-risk risk=hyphenCompound expected=4 probed=4 exact=4 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.867  8584  8605 I IRM005-R4: -- A1 per-risk risk=repeatInParagraph expected=6 probed=6 exact=6 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:22:50.867  8584  8605 I IRM005-R4: -- A1 expectedToFail total=4 falseMatched=4[s033, s034, s035, s036] correctRejections=0 notProbed=0[]
+09-14 08:22:50.868  8584  8605 I IRM005-R4: -- A1 上下文退化词(before/after 为空串)=[]
+09-14 08:22:50.868  8584  8605 I IRM005-R4: -- A1 一行摘要 | book=high-risk | probed=32 | exact=30 | mismatch=2 | noEvent=0 | notProbed=0 | acc=0.9375
+09-14 08:22:52.269  8584  8605 I IRM005-R4: awaitBoot: booted=true navigatorReady=true
+09-14 08:23:14.906  8584  8605 I IRM005-R4: =
+09-14 08:23:14.906  8584  8605 I IRM005-R4: A3/A5/A6 book=complex-markup
+09-14 08:23:14.906  8584  8605 I IRM005-R4: device=M2105K81AC/elish/Android13/API33
+09-14 08:23:14.907  8584  8605 I IRM005-R4: A3 prepare applied=10 tookMs=22 located=10
+09-14 08:23:14.907  8584  8605 I IRM005-R4: A3 fontSize=1.5
+09-14 08:23:14.907  8584  8605 I IRM005-R4: A3 locator before = href=OEBPS/chapter1.xhtml position=1 progression=0.0 totalProgression=0.0 fragments=[] text=
+09-14 08:23:14.908  8584  8605 I IRM005-R4: A3 locator after  = href=OEBPS/chapter1.xhtml position=1 progression=0.0 totalProgression=0.0 fragments=[] text=
+09-14 08:23:14.908  8584  8605 I IRM005-R4: A3 locatedCount before=10 after=10
+09-14 08:23:14.908  8584  8605 I IRM005-R4: A5 link href=chapter1.xhtml#fn1 text=the marked word injected=true
+09-14 08:23:14.909  8584  8605 I IRM005-R4: A5 onJumpToLocator 次数 2 -> 2 / onTap 次数 0 -> 0
+09-14 08:23:14.909  8584  8605 I IRM005-R4: A5 locator before = href=OEBPS/chapter1.xhtml position=1 progression=0.0 totalProgression=0.0 fragments=[] text=
+09-14 08:23:14.910  8584  8605 I IRM005-R4: A5 locator after  = href=OEBPS/chapter1.xhtml position=1 progression=0.0 totalProgression=0.0 fragments=[] text=
+09-14 08:23:14.910  8584  8605 I IRM005-R4: A5 locatorChanged=false
+09-14 08:23:14.910  8584  8605 I IRM005-R4: A6 longPress at css=(134.90972137451172,92.0) screen=((304, 268)) injected=true
+09-14 08:23:14.911  8584  8605 I IRM005-R4: A6 selection = locator=OEBPS/chapter1.xhtml highlight=Marginalia rect=RectF(90.0, 162.0, 517.09375, 252.0)
+09-14 08:23:16.317  8584  8605 I IRM005-R4: awaitBoot: booted=true navigatorReady=true
+09-14 08:23:49.379  8584  8605 I IRM005-R4: =
+09-14 08:23:49.381  8584  8605 I IRM005-R4: A1/A2/A4/A7 book=epub3-reflowable epub=epub3-reflowable.epub truth=irm005/expected-words.json
+09-14 08:23:49.381  8584  8605 I IRM005-R4: device=M2105K81AC/elish/Android13/API33
+09-14 08:23:49.382  8584  8605 I IRM005-R4: boot ok=true err=null
+09-14 08:23:49.382  8584  8605 I IRM005-R4: words=34 denominator=34 expectedToFail=0
+09-14 08:23:49.383  8584  8605 I IRM005-R4: hrefs=[OEBPS/chapter1.xhtml, OEBPS/chapter2.xhtml] readingOrder=[OEBPS/nav.xhtml, OEBPS/chapter1.xhtml, OEBPS/chapter2.xhtml]
+09-14 08:23:49.385  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":220,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":323}
+09-14 08:23:49.386  8584  8605 I IRM005-R4: A1 calib href=OEBPS/chapter1.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2500x2.2479 offset=(1.0,61.4) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:23:49.387  8584  8605 I IRM005-R4: A1 locate href=OEBPS/chapter1.xhtml applied=24 located=24 missing=[]
+09-14 08:23:49.387  8584  8605 I IRM005-R4: A7 apply href=OEBPS/chapter1.xhtml count=24 tookMs=13
+09-14 08:23:49.389  8584  8605 I IRM005-R4: A4 after href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":220,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":24,"textLength":323}
+09-14 08:23:49.389  8584  8605 I IRM005-R4: A2 href=OEBPS/chapter1.xhtml observedCount=24 batchesInWindow=1 sizes=[24]
+09-14 08:23:49.390  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/chapter1.xhtml -> {"installed":true,"observedCount":24,"callbacks":1,"batchesSent":1,"itemsSent":24,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:23:49.391  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/chapter2.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":148,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":143}
+09-14 08:23:49.392  8584  8605 I IRM005-R4: A1 calib href=OEBPS/chapter2.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2500x2.2479 offset=(1.0,61.4) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:23:49.392  8584  8605 I IRM005-R4: A1 locate href=OEBPS/chapter2.xhtml applied=10 located=10 missing=[]
+09-14 08:23:49.392  8584  8605 I IRM005-R4: A7 apply href=OEBPS/chapter2.xhtml count=10 tookMs=22
+09-14 08:23:49.393  8584  8605 I IRM005-R4: A4 after href=OEBPS/chapter2.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":148,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":10,"textLength":143}
+09-14 08:23:49.394  8584  8605 I IRM005-R4: A2 href=OEBPS/chapter2.xhtml observedCount=10 batchesInWindow=1 sizes=[10]
+09-14 08:23:49.394  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/chapter2.xhtml -> {"installed":true,"observedCount":10,"callbacks":1,"batchesSent":1,"itemsSent":10,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:23:49.395  8584  8605 I IRM005-R4: A1 calib residual: samples=34 meanCssPx=0.50 maxCssPx=1.10
+09-14 08:23:49.395  8584  8605 I IRM005-R4: A7 total applied=34 totalMs=35 perWordMs=1.03
+09-14 08:23:49.395  8584  8605 I IRM005-R4: A7 padded50=50 tookMs=36
+09-14 08:23:49.395  8584  8605 I IRM005-R4: -- A1 总表 book=epub3-reflowable
+09-14 08:23:49.396  8584  8605 I IRM005-R4:    denominatorExpected=34 probed=34 exact=34 mismatch=0 noEvent=0 notProbed=0
+09-14 08:23:49.396  8584  8605 I IRM005-R4:    accuracy(strict)=1.0000 accuracy(exclNoEvent)=1.0000
+09-14 08:23:49.396  8584  8605 I IRM005-R4:    mismatchDetail=[]
+09-14 08:23:49.396  8584  8605 I IRM005-R4:    noEventIds=[]
+09-14 08:23:49.396  8584  8605 I IRM005-R4:    notProbedIds=[]
+09-14 08:23:49.397  8584  8605 I IRM005-R4:    duplicates=[]
+09-14 08:23:49.397  8584  8605 I IRM005-R4: -- A1 per-book book=epub3-reflowable expected=34 probed=34 exact=34 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:23:49.398  8584  8605 I IRM005-R4: -- A1 per-risk risk=baseline expected=34 probed=34 exact=34 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:23:49.398  8584  8605 I IRM005-R4: -- A1 expectedToFail total=0 falseMatched=0[] correctRejections=0 notProbed=0[]
+09-14 08:23:49.398  8584  8605 I IRM005-R4: -- A1 上下文退化词(before/after 为空串)=[(w023, EXACT), (w045, EXACT)]
+09-14 08:23:49.399  8584  8605 I IRM005-R4: -- A1 一行摘要 | book=epub3-reflowable | probed=34 | exact=34 | mismatch=0 | noEvent=0 | notProbed=0 | acc=1.0000
+09-14 08:23:50.769  8584  8605 I IRM005-R4: awaitBoot: booted=true navigatorReady=true
+09-14 08:24:16.266  8584  8605 I IRM005-R4: =
+09-14 08:24:16.267  8584  8605 I IRM005-R4: A1/A2/A4/A7 book=epub2-reflowable epub=epub2-reflowable.epub truth=irm005/expected-words.json
+09-14 08:24:16.267  8584  8605 I IRM005-R4: device=M2105K81AC/elish/Android13/API33
+09-14 08:24:16.267  8584  8605 I IRM005-R4: boot ok=true err=null
+09-14 08:24:16.267  8584  8605 I IRM005-R4: words=20 denominator=20 expectedToFail=0
+09-14 08:24:16.268  8584  8605 I IRM005-R4: hrefs=[OEBPS/chapter1.xhtml] readingOrder=[OEBPS/chapter1.xhtml]
+09-14 08:24:16.269  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":172,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":224}
+09-14 08:24:16.270  8584  8605 I IRM005-R4: A1 calib href=OEBPS/chapter1.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2500x2.2479 offset=(1.0,61.4) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:24:16.270  8584  8605 I IRM005-R4: A1 locate href=OEBPS/chapter1.xhtml applied=20 located=20 missing=[]
+09-14 08:24:16.270  8584  8605 I IRM005-R4: A7 apply href=OEBPS/chapter1.xhtml count=20 tookMs=29
+09-14 08:24:16.271  8584  8605 I IRM005-R4: A4 after href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":172,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":20,"textLength":224}
+09-14 08:24:16.271  8584  8605 I IRM005-R4: A2 href=OEBPS/chapter1.xhtml observedCount=20 batchesInWindow=1 sizes=[20]
+09-14 08:24:16.272  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/chapter1.xhtml -> {"installed":true,"observedCount":20,"callbacks":1,"batchesSent":1,"itemsSent":20,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:24:16.272  8584  8605 I IRM005-R4: A1 calib residual: samples=20 meanCssPx=0.61 maxCssPx=1.18
+09-14 08:24:16.273  8584  8605 I IRM005-R4: A7 total applied=20 totalMs=29 perWordMs=1.45
+09-14 08:24:16.273  8584  8605 I IRM005-R4: A7 padded50=50 tookMs=24
+09-14 08:24:16.273  8584  8605 I IRM005-R4: -- A1 总表 book=epub2-reflowable
+09-14 08:24:16.273  8584  8605 I IRM005-R4:    denominatorExpected=20 probed=20 exact=20 mismatch=0 noEvent=0 notProbed=0
+09-14 08:24:16.274  8584  8605 I IRM005-R4:    accuracy(strict)=1.0000 accuracy(exclNoEvent)=1.0000
+09-14 08:24:16.274  8584  8605 I IRM005-R4:    mismatchDetail=[]
+09-14 08:24:16.274  8584  8605 I IRM005-R4:    noEventIds=[]
+09-14 08:24:16.274  8584  8605 I IRM005-R4:    notProbedIds=[]
+09-14 08:24:16.274  8584  8605 I IRM005-R4:    duplicates=[]
+09-14 08:24:16.275  8584  8605 I IRM005-R4: -- A1 per-book book=epub2-reflowable expected=20 probed=20 exact=20 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:24:16.275  8584  8605 I IRM005-R4: -- A1 per-risk risk=baseline expected=20 probed=20 exact=20 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:24:16.276  8584  8605 I IRM005-R4: -- A1 expectedToFail total=0 falseMatched=0[] correctRejections=0 notProbed=0[]
+09-14 08:24:16.276  8584  8605 I IRM005-R4: -- A1 上下文退化词(before/after 为空串)=[(w001, EXACT), (w003, EXACT)]
+09-14 08:24:16.276  8584  8605 I IRM005-R4: -- A1 一行摘要 | book=epub2-reflowable | probed=20 | exact=20 | mismatch=0 | noEvent=0 | notProbed=0 | acc=1.0000
+09-14 08:24:17.673  8584  8605 I IRM005-R4: awaitBoot: booted=true navigatorReady=true
+09-14 08:24:39.291  8584  8605 I IRM005-R4: =
+09-14 08:24:39.291  8584  8605 I IRM005-R4: A1/A2/A4/A7 book=complex-markup epub=complex-markup.epub truth=irm005/expected-words.json
+09-14 08:24:39.291  8584  8605 I IRM005-R4: device=M2105K81AC/elish/Android13/API33
+09-14 08:24:39.292  8584  8605 I IRM005-R4: boot ok=true err=null
+09-14 08:24:39.292  8584  8605 I IRM005-R4: words=10 denominator=10 expectedToFail=0
+09-14 08:24:39.292  8584  8605 I IRM005-R4: hrefs=[OEBPS/chapter1.xhtml] readingOrder=[OEBPS/chapter1.xhtml]
+09-14 08:24:39.293  8584  8605 I IRM005-R4: A4 baseline href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":172,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":0,"textLength":180}
+09-14 08:24:39.294  8584  8605 I IRM005-R4: A1 calib href=OEBPS/chapter1.xhtml -> 先验dpr猜测=2.250x2.251 实测scale=2.2903x2.2870 offset=(-31.0,44.5) webViewOnScreen=[0, 60] webViewSize=2560x1504 cssViewport=1138.0x668.0 dpr=2.25
+09-14 08:24:39.294  8584  8605 I IRM005-R4: A1 locate href=OEBPS/chapter1.xhtml applied=10 located=10 missing=[]
+09-14 08:24:39.294  8584  8605 I IRM005-R4: A7 apply href=OEBPS/chapter1.xhtml count=10 tookMs=6
+09-14 08:24:39.295  8584  8605 I IRM005-R4: A4 after href=OEBPS/chapter1.xhtml -> {"bodyScrollWidth":569,"bodyClientWidth":569,"bodyScrollHeight":172,"docScrollWidth":1138,"docClientWidth":1138,"docScrollHeight":668,"docClientHeight":668,"decorationCount":10,"textLength":180}
+09-14 08:24:39.296  8584  8605 I IRM005-R4: A2 href=OEBPS/chapter1.xhtml observedCount=10 batchesInWindow=1 sizes=[10]
+09-14 08:24:39.296  8584  8605 I IRM005-R4: A2 diagnostics href=OEBPS/chapter1.xhtml -> {"installed":true,"observedCount":10,"callbacks":1,"batchesSent":1,"itemsSent":10,"bridgeMissingReported":false,"clickLogInstalled":true,"lastError":null}
+09-14 08:24:39.297  8584  8605 I IRM005-R4: A1 calib residual: samples=10 meanCssPx=15.67 maxCssPx=18.83
+09-14 08:24:39.297  8584  8605 I IRM005-R4: A7 total applied=10 totalMs=6 perWordMs=0.60
+09-14 08:24:39.297  8584  8605 I IRM005-R4: A7 padded50=50 tookMs=19
+09-14 08:24:39.297  8584  8605 I IRM005-R4: -- A1 总表 book=complex-markup
+09-14 08:24:39.297  8584  8605 I IRM005-R4:    denominatorExpected=10 probed=10 exact=10 mismatch=0 noEvent=0 notProbed=0
+09-14 08:24:39.298  8584  8605 I IRM005-R4:    accuracy(strict)=1.0000 accuracy(exclNoEvent)=1.0000
+09-14 08:24:39.298  8584  8605 I IRM005-R4:    mismatchDetail=[]
+09-14 08:24:39.298  8584  8605 I IRM005-R4:    noEventIds=[]
+09-14 08:24:39.298  8584  8605 I IRM005-R4:    notProbedIds=[]
+09-14 08:24:39.298  8584  8605 I IRM005-R4:    duplicates=[]
+09-14 08:24:39.298  8584  8605 I IRM005-R4: -- A1 per-book book=complex-markup expected=10 probed=10 exact=10 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:24:39.299  8584  8605 I IRM005-R4: -- A1 per-risk risk=baseline expected=10 probed=10 exact=10 mismatch=0 noEvent=0 notProbed=0 acc=1.0000
+09-14 08:24:39.299  8584  8605 I IRM005-R4: -- A1 expectedToFail total=0 falseMatched=0[] correctRejections=0 notProbed=0[]
+09-14 08:24:39.299  8584  8605 I IRM005-R4: -- A1 上下文退化词(before/after 为空串)=[(w055, EXACT), (w062, EXACT)]
+09-14 08:24:39.299  8584  8605 I IRM005-R4: -- A1 一行摘要 | book=complex-markup | probed=10 | exact=10 | mismatch=0 | noEvent=0 | notProbed=0 | acc=1.0000

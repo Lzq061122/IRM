@@ -1,0 +1,63 @@
+=== IRM 真机插桩测试 ===
+工程目录: /e/IRM
+
+[1/5] 检查设备...
+2dc04571	device
+
+[2/5] 编译 debug APK 与测试 APK...
+    app-debug.apk            2026-09-14 08:21:53.688120500 +0800  32893830 bytes
+    app-debug-androidTest.apk 2026-09-14 08:22:02.924199100 +0800  1159173 bytes
+
+[3/5] 唤醒屏幕并保持常亮...
+
+[4/5] 安装 APK 并放行 MIUI 后台弹出界面 (MIUIOP 10021)...
+    app  = E:\IRM\app\build\outputs\apk\debug\app-debug.apk
+    test = E:\IRM\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+    install app  -> Success
+    install test -> Success
+    10021 = MIUIOP(10021): allow; rejectTime=+1d5h37m54s999ms ago
+
+[5/5] 执行全部插桩测试（超时 900s）...
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a1_epub3Reflowable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.spike.Irm005AcceptanceTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=a1_epub2Reflowable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.spike.Irm005AcceptanceTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a1_epub2Reflowable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.spike.Irm005AcceptanceTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=a1_complexMarkup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.spike.Irm005AcceptanceTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a1_complexMarkup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 144.784
+
+OK (13 tests)
+
+
+INSTRUMENTATION_CODE: -1
+    ---- 摘要 ----
+    OK (13 tests) 
+结果: 通过 OK (13 tests)

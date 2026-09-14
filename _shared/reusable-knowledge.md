@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Reusable Knowledge Base
-Version: 1.0
+Version: 1.1
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-13
-Updated: 2026-09-13
+Updated: 2026-09-14
 Target: All IRM Agents
 Scope: IRM / 跨团队可迁移经验
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.1 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增 4.3 信号可归因 / 4.4 跨 shell 调原生二进制 / 4.5 只写内存的日志等于没有日志（均来自 IRM-005 真机首跑）
 v1.0 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：参考 E:\MBmod\_shared\reusable-knowledge.md 建立，只收可迁移到其它项目的通用方法论
 -->
 
@@ -104,3 +105,27 @@ Git 无法区分执行方时，commit body 必须带 `Editor-Role` / `Editor-Mod
 **来源**：IRM（2026-09-07 / 09-10）
 非 ASCII 路径会让构建工具链以诡异方式失败（classpath URL 编码）。
 依赖版本显式锁在 catalog，别让构建工具"猜"默认值。
+
+### 4.3 冒烟链路上的每个"信号"都要可归因
+**来源**：IRM（2026-09-14，IRM-005 真机矩阵连跑三次才出数）
+自动化脚本里凡是用来判"成/败"的信号，都要问一句**它凭什么这么报**。已实测的三类假信号：
+- `adb install <POSIX 路径>` 在 Windows 上**静默不装**（只印 `Performing Streamed Install`，
+  既不 Success 也不报错）→ 必须转 Windows 路径，并检查输出含 `Success`。
+- 脚本不检查构建退出码 → 编译失败时**拿陈旧产物跑验证**，结论属于上一版代码，比不跑更危险。
+- `INSTRUMENTATION_CODE: -1` 只表示 instrumentation 跑完了，**用例全挂也是 -1**
+  → 必须解析 `OK (N tests)` / `FAILURES!!!` 这类真实结论行；
+  都不匹配时报"无法判定"，**不许默认通过**。
+共性：宁可报"无法判定"，不可默认通过；结论行要来自被测对象本身，不是外壳程序的返回码。
+
+### 4.4 跨 shell 调原生二进制：路径与退出码都要显式处理
+**来源**：IRM（2026-09-14）
+在 Git Bash / MSYS 类环境里调 Windows 原生 exe（adb、ffmpeg、以及各类 SDK 工具）：
+- **路径**：传 POSIX 路径常常静默失败，要 `cygpath -w` 转成盘符路径。
+- **不是命令**：`timeout`/`xargs` 这类外部程序**不能执行 shell 函数**，只能喂可执行文件路径。
+- **退出码**：管道里的退出码是最后一环的，要判真正的命令得用 `PIPESTATUS` 或先落变量再判。
+
+### 4.5 只写内存的日志，等于没有日志
+**来源**：IRM（2026-09-14）
+进程内日志（内存环形缓冲、自建 timeline）不落平台日志通道时，
+设备/远端失败现场只剩一句 `err=null`，排查会退化成猜。
+**失败路径必须先 dump 到平台日志再断言。**

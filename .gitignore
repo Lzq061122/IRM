@@ -29,3 +29,7 @@ Thumbs.db
 # Release 产物
 *.apk
 *.aab
+
+# IRM 本地留档（不入库：第三方源码 / 旧副本归档）
+.workbuddy/readium-src/
+.workbuddy/stale-copy-archive-*.zip

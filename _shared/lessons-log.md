@@ -111,3 +111,55 @@
   本轮复核结论：`:app:assembleDebug` + `:app:testDebugUnitTest` + `:app:assembleDebugAndroidTest` 全绿，
   24 个单测 0 失败 —— 代码确实处于可用状态，但**「能编译」不等于「验收通过」**：
   A1~A8 的验收数字一个都没有，因为设备离线、插桩测试根本没跑。
+
+## 2026-09-14 — IRM-005 真机矩阵首次跑通：6 个"让结果说谎"的坑
+
+首轮插桩测试**连跑三次才出数**，前两次的失败全与业务代码无关，全在工具链层。
+
+### A. 脚本层三个假信号（都会让"没跑成"看起来像"跑了/通过了"）
+
+- **坑 A1：POSIX 路径喂给 Windows 原生 `adb.exe` → 静默不装。**
+  `adb install -r -t /e/IRM/app/build/outputs/.../app-debug.apk` 只打印
+  `Performing Streamed Install`，**既不报 Success 也不报错，APK 根本没装**。
+  后续 `am instrument` 必然失败，但报错信息指向测试而非安装。
+  → 必须 `cygpath -w`（或手写盘符）转成 `E:/IRM/...` 再喂给 adb。**装完要检查输出里有没有 `Success`。**
+- **坑 A2：不检查 `gradlew` 退出码 → 拿陈旧 APK 跑测试。**
+  编译失败时旧 APK 还在，脚本会照装照跑，得出的结论属于**上一版代码**——比不跑更危险。
+  → `GRADLE_RC=$?`，非 0 直接终止；并把 APK 的 mtime/size 打进日志留痕。
+- **坑 A3：`INSTRUMENTATION_CODE: -1` 不是成功标志。**
+  只要 instrumentation 正常跑完（**哪怕用例全 FAIL**）它就是 `-1`。
+  旧脚本靠它判成功，把 `Tests run: 13, Failures: 5` 报成了"结果: 通过"。
+  → 只看 `am instrument` 自己的结论行：`OK (N tests)` 才是成功，`FAILURES!!!` 是失败；
+  再加超时退出码 `124` 单判。三者都不匹配时报"无法判定"，**不许当通过**。
+
+### B. 测试宿主层两个真 bug（业务代码问题，但都会伪装成"静默超时"）
+
+- **坑 B1：`EpubNavigatorFragment.addDecorationListener()` 看着是 Fragment API，其实是 ViewModel API。**
+  源码实证（3.0.0 sources jar）：`EpubNavigatorFragment.kt:302` 是
+  `private val viewModel: EpubNavigatorViewModel by viewModels { … }`，
+  而 `:754 addDecorationListener()` / `:751 supportsDecorationStyle()` 都只是转发到它。
+  fragment **未 attach** 时调用必抛
+  `IllegalStateException: Can't access ViewModels from detached fragment` → 5 个验收用例全灭。
+  → 注册监听必须在 `commitNow` 返回**之后**。原先"先装监听再 add fragment 以免漏事件"的想法是错的：
+  `applyDecorations` 只会在 attach 之后发起，attach 后再注册不会漏。
+- **坑 B2：把"attach fragment"寄托在 Compose 的 `AndroidView.update` 回调上 → 静默超时。**
+  表现是 `booted=true navigatorReady=false`（每用例 20s 超时，5 个用例共烧掉 105s），
+  `lastError` 还是 `null`——因为 attach 压根没被调用过，也谈不上报错。
+  → 改为 boot 之后**主动轮询驱动挂载**（`startAttachDriver`），并在自己的超时里
+  `fail()` 出具体原因（容器是否进视图树 / commitNow 是否抛异常 / 监听是否注册上）。
+  驱动超时必须**小于**测试侧等待超时，否则测试先超时、原因来不及写进 `lastError`。
+
+### C. 可观测性缺口（这次排查最难的地方）
+
+- **坑 C1：`SpikeRuntime.log` 只写内存时间线，不进 logcat。**
+  设备上失败时只剩一句 `boot ok=false err=null`，完全推不出卡在哪——光看 boot 结果猜了两轮。
+  → 失败路径一律先把 `timeline()` 倒进 logcat（`dumpTimeline()`）再断言。
+  **原则：进程内的日志，如果不落 logcat，就等于设备上没有日志。**
+
+### D. 方法论回收
+
+- 三个坑（A1/A3/B1）都是"工具说成功、实际没成功"或"工具说失败、其实没跑"，属于**同一类**：
+  **验收链路上每一个"信号"都要问一句"它凭什么这么报"**。详见
+  `reusable-knowledge.md` 4.3「冒烟链路上的信号必须可归因」。
+- B1 再次验证 `AGENTS.md` 的规则：**第三方库 API 先下 sources jar 逐行读**。
+  这次是 `readium-navigator-3.0.0-sources.jar`，一读就定位，没读就在瞎猜。

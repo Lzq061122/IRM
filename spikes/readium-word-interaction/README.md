@@ -1,9 +1,14 @@
-# IRM-005 尖刺：Readium 单词级交互（R1/R2/R3 + R4 就位）
+# IRM-005 尖刺：Readium 单词级交互（R1~R5 全部跑通）
 
-> 状态：**R1~R3 代码就位；R4（A1~A8 真机自动化）代码与统计口径全部就位，`assembleDebug` /
-> `assembleDebugAndroidTest` 通过，本机 unit test 21/21 通过（含 8 条新增点击口径）。**
-> **A1~A8 仍然一个真机数字都没有** —— R4 轮次设备 `2dc04571` 全程离线（USB 为 phantom、
-> 无无线调试），插桩测试**一次都没能跑起来**。本文件所有 A1~A8 相关表述均为"待验证"。
+> 状态（2026-09-14 更新）：**A1~A8 真机矩阵已跑完，两轮均可复现**。
+> 判定 **CONDITIONAL GO**，方案 A（装饰点击法，不 fork Readium）。
+> 完整结论、逐项数字、失败项机制与给 IRM-014 的硬约束见 **`docs/spikes/IRM-005.md` 第 8 节**。
+> 本机 unit test 24/24 通过（`IrmDestinationTest` 3 + `Irm005AccountingTest` 13 + `Irm005TapTallyTest` 8）。
+> 真机 13 个插桩用例全绿（IRM-005 验收 5 + 存量 8），`OK (13 tests)` / 145.3s、144.8s。
+
+**一句话结论**：真实语料 N=64 **100%** 命中；高风险合成表 N=32 **93.75%**，
+唯一失败类别是同行相邻的软连字符词（2/4，误匹配方向两轮一致）；
+4 条跨块级越界控制探针**全部被误匹配**（Readium 的 `Locator.Text` 会跨 `<p>` 拼接文本）。
 
 ## 一、这一轮做了什么
 
@@ -11,9 +16,9 @@
 | --- | --- | --- |
 | R1 尖刺 Activity | `app/src/debug/java/com/irm/irm/spike/SpikeActivity.kt` + `app/src/debug/AndroidManifest.xml`（`exported=true`）+ `app/src/debug/res/values/ids.xml` | 编译通过 |
 | R2 装饰 instrument | `ExpectedWords.kt` / `IrmWordStyle.kt` / `Irm005Instrument.kt` / `Irm005Words.kt` / `Irm005ProbeState.kt` | 编译通过 + 统计口径有本机测试锁死 |
-| R3 JS bridge 批量上报 | `Irm005VisibilityBridge.kt` / `Irm005VisibilityPayload.kt` / `app/src/debug/assets/irm005/irm005-visibility.js` | 编译通过，**未被 WebView 真正执行过** |
-| 打开出版物 | `SpikePublication.kt`（AssetRetriever → DefaultPublicationParser → PublicationOpener） | 编译通过，未运行 |
-| 统计防放水 | `Irm005ProbeState.kt` + `app/src/test/.../Irm005AccountingTest.kt` | 12/12 PASS |
+| R3 JS bridge 批量上报 | `Irm005VisibilityBridge.kt` / `Irm005VisibilityPayload.kt` / `app/src/debug/assets/irm005/irm005-visibility.js` | **真机验证通过**：A2 每资源 1 批、批内条数=该页词数 |
+| 打开出版物 | `SpikePublication.kt`（AssetRetriever → DefaultPublicationParser → PublicationOpener） | **真机验证通过**：4 本语料全部正常打开 |
+| 统计防放水 | `Irm005ProbeState.kt` + `app/src/test/.../Irm005AccountingTest.kt` | 13/13 PASS |
 
 ## 二、Readium 3.0.0 的事实（**反编译确认**，不是照文档猜的）
 
@@ -107,26 +112,37 @@ UI 根节点带 `Modifier.testTag("irm-spike-root")`。
 - `--tests "*spike*"` 在这套 bash 里会被 glob 展开成 `spikes`，导致 "No tests found"；
   老老实实写全类名 `--tests "com.irm.irm.spike.Irm005AccountingTest"`。
 
-## 六、本轮**没有**验证的东西（必须等插桩）
+## 六、A1~A8 的实测结果（2026-09-14，已跑完）
 
-A1 tap 映射 ≥98% · A2 批量可见 · A3 重排后重定位 · A4 真排版前后对比 ·
-A5 链接 · A6 文本选择 · A7 性能数字 · A8 两次重复一致。
+| 项 | 结果 |
+|---|---|
+| A1 tap 映射（基线 N=64） | **64/64 = 100.00%** ✅ |
+| A1 tap 映射（合成 N=32） | **30/32 = 93.75%** ❌（仅 softHyphen 2/4） |
+| A1 越界控制组 | **4/4 被误匹配** ❌ |
+| A2 批量可见 | 每资源 1 批，批内条数 = 该页词数 ✅ |
+| A3 重排后重定位 | locator 四项完全不变，locatedCount 10→10 ✅（证据偏弱） |
+| A4 真排版前后对比 | 度量逐项相等，仅 decorationCount 递增 ✅ |
+| A5 链接 | ⚠️ 无有效证据（`onJumpToLocator 2→2`、`onTap 0→0`），需重测 |
+| A6 文本选择 | selection 非空 ✅ |
+| A7 性能 | per-word 0.55~1.45ms；50 词 19~36ms；**内存增量未测** ⚠️ |
+| A8 两次重复一致 | 计数类指标 **0 项不一致** ✅ |
 
-**这 8 项现在一个数字都没有。**
+逐项细节、两个失败项的机制、判定的两种读法、以及给 IRM-014 的 7 条硬约束，
+见 `docs/spikes/IRM-005.md` 第 8 节。
 
 ---
 
-## 七、R4：A1~A8 真机自动化（代码已就位，**未经真机验证**）
+## 七、R4：A1~A8 真机自动化（**已在真机验证**）
 
 ### 落点
 
 | 子任务 | 落点 | 状态 |
 | --- | --- | --- |
-| 点击注入 | `app/src/androidTest/.../Irm005AcceptanceTest.kt` | 编译通过，**未在设备上跑过** |
-| 设备侧操作面 | `app/src/debug/.../Irm005Acceptance.kt` | 编译通过 |
+| 点击注入 | `app/src/androidTest/.../Irm005AcceptanceTest.kt` | **真机跑通**（两轮，13 用例全绿） |
+| 设备侧操作面 | `app/src/debug/.../Irm005Acceptance.kt` | 真机跑通 |
 | A1/A2 统计口径 | `app/src/debug/.../Irm005TapTally.kt`（纯 JVM）+ `app/src/test/.../Irm005TapTallyTest.kt` | 8/8 PASS |
-| 真值表硬失败防线 | `app/src/debug/.../Irm005TruthPins.kt`（钉子）+ SpikeActivity 启动校验 + `Irm005AccountingTest#truthPins_matchCorpusAndHardFailOnDrift` | 本机 PASS |
-| JS 坐标/链接探针 | `app/src/debug/assets/irm005/irm005-visibility.js`（新增 `startClickLog` / `readClickLog` / `viewport` / `linkRects`） | 编译通过 |
+| 真值表硬失败防线 | `app/src/debug/.../Irm005TruthPins.kt`（钉子）+ SpikeActivity 启动校验 + `Irm005AccountingTest#truthPins_matchCorpusAndHardFailOnDrift` | 本机 PASS + 真机每轮都校验通过 |
+| JS 坐标/链接探针 | `app/src/debug/assets/irm005/irm005-visibility.js`（`startClickLog` / `readClickLog` / `viewport` / `linkRects`） | 真机跑通（标定实测 scale=2.25 / offset=(1.0,61.4)） |
 
 ### 点击注入为什么用 UiAutomation 而不是 uiautomator / performTouchInput
 
@@ -157,18 +173,33 @@ A5 链接 · A6 文本选择 · A7 性能数字 · A8 两次重复一致。
 ### 怎么跑（设备在线后）
 
 ```bash
-powershell -ExecutionPolicy Bypass -File E:\IRM\scripts\device-prep.ps1
+export PATH="/usr/bin:/bin:$PATH"        # 本机 bash 的 PATH 是坏的，不补会缺 dirname/coreutils
+export JAVA_HOME='D:\dev\jdk17'
+export ANDROID_HOME='D:\dev\Android\Sdk'
+export ANDROID_SERIAL=2dc04571
 bash E:/IRM/scripts/run-instrumented-tests.sh
-# 只跑验收（脚本内 am instrument 有 timeout 300，验收用例可能超时，此时直接：）
+# 报告在 logcat（脚本自己也会抓）：tag = IRM005-R4
+"D:/dev/Android/Sdk/platform-tools/adb.exe" logcat -d -s IRM005-R4:V "*:S"
+
+# 只跑验收用例（脚本默认跑 androidTest 全部 13 个；想只跑 5 个验收就用这条）
 adb shell am instrument -w -r -e class com.irm.irm.spike.Irm005AcceptanceTest \
   com.irm.irm.debug.test/androidx.test.runner.AndroidJUnitRunner
-adb logcat -d -s IRM005-R4
 ```
+
+> `am instrument` 的墙钟上限默认 **900s**（可用 `TIMEOUT_SECS=…` 覆盖）。
+> 别再用 300 —— IRM-005 的矩阵实测要 145s，加上前序 8 个存量用例会贴边。
 
 跑完把 pad 息屏：`adb shell svc power stayon false` + `adb shell input keyevent 223`。
 
-### 已修掉的两个"会假装失败"的坑
+### 已修掉的"会假装失败/假装通过"的坑
 
 - `goTo` 在**首资源**上常常不触发 `onPageLoaded`（navigator 建好时已在该页）→ 会整章被误记 `GO_TIMEOUT`。
   已加兜底：`currentLocator.href` 已匹配即视为到位。
 - A3 若未先上装饰，"重排后还在不在"无从谈起 → 已改成先 apply 再改字号。
+- **`addDecorationListener` / `supportsDecorationStyle` 必须在 fragment attach 之后调**
+  （它们是 `by viewModels` 转发，detached 时必抛 `Can't access ViewModels from detached fragment`）。
+- **attach fragment 不能指望 Compose 的 `AndroidView.update` 回调** → 已改为主动轮询驱动。
+- **`SpikeRuntime.log` 只写内存**，设备上失败会只剩一句 `err=null` → 失败路径已加 `dumpTimeline()`。
+- **脚本侧的三个假信号**（都已在 `scripts/run-instrumented-tests.sh` 修掉）：
+  POSIX 路径喂给 Windows 原生 `adb.exe` 会**静默不装**；`gradlew` 退出码不检查会**拿陈旧 APK 跑测试**；
+  `INSTRUMENTATION_CODE: -1` **不是成功标志**（用例全挂它也是 -1），必须看 `OK (` / `FAILURES!!!`。

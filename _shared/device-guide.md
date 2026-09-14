@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Device & Instrumented Test Guide
-Version: 1.0
+Version: 1.1
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-13
-Updated: 2026-09-13
+Updated: 2026-09-14
 Target: All IRM Agents
 Scope: IRM / 真机测试
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.1 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=补"从 Git Bash 跑的三条硬前置"（PATH/JAVA_HOME/ANDROID_SERIAL）、timeout 改 900、脚本自身的三项自检
 v1.0 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：固化 2026-09-13 排查结论——MIUI MIUIOP(10021) 与 UTP 重装冲突导致静默挂死
 -->
 
@@ -53,6 +54,23 @@ bash scripts/run-instrumented-tests.sh
 
 该脚本 = 编译 → 装 APK → 设 appops → `adb shell am instrument`，**完全绕开 UTP 安装环节**。
 只做设备预置：`powershell -ExecutionPolicy Bypass -File E:\IRM\scripts\device-prep.ps1`
+
+### 从 Git Bash 跑时的三条硬前置（2026-09-14 实测补）
+
+```bash
+export PATH="/usr/bin:/bin:$PATH"     # 本机 bash 的 PATH 是坏的，不补缺 dirname/coreutils
+export JAVA_HOME='D:\dev\jdk17'
+export ANDROID_HOME='D:\dev\Android\Sdk'
+export ANDROID_SERIAL=2dc04571
+bash /e/IRM/scripts/run-instrumented-tests.sh
+```
+
+- **不要**用 `powershell -File scripts\device-prep.ps1` 代替脚本本身：它只设权限、**不装 APK**，
+  而 appops 会被安装动作重置（顺序必须是"先装后设"）。脚本内部已按正确顺序做。
+- `am instrument` 的墙钟上限默认 **900s**（`TIMEOUT_SECS=…` 可覆盖）。IRM-005 矩阵实测 145s，
+  加前序存量用例会贴边，别用 300。
+- 脚本**自身**会检查：构建退出码 / `adb install` 是否真的 Success / 结论行是 `OK (` 还是 `FAILURES!!!`。
+  若它报"无法判定"，那是**真的没判定出来**，不许当通过（详见 `reusable-knowledge.md` 4.3）。
 
 ---
 

@@ -1,6 +1,6 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 2.0
+Version: 3.0
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
@@ -10,6 +10,7 @@ Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=IRM-005 结案（CONDITIONAL GO）：改写第 3 节为"已结 + 下一个可开工项"、补 5 个新坑、更新状态计数
 v2.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=重写：补共享知识层必读、IRM-005 精确卡点、构建缓存坑修正、接手第一步的可执行命令
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版交接
 -->
@@ -17,7 +18,7 @@ v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 # IRM 交接（HANDOFF）
 
 > **接手顺序：先读本文件 → `_shared/` 四件套 → `workorders/registry.json` → 再干活。**
-> 更新：2026-09-14 08:10
+> 更新：2026-09-14 08:35
 > **本文件不含生命周期状态；派单状态唯一权威是 `workorders/registry.json`。**
 
 ---
@@ -52,11 +53,38 @@ IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本
 | `docs/adr/` | 6 份架构决策 |
 | `workorders/registry.json` | **派单状态唯一权威** |
 
-## 3. 🔴 当前进行中：IRM-005（go/no-go 咽喉）
+## 3. ✅ IRM-005 已结案（CONDITIONAL GO）— go/no-go 咽喉已过
 
-**这是唯一需要立刻推进的事。** 它决定 IRM-014 之后能不能开工。
+**2026-09-14 真机矩阵跑完，两轮可复现。判定 `CONDITIONAL GO`，方案 A（装饰点击法，不 fork Readium）。**
+完整结论见 `docs/spikes/IRM-005.md` 第 8 节。**此节以下内容部分是留档，别再照着重跑。**
 
-### 已完成
+### 一句话结果
+
+| 项 | 数字 |
+|---|---|
+| A1 基线 | **64/64 = 100.00%**（epub2 20/20、epub3 34/34、complex-markup 10/10；notProbed=0、noEvent=0） |
+| A1 合成高风险 | **30/32 = 93.75%**，唯一失败类别 softHyphen **2/4**（两轮误匹配方向一致：`s015->s018`、`s017->s018`） |
+| A1 跨块级越界控制组 | **4/4 被误匹配**（Readium 的 `Locator.Text` 会跨 `<p>` 拼接文本，把 `green`+`house` 拼成 `greenhouse`） |
+| A2 / A3 / A4 / A6 | 达标（A4 度量逐项相等，仅 `decorationCount` 递增） |
+| A5 链接 | ⚠️ **无有效证据**（`onJumpToLocator 2→2`、`onTap 0→0`），需重测 |
+| A7 性能 | per-word 0.55~1.45ms、50 词 19~36ms；**内存增量未测** |
+| A8 可重复 | **计数类指标 0 项不一致**（两轮 `OK (13 tests)`，145.3s / 144.8s） |
+
+> **判定有严格读法**：若把合成高风险表也当关卡（≥98%），A1 未达标 → 应为 NO-GO。
+> 本次按"基线达标 + 失败局限于压力语料单一类别且机制清楚"判 CONDITIONAL GO。
+> 两种读法都写在派单书 8.4，**改判不需要重跑，数字已在**。
+
+### 🔴 给 IRM-014 / IRM-013 的硬约束（必须带过去）
+
+1. **词级命中消歧用事件自带的 `point` + 目标词自身的字符级 rect 求交**，
+   不得依赖装饰元素 rect 的命中测试（软连字符 2/4 失败的根因就是这个）。
+2. **跨块级拼接的词不得计入"读者看到的词"**。"词边界能否跨块级"须由 IRM-009 在规格层面拍板；
+   拍板前 Readium 定位成功只能当"可装饰"证据，**不能**当"已看过"证据（这直接影响语义铁律）。
+3. 只支持 **reflowable + 分页模式**；装饰模板必须**透明零排版影响**；`IrmWordStyle` 的 Parcelable 三件套是硬要求。
+4. 沿用 `registerJavascriptInterface` 注入 JS，**不声明 INTERNET 权限**。
+5. **装饰监听必须在 fragment attach 之后注册**（否则 `Can't access ViewModels from detached fragment`，见第 4 节坑 12）。
+
+### 历史留档：依赖接入与探针结论（仍然有效，别推翻）
 - **依赖接入**：Readium **3.0.0**（版本锁在 `gradle/libs.versions.toml`，**不要升级**）。
   - 三个 Maven 源可达；`dl.google.com` 的 exoplayer 传递依赖已缓存。
   - 开启了 core library desugaring（`desugar_jdk_libs 2.1.5`）——Readium 3.0.0 AAR 元数据强制要求。
@@ -78,36 +106,46 @@ IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本
   + `app/src/test/java/com/irm/irm/spike/**`（统计口径，纯 JVM）
   + `app/src/androidTest/java/com/irm/irm/spike/Irm005AcceptanceTest.kt`（R4 验收矩阵）。
 
-### 验证证据（截至 2026-09-14 08:00）
+### 验证证据（2026-09-14 08:35 最终）
+
 ```
+# 本机
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
--> BUILD SUCCESSFUL
-单测 24 个 0 失败：IrmDestinationTest 3 / Irm005AccountingTest 13 / Irm005TapTallyTest 8
+-> BUILD SUCCESSFUL；单测 24 个 0 失败（IrmDestinationTest 3 / Irm005AccountingTest 13 / Irm005TapTallyTest 8）
+
+# 真机（两轮）
+bash scripts/run-instrumented-tests.sh
+-> OK (13 tests) / Time: 145.319s   （13 = IRM-005 验收 5 + 存量 8）
+-> OK (13 tests) / Time: 144.784s
+原始日志：.workbuddy/run-logs/run{1,2}-script.log、run{1,2}-report.txt（logcat tag IRM005-R4）
 ```
+**首轮跑通花了 3 次尝试**，前两次失败全在工具链层（不是业务代码）。新增的 5 个坑见第 4 节 12~16。
 
-### ❌ 未完成 / 卡点
-- **A1~A8 验收数字一个都没有** —— `docs/spikes/IRM-005.md` 第 4 节的矩阵全部未跑。
-- **根因：设备离线**。`adb devices` 返回空。
-- R4 那一轮 reader-agent **被 429 限流打断，没返回报告**；其落盘代码我已独立复核（编译 + 单测全绿），
-  但**「能编译」≠「验收通过」**，不得据此判 GO。
+### ❌ 结案时仍未拿到的证据（留给下轮，不阻塞开工）
+- **A5 无有效证据**：`chapter1.xhtml#fn1` 点击注入了，但 `onJumpToLocator` / `onTap` 都没变。
+  该轮 complex-markup 的标定残差偏大（`meanCssPx=15.67`，其余三本 ≤0.65）→ 先修标定再重测。
+- **A7 缺内存增量**：耗时数字有了，内存没有（需注入前后取 PSS）。
+- **A3 证据偏弱**：locator 的 `progression` 恒为 0.0、`text` 为空，不足以支撑"≤1 段落"精度表述。
 
-### 接手第一件事（设备一上线就执行）
-```bash
-export PATH="/usr/bin:/bin:$PATH"
-export JAVA_HOME='D:\dev\jdk17'
-export ANDROID_HOME='D:\dev\Android\Sdk'
-"$ANDROID_HOME/platform-tools/adb.exe" devices        # 先确认有设备
-pwsh -File E:\IRM\scripts\device-prep.ps1             # 或按 device-guide 手工预置
-bash E:\IRM\scripts\run-instrumented-tests.sh
-```
-- **禁止**直接跑 `connectedDebugAndroidTest`（会撞 MIUI appops 重置 → 静默挂死）。
-- 所有命令**显式加超时**（`timeout 600`）；UTP 的 `am_instrument_timeout` 是**一年**。
-- **连跑两次**（验收 A8 要可重复性），两次数字都要留。
-- **跑完把 pad 息屏**：`svc power stayon false` + `input keyevent 223`。
-- 拿到数字后填 `docs/spikes/IRM-005.md` 第 8 节，出 **GO / CONDITIONAL GO / NO-GO** + 生产 bridge 约束。
+### 接手第一件事：在两个可开工项里选一个
 
-### 判据（不许放水）
+registry 里 **PENDING 2 个**（依赖都已满足，**都不需要设备**）：
+
+| 派单 | 内容 | 建议 |
+|---|---|---|
+| **IRM-006** | Atomic EPUB Import and Bookshelf（`feature/library`、`data/publication`、`reader-readium/import`） | **优先**。它是 Phase 1 的入口，IRM-007/008/009 都等它 |
+| **IRM-015** | Idempotent Learning Event Recorder（`domain/events`、`data/events`） | 纯 Kotlin + Room，与 IRM-006 无文件重叠，可**并行** |
+
+**注意**：IRM-006 携带第 3 节的 5 条硬约束（尤其第 5 条：装饰监听必须在 attach 之后）。
+
+另外两件挂起的事：
+- **A5 / A7 补测**：要设备，且需先修 complex-markup 的标定流程。可在开 IRM-006 的同时另开一轮。
+- **旧副本 `E:\lzq的文件\IRM` 待删**：工作区已切到 `E:\IRM`，占用应已解除。删除前必须先确认（破坏性操作）。
+
+### 判据（已执行，留档备查，不许松动）
 - A1 tap 映射 **≥98%**；分母 = 64（基线表），合成表分母 = 32（排除 4 条 `expectedToFail`）。
+- **判定要用 `exact / denominatorExpected`，不许引用 `accuracy()`** —— 后者分母是 `probed`，
+  少测几个词会让百分比变好看。这条在派单书 7.1 已预注册。
 - `expectedToFail` 那 4 条**判据取反**（读不到才算对），且**不计入准确率分母**，单独记"误匹配率"。
 - 未施测的词进 `notProbed` 并**点名**，既不算通过也不算失败。
 - 合成表 **N=36 要按 riskCategory 分类看**（±1 条 = ±2.8pp），别只看总数。
@@ -132,6 +170,21 @@ bash E:\IRM\scripts\run-instrumented-tests.sh
 9. **PowerShell 5.1**：不支持 `&&`；stdout 捕获不稳定 → 让它写文件再读。
 10. **沙箱拦截 `Add-Type` 与 `New-Object -ComObject`** → 无法用回收站 API 删文件。
 11. **第三方库 API 先下 sources jar 逐行读**，不要凭文档记忆/网上教程写。本轮靠这招提前避掉 3 个编译期死路。
+12. **`addDecorationListener` / `supportsDecorationStyle` 必须在 fragment attach 之后调。**
+    它们看着是 Fragment API，**实际是 ViewModel API**（sources 实证：`EpubNavigatorFragment.kt:302` 的
+    `by viewModels`，`:751/:754` 转发）→ attach 前调用必抛
+    `IllegalStateException: Can't access ViewModels from detached fragment`。**首轮 5 个验收用例全灭在此。**
+13. **不要指望 Compose 的 `AndroidView.update` 回调去 attach fragment** → 表现为
+    `booted=true navigatorReady=false` 静默超时（每个用例烧 20s）。已改为主动轮询驱动
+    （`startAttachDriver`，超时 12s < 测试侧 20s，保证 `lastError` 里能看到原因）。
+14. **`SpikeRuntime.log` 只写内存、不进 logcat** → 设备上失败只剩 `err=null`。
+    已在测试失败路径加 `dumpTimeline()`。**原则：不落 logcat 的日志 = 设备上没有日志。**
+15. **脚本层三个假信号**（已全部修掉，见 `scripts/run-instrumented-tests.sh`）：
+    ① POSIX 路径喂 Windows 原生 `adb.exe` → **静默不装**（必须 `cygpath -w`，且检查输出含 `Success`）；
+    ② 不查 `gradlew` 退出码 → 编译失败时**拿陈旧 APK 跑测试**；
+    ③ `INSTRUMENTATION_CODE: -1` **不是成功标志**（用例全挂也是 -1）→ 必须看 `OK (` / `FAILURES!!!`。
+16. **从 Git Bash 跑脚本必须先 `export PATH="/usr/bin:/bin:$PATH"`**，否则 `dirname` 等 coreutils 全部找不到
+    （脚本用 `dirname "$0"` 定位工程根）。另：`timeout` 是外部程序，**不能执行 shell 函数**。
 
 ## 5. 语义铁律（违反会污染数据且不可修复）
 
@@ -144,17 +197,30 @@ bash E:\IRM\scripts\run-instrumented-tests.sh
 
 ## 6. 其它未决
 
-- **旧副本 `E:\lzq的文件\IRM` 待删**：切工作区到 `E:\IRM` 后即可移除（已核查无独有内容 + 已留档）。
+- **⚠️ 跨块级词边界待拍板**：IRM-005 实测 Readium 的 `Locator.Text` 会跨 `<p>` 边界拼接文本
+  （`green`+`house` → `greenhouse`），4/4 命中。**"词边界是否允许跨块级"必须在规格层面明确**，
+  否则 IRM-013 的词匹配会把读者没看过的"词"计入证据。归属：IRM-009。
+- **A5（链接不破坏）无有效证据、A7（内存增量）未测**：均在 IRM-014 开工前补，需设备。
+  补测前先修 complex-markup 的标定流程（该轮残差 `meanCssPx=15.67`，其余三本 ≤0.65）。
+- **旧副本 `E:\lzq的文件\IRM` 待删**：工作区已切到 `E:\IRM`，占用应已解除。
+  已核查零独有内容 + `.workbuddy/` 已留档到 `E:\IRM\.workbuddy\stale-copy-archive-2026-09-14.zip`。
+  **删除是破坏性操作，必须用户确认后再动。**
 - **IRM-018 词典数据源许可未确认** → IRM-018/019 阻塞；未确认前只能用自制测试小词典。
 - 可用设备：小米平板5 `M2105K81AC`（序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a）。
   曾用的小米手机 `6f587f13` 因 USB 线接触不良弃用。
+  **2026-09-14 实测：平板拔掉时 Windows 侧连 USB 设备都不会枚举**（不是驱动/授权问题）——
+  排查"设备离线"先看 PnP 有没有 Android 设备，再看 adb。
 
 ## 7. 提交历史（近期）
 
 ```
+e26df93 docs(IRM): 重写交接文档，锁定 IRM-005 接手入口
 43b80a7 feat(IRM-005): 接入 Readium 3.0.0 并落地词交互尖刺（R1~R4）
 7c7bcf7 feat(IRM-005): 建立词定位真值表与高风险合成语料
 d063e93 chore(IRM): 补共享知识层并定稿 IRM-005 派单书
 22a905b docs(memory): 记录真机门禁跑通与 MIUI 插桩测试铁律
 99ac6c7 IRM-001/003 真机验收通过；修复 MIUI 插桩测试静默挂死
 ```
+
+> **2026-09-14 结案轮**（修复 navigator 挂载/监听时序、脚本三项自检、跑通两轮矩阵、填第 8 节结论、
+> registry IRM-005→DONE、本文件升 v3.0）**随本文件自身的更新一起进仓库**，哈希见 `git log -1`。
