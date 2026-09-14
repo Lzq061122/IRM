@@ -1,6 +1,7 @@
 package com.irm.irm.data.publication
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -90,6 +91,16 @@ class BookImportMatrixTest {
         assertTrue("合法书应全部 READY：\n${failures.joinToString("\n")}", failures.isEmpty())
     }
 
+    /**
+     * 预分页书必须被拒，且码必须是 [ImportErrorCode.LAYOUT_UNSUPPORTED]。
+     *
+     * 这是少数**可以**强断言的码：`LAYOUT_UNSUPPORTED` 由我们自己在
+     * [BookImporter] 里根据 `inspection.layout != REFLOWABLE` 判定，
+     * 不取决于 Readium 在哪一阶段失败。
+     * 但它仍然依赖 `Publication.metadata.presentation.layout` 能把
+     * `rendition:layout=pre-paginated` 认成 FIXED —— 若本条失败，先去看
+     * [ReadiumPublicationInspector.layoutOf] 拿到的值是什么，别直接改期望值。
+     */
     @Test
     fun fixedLayout_isRejectedWithLayoutCode() = runBlocking {
         val result = repository.importFrom(source("fixed-layout.epub"))
@@ -98,31 +109,59 @@ class BookImportMatrixTest {
         assertEquals(ImportErrorCode.LAYOUT_UNSUPPORTED, rejection.code)
     }
 
+    /**
+     * 5 个损坏样本：硬要求是**必须被拒绝、库里不留行、磁盘不留临时文件**。
+     *
+     * 具体错误码**故意不做强断言**。原因：`test-fixtures/README.md` 只写了
+     * "应被拒绝"，没规定码；码的归属取决于 Readium 3.0.0 到底在哪一阶段失败
+     * （`AssetRetriever.retrieve` → CONTAINER / `PublicationOpener.open` → PACKAGE /
+     * 我们自己的逐条资源校验 → RESOURCE）。在没跑过设备的情况下写死期望值，
+     * 跑出来不一致就会去改期望值迁就实现 —— 那是自欺，不是验收。
+     *
+     * 所以这里先当**探针**：把实际码打进 Logcat（tag `IRM006_CORPUS`），
+     * 真机跑完后据实把下面的预判固化成强断言，并在提交信息里写明"依据是实测"。
+     *
+     * 预判（写下来是为了被证伪，尤其第 3 条我怀疑原先想错了）：
+     * 1. mimetype-wrong      → mimetype 内容不对，retrieve 阶段失败 → CONTAINER
+     * 2. mimetype-not-first  → 取决于 Readium 是否校验存放顺序 → CONTAINER（不确定）
+     * 3. missing-container   → zip 与 mimetype 都正常，retrieve 会成功；
+     *                          失败在 OPF 定位/打开阶段 → 预判 **PACKAGE**
+     *                          （早先测试里误写成 CONTAINER，故此处不锁死）
+     * 4. opf-broken          → open 阶段 XML 解析失败 → PACKAGE
+     * 5. spine-missing       → Readium 解析 OPF 时只记链接不校验文件，
+     *                          由我们的 findMissingResource 兜住 → RESOURCE
+     */
     @Test
-    fun corruptedSamples_areRejectedWithSpecificCodes() = runBlocking {
-        val expectations = listOf(
-            "corrupt-mimetype-wrong.epub" to ImportErrorCode.CONTAINER,
-            "corrupt-mimetype-not-first.epub" to ImportErrorCode.CONTAINER,
-            "corrupt-missing-container.epub" to ImportErrorCode.CONTAINER,
-            "corrupt-opf-broken.epub" to ImportErrorCode.PACKAGE,
-            "corrupt-spine-missing.epub" to ImportErrorCode.RESOURCE,
+    fun corruptedSamples_areRejectedAndLeaveNoRow() = runBlocking {
+        val samples = listOf(
+            "corrupt-mimetype-wrong.epub",
+            "corrupt-mimetype-not-first.epub",
+            "corrupt-missing-container.epub",
+            "corrupt-opf-broken.epub",
+            "corrupt-spine-missing.epub",
         )
-        val mismatches = mutableListOf<String>()
+        val problems = mutableListOf<String>()
 
-        expectations.forEach { (name, expected) ->
+        samples.forEach { name ->
             val result = repository.importFrom(source(name))
-            val actual = (result as? ImportResult.Rejected)?.rejection?.code
-            if (actual != expected) {
-                mismatches += "$name: 期望 $expected，实际 $actual（" +
-                    "${(result as? ImportResult.Rejected)?.rejection?.message}）"
-            } else if (database.bookDao().countAll() != 0) {
-                mismatches += "$name: 被拒绝了却仍在库里留了行"
+            val rejection = (result as? ImportResult.Rejected)?.rejection
+            if (rejection == null) {
+                problems += "$name: 未被拒绝，实际是 ${result::class.java.simpleName}"
+                return@forEach
+            }
+            Log.i(TAG, "IRM006_CORPUS $name -> ${rejection.code} | ${rejection.message}")
+            if (database.bookDao().countAll() != 0) {
+                problems += "$name: 被拒绝了却仍在库里留了行"
+            }
+            val leftovers = tempLeftovers()
+            if (leftovers.isNotEmpty()) {
+                problems += "$name: 拒绝后残留临时文件 $leftovers"
             }
         }
 
         assertTrue(
-            "损坏样本的拒绝码应与语料说明一致：\n${mismatches.joinToString("\n")}",
-            mismatches.isEmpty(),
+            "损坏样本应全部被拒绝，且库与磁盘都不留痕迹：\n${problems.joinToString("\n")}",
+            problems.isEmpty(),
         )
     }
 
@@ -163,10 +202,28 @@ class BookImportMatrixTest {
         displayName = assetName,
     )
 
-    /** 把"来源"换成 assets：插桩测试里没有 SAF content URI 可用。 */
+    /**
+     * 把"来源"换成 assets：插桩测试里没有 SAF content URI 可用。
+     *
+     * 语料**不要**复制到 `src/androidTest/assets/`：
+     * `app/build.gradle.kts` 已把 `test-fixtures/epub` 与 spikes 合成语料挂成
+     * **debug assets**，会打进 app-debug APK；而这里 [context] 正是被测 app 的
+     * Context，直接读得到。再复制一份就是第二份真源，与 IRM-005 立的规矩冲突。
+     *
+     * 反过来若哪天语料只放在 `src/androidTest/assets/`（打进的是**测试 APK**），
+     * 用被测 context 会 FileNotFoundException，那时才需要
+     * `InstrumentationRegistry.getInstrumentation().context.assets`。
+     */
     private fun assetOpener() = ImportSourceOpener { src -> context.assets.open(src.reference) }
+
+    /** 被拒绝的导入不该留下临时文件（`filesDir/books/.import-*`）。 */
+    private fun tempLeftovers(): List<String> =
+        (context.filesDir.resolve("books").list() ?: emptyArray())
+            .filter { it.startsWith(".import-") }
+            .sorted()
 
     private companion object {
         const val FIXED_NOW = 1_700_000_000_000L
+        const val TAG = "BookImportMatrixTest"
     }
 }
