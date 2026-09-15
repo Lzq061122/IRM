@@ -252,3 +252,43 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
   真实 Room 层目前无任何自动化覆盖，需 androidTest。**Fake 测试绿 ≠ 存储层绿。**
 - 另：`HANDOFF` 里"87 个 JVM 单测"与实际不符 —— 本次按 XML 逐类汇总为
   debug 103 + release 22。文档计数腐烂这条又中了一次。
+
+## 2026-09-15 — 派单转 DONE 未级联下游，产生「僵尸 BLOCKED」
+
+- **坑**：`registry.json` 里 IRM-007 / IRM-009 / IRM-012 长期停在 `BLOCKED`，`blockingReason` 写的是
+  「依赖 IRM-006」/「依赖 IRM-004/005/006」/「依赖 IRM-011」—— 但**这些依赖当时已全部 `DONE`**。
+  三条状态与实际依赖关系脱节，并把下游 IRM-013 → IRM-014 / IRM-016 整条链连带锁死。
+- **根因**：不是"谁写错了状态"，而是**状态推进时缺了级联步骤**。
+  `git diff` 显示 `IRM-006` / `IRM-015` 由 `IN_PROGRESS` 改为 `DONE` 的那一次改动里，
+  **只改了自己两条，没有扫描下游**。于是它们从"合法的 BLOCKED"瞬间变成"僵尸 BLOCKED"。
+  （IRM-012 的依赖 003/011 更早就是 `DONE`，属更早遗留的同一类缺口。）
+- **教训 1**：**转 `DONE` 是一个"广播事件"，不是一个"本地事件"。**
+  改完自己那一条后，必须扫描所有 `dependsOn` 包含它的派单，把因此解锁的一并流转。
+  已写入 `WORKFLOW.md` §一作为强制条款。
+- **教训 2**：**读 registry 判断"能否开工"前，要先反向前置核对 `blockingReason` 是否仍然成立。**
+  但不能反向过头 —— `blockingReason` 是**设备 / 许可 / 外部裁决**类的（如 IRM-018 受阻于词典数据源许可），
+  **不属状态滞留**，不得误判为僵尸条目。
+- **教训 3（方法学）**：判定"谁改的文件"**必须用 `mtime`，不能只看 `git status`**。
+  本次 `git status` 显示 `M registry.json`，险些把锅扣在一次只读核查上；
+  实际 `mtime` 是 02:14，而该核查运行于 13:18，**相差 11 小时**。
+  `git status` 只说明"文件与 HEAD 不一致"，不说明"是谁改的"。
+- **顺带发现**：`workorders/registry.json` 与 `HANDOFF.md` 两个**权威文件**长期处于未提交状态
+  （改动自 02:14 起）。**权威文件的"当前值"必须以工作树为准还是以 HEAD 为准，需要明确口径** ——
+  否则并行 Agent 读到的可能是两种不同的"权威"。
+
+## 2026-09-15 — Gradle 增量把「全量门禁」变成拼接多个历史时刻的假证据
+
+- **坑**：一次调用跑五个测试任务
+  （`:core:domain:test :core:text-processing:test :test-fixtures:test :app:testDebugUnitTest :app:testReleaseUnitTest`），
+  输出 `BUILD SUCCESSFUL in 29s`、退出码 0，看上去"全量绿"。实际是 `9 executed, 85 up-to-date` ——
+  **只有 `:app:testReleaseUnitTest` 真跑了**，其余四个模块的测试被增量跳过，`TEST-*.xml` 全是旧文件。
+- **反查方法（关键）**：判据**不是** `BUILD SUCCESSFUL`，也不是退出码，而是
+  **逐类读 `build/test-results/**/TEST-*.xml` 的 mtime**。本次实测四个模块分别停在
+  `01:02`（core:domain）/ `02:06`（app debug）/ `14:35`（core:text-processing）/ `09-12`（test-fixtures）——
+  **四个不同时刻的结果被拼成了一份"同一时刻跑绿"的结论**。
+- **解法**：跑前 `rm -rf <module>/build/test-results`（或加 `--rerun-tasks`），再跑，然后
+  **用 mtime 校验全部落在同一次运行窗口内**。强制重跑后：`6 executed / 68 up-to-date`，
+  142 用例 / 27 类 / 0 失败，全部 `14:53`。
+- **伴生缺口**：`scripts/verify.ps1` 的四门禁**不含** `:core:text-processing:test` 与 `:test-fixtures:test`
+  → 这 31 个用例（26 + 5）长期在"一键验证"覆盖之外。
+  **"verify.ps1 全绿"≠"全工程绿"**，引用前先问一句"哪几个模块在门禁里"。

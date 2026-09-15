@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Development Workflow
-Version: 1.1
+Version: 1.2
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-13
+Updated: 2026-09-15
 Target: All IRM Agents
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.2 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=§一 新增「转 DONE 必须级联更新下游」强制条款与反向前置核对要求；起因：IRM-006/015 转 DONE 时未级联，IRM-007/009/012 滞留为僵尸 BLOCKED
 v1.1 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增"第 0 步 先学后做"（共享知识层必读清单）、IRM-005 专用独占区、卡住自检测要求
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：派单生命周期、执行标准五步、并行分区表、持续改进机制
 -->
@@ -36,6 +37,14 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 
 - **ASSIGNED/IN_PROGRESS 前必须核对依赖**：依赖未 DONE 的派单不得开工（registry 的 `dependsOn` 字段为准）。
 - 阻塞必须写清原因（缺真机 / 缺许可 / 依赖未完），不得静默跳过。
+- **转 DONE 必须级联更新下游（2026-09-15 起强制）**：任何派单状态改为 `DONE` 时，必须在**同一次改动内**扫描所有 `dependsOn` 包含它的派单，把因此满足依赖的条目一并由 `BLOCKED` 流转为 `PENDING`，并移除已失效的 `blockingReason`。**不得只改自己那一条。**
+  - 依据：2026-09-15 实例——IRM-006 / IRM-015 转 `DONE` 时未级联，导致 IRM-007 / IRM-009 / IRM-012 滞留为「僵尸 BLOCKED」（依赖已全部 `DONE`、`blockingReason` 文本已失效），并连带锁死下游 IRM-013 → IRM-014 / IRM-016 整条链。
+  - 该条同时适用于 `DONE` 之外会改变依赖可满足性的流转（如 `SUPERSEDED`）。
+- **开工前反向前置核对（2026-09-15 起强制）**：读 registry 判断能否开工前，先确认目标条目的 `blockingReason` **是否仍然成立**。若其 `dependsOn` 已全部 `DONE` 而状态仍为 `BLOCKED`，则该条为**状态滞留**：
+  - **不得**据此视为"可开工"而直接动手；
+  - **不得**自行修改 registry 状态（registry 属编排层独占）；
+  - 按执行标准五步上报，由编排层级联流转后再开工。
+  - 反之，`blockingReason` 为设备 / 许可 / 外部裁决等非依赖类阻塞的（如 IRM-018 受阻于词典数据源许可），**不属状态滞留**，不得误判为僵尸条目。
 
 ## 二、执行标准五步（每个派单必走）
 
