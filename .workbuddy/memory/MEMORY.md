@@ -55,6 +55,9 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 - AVD 不可用原因：`Sdk\system-images\android-34\google_apis_playstore\x86_64\` 是空壳（仅 .installer），需补 1.5~2GB 镜像；且 IRM-005 按规格必须真机，模拟器过不了关口。
 - IRM-010/011 有意偏离依赖顺序：纯 JVM NLP 内核自底向上先行，与 IRM-009 的集成推迟到 IRM-013。
 - IRM-011 指标（独立 gold 语料 366 条、难例 44.3%）：precision 98.6% / recall 99.5%（门槛 97%/95%）；难例子集 precision 96.9%，根因无 POS 消歧，属规格 Non-Scope。
+- **IRM-009 抽取内核已完成并提交**（`d656af9`，2026-09-15）：`core/text-processing/extraction`（纯 Kotlin，零 Readium 依赖）落地，ADR-0009 拍板"词边界不得跨块级"，17 个新测试全绿。
+  - **阻塞项（编排层独占）**：`app` 模块未依赖 `:core:text-processing`，`data/chapter` 适配器（须读 Readium）需编排层在 `app/build.gradle.kts` 加 `implementation(project(":core:text-processing"))` 后才能落地；该 build 文件 agent 不得改（AGENTS.md §三）。适配器代码已就绪待补。
+  - `scripts/verify.ps1` 不含 `:core:text-processing:test`，IRM-009 抽取测试不在标准门禁内（改它动 baseline，归编排层）。
 - 旧副本清理**已完成**（2026-09-14）：删除前独立复核为**零独有源码**；留档在 `E:\IRM\.workbuddy\` ——
   `stale-copy-source-archive-2026-09-14.zip`（174 KB / 99 文件，长期保留）+
   `stale-copy-FULL-archive-2026-09-14.zip`（112 MB，含可再生的构建产物，可删）。
