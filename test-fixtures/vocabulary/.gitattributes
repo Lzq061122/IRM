@@ -1,0 +1,13 @@
+# IRM-012 词表导入语料：字节级 fixture 必须原样保存
+#
+# 背景（2026-09-16 实测）：宿主 `core.autocrlf=true`，git 会把 .bin 当成文本，
+# 在提交时报 "LF will be replaced by CRLF" 并改写换行 —— 而 `bad-utf8.bin`
+# 的价值**恰恰在于它含有非法 UTF-8 字节序列**，一旦被规范化就不再是非法编码，
+# QA-009（encodingOk=false）会永久失效且不会报错（最坏的一类失败）。
+
+# 二进制/字节级 fixture：禁止任何换行与编码转换
+*.bin binary
+
+# CSV/TSV fixture 同样可能带 BOM 与 CRLF（bom.csv / crlf.csv），必须按原字节保存
+*.csv -text
+*.tsv -text

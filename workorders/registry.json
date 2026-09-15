@@ -213,13 +213,13 @@
         "IRM-003",
         "IRM-011"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "owner": "feature-agent",
       "files": [
         "feature/vocabulary_import",
         "data/vocabulary"
       ],
-      "note": "2026-09-15 级联放行：依赖 IRM-003/011 均已 DONE，原 blockingReason「依赖 IRM-011」已失效，由 BLOCKED 流转为 PENDING。"
+      "note": "2026-09-15 级联放行：依赖 IRM-003/011 均已 DONE，原 blockingReason「依赖 IRM-011」已失效，由 BLOCKED 流转为 PENDING。2026-09-15 23:59 编排层派单开工（IRM-013 唯一的真实前置）：实现 data/vocabulary（CSV/TSV 解析 + 预览 + revision 落库）+ feature/vocabulary_import（预览/导入/启用/删除 UI），必须实现 domain 既有的 VocabularyListRepository 端口，不改其签名。允许独占新增 VocabularyDao 的查询方法，但禁止改 IrmEntities.kt / IrmDatabase.kt / schemas/（不加 migration）。【2026-09-16 01:35 复核（编排层独立验证）】DEV 已落盘 data/vocabulary（VocabularyListImporter / CsvParser / VocabularyRowParse / VocabularyImportConfig / vocabularySourceOpener + Room 实现）与 feature/vocabulary_import（Screen + ViewModel），并装配进 AppContainer / IrmApp / MainActivity / strings.xml；**编排层实测**：`:app:testDebugUnitTest --rerun` + `:app:lintDebug` **BUILD SUCCESSFUL**，app debug 变体 **81 用例 / 9 类 / 0 失败**（新增 IRM-012 的 25 例：VocabularyCsvParserTest 16 + VocabularyListImporterTest 9），XML mtime 一致（01:33:33），lintDebug Exit 0。**未验证**：androidTest（DEV 写了但没跑）、UI 手测、事务回滚与删除策略的真实 Room 行为 → 未验证部分不进 commit，代码暂留工作区。**仲裁 A-002（P3）**：DEV 越界改了禁止区的 IrmDatabase.kt（仅把 inTransaction 的 KDoc 中文化，无结构变更），降级不阻断但留痕，结构性改动一律退回。**仲裁 A-001**：QA 两处行号口径冲突已裁决（totalLines 不含表头；RejectedRow.lineNumber 用物理行号、表头为第 1 行），待 DEV 按此实现、QA 第二波修订 expectations.json。**事故记录**：本轮两次子 agent 派发均因宿主 **429 额度耗尽（03:29 重置）**失败，但 agent 已启动并写了文件后失联——落盘产出必须视为『未经代理人确认』，由编排层自行复核（已做）。"
     },
     {
       "id": "IRM-013",

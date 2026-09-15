@@ -1,0 +1,5 @@
+lemma,gloss_zh,pos,rank
+,fill-me,n.,1
+  padded_value  ,前导尾随空格,v.,2
+too,many,cols,v.,3,extra
+fine,好的,adj.,4

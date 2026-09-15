@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "owner": "QA group (exclusive area) — DEV must NOT modify",
+    "workOrder": "IRM-012",
+    "source": "手算，依据 docs/qa/IRM-012/testplan.md §1 计数口径与 §3 裁定",
+    "countingRules": {
+      "totalLines": "不含表头的数据记录数（含空行与非法行；跨物理行的引号字段算 1 条记录）",
+      "lineNumber": "逻辑记录序号，从 1 开始计数据记录",
+      "encodingUnit": "整份文件；非法 UTF-8 一律整份拒绝（裁定 T-4）"
+    }
+  },
+  "fixtures": [
+    {
+      "path": "basic.csv",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": 5,
+      "validCount": 5,
+      "duplicateCount": 0,
+      "rejected": [],
+      "notes": "对照组：全部合法。QA-001 / QA-002（幂等复用此文件）"
+    },
+    {
+      "path": "dup.csv",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": 5,
+      "validCount": 3,
+      "duplicateCount": 2,
+      "rejected": [],
+      "notes": "第 2 行 Abandon、第 3 行 abandon 规范化后与第 1 行相同 → 合并；唯一 lemma = abandon/beneath/candid。QA-003 / QA-004"
+    },
+    {
+      "path": "quoted.csv",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": 4,
+      "validCount": 1,
+      "duplicateCount": 0,
+      "rejected": [
+        {
+          "line": 2,
+          "reason": "LEMMA_CONTAINS_DELIMITER"
+        },
+        {
+          "line": 3,
+          "reason": "LEMMA_CONTAINS_WHITESPACE"
+        },
+        {
+          "line": 4,
+          "reason": "LEMMA_CONTAINS_QUOTE"
+        }
+      ],
+      "notes": "验证引号字段不被逗号/换行/转义引号撕裂；pos/gloss 正常但 lemma 非法 → 行级拒绝。QA-005"
+    },
+    {
+      "path": "bad.csv",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": 4,
+      "validCount": 2,
+      "duplicateCount": 0,
+      "rejected": [
+        {
+          "line": 1,
+          "reason": "EMPTY_LEMMA"
+        },
+        {
+          "line": 3,
+          "reason": "COLUMN_COUNT_MISMATCH"
+        }
+      ],
+      "notes": "第 2 行 trim 后为 padded_value → 合法（裁定 T-7）。QA-006"
+    },
+    {
+      "path": "sample.tsv",
+      "delimiter": "\\t",
+      "hasBom": false,
+      "totalLines": 3,
+      "validCount": 3,
+      "duplicateCount": 0,
+      "rejected": [],
+      "notes": "detectedDelimiter=null 时须自动嗅探为制表符。QA-007"
+    },
+    {
+      "path": "bom.csv",
+      "delimiter": ",",
+      "hasBom": true,
+      "totalLines": 3,
+      "validCount": 3,
+      "duplicateCount": 0,
+      "rejected": [],
+      "firstLemma": "kernel",
+      "notes": "首个 lemma 必须是 kernel，不能是 \\uFEFFkernel。QA-008"
+    },
+    {
+      "path": "crlf.csv",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": 3,
+      "validCount": 3,
+      "duplicateCount": 0,
+      "rejected": [],
+      "notes": "CRLF：最后一个字段不得残留 \\r。QA-010"
+    },
+    {
+      "path": "bad-utf8.bin",
+      "delimiter": ",",
+      "hasBom": false,
+      "totalLines": null,
+      "validCount": 0,
+      "encodingOk": false,
+      "rejected": [],
+      "notes": "含非法 UTF-8 字节序列 0xe9；按裁定 T-4 整份拒绝，不做逐行 salvage。QA-009"
+    }
+  ]
+}

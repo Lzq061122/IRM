@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Agent Collaboration & Authoring Policy
-Version: 1.1
+Version: 1.2
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-13
+Updated: 2026-09-16
 Target: All IRM Agents
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.2 2026-09-16 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=§五共享知识层新增 `_shared/two-group-collaboration.md`（开发组/质检组并行规程）；§三补一句「 solo 派单也适用分区表」
 v1.1 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增第五节"共享知识层（先学后做）"，把红线/真机经验拆到 _shared/ 下，避免规则散落
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：参考 E:\MBmod 治理体系建立，适配 IRM 派单制与 domain 纯度约束
 -->
@@ -51,6 +52,7 @@ v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 | 文件 | 内容 | 何时读 |
 |---|---|---|
 | `_shared/iron-rules.md` | 语义铁律、架构纯度、验收红线、数据许可红线 | **总是** |
+| `_shared/two-group-collaboration.md` | **开发组/质检组并行规程**：职责边界、分区表、切片交接、缺陷回流、仲裁优先级 | **总是**（本组模型自 2026-09-16 起默认启用，solo 派单也按其中的分区表与交付物格式执行） |
 | `_shared/device-guide.md` | 真机与插桩测试操作门禁（含会静默挂死的坑） | 派单涉及真机 |
 | `_shared/reusable-knowledge.md` | 跨项目可迁移的通用方法论 | **总是** |
 | `_shared/team-bootstrap.md` | 角色、独占区、回报格式、卡住自检测 | 新 Agent 或新并行波次 |
