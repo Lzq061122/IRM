@@ -12,3 +12,5 @@
 | [ADR-0005](ADR-0005-versioning.md) | 版本策略（schema / algorithm / policy / processor / projection） | Accepted | IRM-002 |
 | [ADR-0006](ADR-0006-contract-style.md) | 契约风格：typed results、无平台类型、注入时钟与 ID | Accepted | IRM-002 |
 | [ADR-0007](ADR-0007-room-schema-and-deletion.md) | Room schema v1 与删除策略 | Accepted | IRM-003 |
+| [ADR-0008](ADR-0008-import-atomicity-and-dedupe.md) | 导入原子性与去重 | Accepted | IRM-003 / IRM-006 |
+| [ADR-0009](ADR-0009-block-level-word-boundary.md) | 词边界不得跨越块级元素（IRM-009 §3-B） | Accepted | IRM-009 |

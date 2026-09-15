@@ -12,7 +12,7 @@ import com.irm.domain.model.ProcessorVersion
  *
  * 算法变更必须记录在模块根目录的 CHANGELOG.md。
  */
-const val TEXT_PROCESSOR_VERSION = "irm-text-1.0.0"
+const val TEXT_PROCESSOR_VERSION = "irm-text-1.1.0"
 
 val DEFAULT_PROCESSOR_VERSION: ProcessorVersion = ProcessorVersion(TEXT_PROCESSOR_VERSION)
 

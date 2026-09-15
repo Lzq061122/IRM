@@ -2,6 +2,29 @@
 
 算法/阈值的任何破坏性变更都必须在此登记，编排层据此判断是否需要重建 occurrence 缓存（ADR-0005）。
 
+## [1.1.0] — 章节文本抽取与稳定锚点（IRM-009）
+
+- **文本处理器版本**：`irm-text-1.0.0` → `irm-text-1.1.0`（见 `IrmTextVersions.TEXT_PROCESSOR_VERSION`）
+- **新增模块**：`core/text-processing/extraction`（纯 Kotlin，零 Readium / Android 依赖）
+
+### IRM-009 章节 XHTML 抽取
+- `XhtmlInput`：以 XHTML `String` 为入参（Readium 取字节在 `app` reader/data 层完成），不持有任何 Readium/Android 类型（iron-rules §二 / ADR-0002）。
+- `XhtmlChapterExtractor.extract`：
+  - JDK DOM 解析（零新依赖，Android 运行时可用）；外部 DTD/实体加载关闭，避免网络访问与实体注入。
+  - 块级元素（`p/h*/li/blockquote/aside/nav/...`）各自成 `TextBlock`，块间以 **+1 分隔符空隙**隔开（下游按 `startOffset` 落位时空格填充）→ 块边界对分词器是**硬词边界**，封堵跨块假词（ADR-0009 §2）。
+  - 隐藏节点（`hidden` / `aria-hidden` / `display:none` / `visibility:hidden`）整棵跳过。
+  - HTML 专有命名实体（`&nbsp;`/`&copy;`/`&shy;`/重音字符等）在解析前转字符；XML 原生五个不碰。
+  - `<br>` 视作词边界空格，避免 `a<br>b` 误并。
+  - 解析失败走 `BrokenXhtmlFallback`（去标签降级，单段落块，`DEGRADED` + 诊断）。
+- `ChapterAnchor`：按 `(resourceHref, blockIndex, inBlockOffset)` 建模，**绝不跨块**；`ChapterText.anchorAt` / `resolveAnchor` 提供偏移↔锚点确定性映射与"不跨块"可验证保证（ADR-0009 §3）。
+
+### 验证
+- `ExtractionGoldenTest`：golden 抽取（多块/标题/列表/隐藏/实体/`<br>`）与人工预期一致；块间 `+1` 空隙断言；跨块字符不构成单一词。
+- `BrokenXhtmlFallbackTest`：畸形 XHTML 走降级路径、产出可用纯文本、附诊断。
+- `ChapterAnchorTest`：偏移↔锚点往返一致、`resolveAnchor` 仅回同一块、跨块返回 null。
+- `ExtractionIdempotencyTest`：同输入同输出（块结构/偏移确定性）。
+- `TextProcessingPurityTest`：扫描 `core/text-processing/src/main/kotlin` 导入，无 `android.*`/`androidx.*`/`org.readium.*`/`com.irm.irm.*`（镜像 `DomainPurityTest`）。
+
 ## [1.0.0] — 文本处理内核首发（IRM-010 / IRM-011）
 
 - **文本处理器版本**：`irm-text-1.0.0`（见 `IrmTextVersions.TEXT_PROCESSOR_VERSION`）
