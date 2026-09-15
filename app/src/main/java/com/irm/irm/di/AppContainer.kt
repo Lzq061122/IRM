@@ -15,6 +15,11 @@ import com.irm.irm.data.publication.ImportSourceOpener
 import com.irm.irm.data.publication.PublicationInspector
 import com.irm.irm.data.publication.PublicationRepositoryImpl
 import com.irm.irm.data.publication.RoomBookLocalSource
+import com.irm.irm.data.vocabulary.AndroidVocabularySourceOpener
+import com.irm.irm.data.vocabulary.RoomVocabularyLocalSource
+import com.irm.irm.data.vocabulary.VocabularyListImporter
+import com.irm.irm.data.vocabulary.VocabularyLocalSource
+import com.irm.irm.data.vocabulary.VocabularySourceOpener
 import com.irm.irm.reader.readium.importer.ReadiumPublicationInspector
 
 /**
@@ -56,6 +61,20 @@ class AppContainer(applicationContext: Context) {
             importer = bookImporter,
             books = bookLocalSource,
             storage = bookFileStorage,
+            clock = clock,
+        )
+    }
+
+    // ---- IRM-012：词表导入与版本管理 ----
+
+    val vocabularySourceOpener: VocabularySourceOpener by lazy { AndroidVocabularySourceOpener(context) }
+
+    val vocabularyLocalSource: VocabularyLocalSource by lazy { RoomVocabularyLocalSource(database) }
+
+    val vocabularyRepository: VocabularyListImporter by lazy {
+        VocabularyListImporter(
+            opener = vocabularySourceOpener,
+            local = vocabularyLocalSource,
             clock = clock,
         )
     }

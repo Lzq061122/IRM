@@ -103,11 +103,102 @@ interface ReadingDao {
 interface VocabularyDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertEntry(entry: VocabularyEntryEntity)
     @Query("SELECT COUNT(*) FROM vocabulary_entries WHERE vocabulary_entry_id = :entryId") suspend fun entryCount(entryId: String): Int
+    /** 测试/诊断用：统计全部共享 entry（不依赖具体 id）。 */
+    @Query("SELECT COUNT(*) FROM vocabulary_entries") suspend fun countAllEntries(): Int
+
+    /**
+     * 共享 entry 查找（IRM-012）：落库前先查，复用已有 entry，绝不靠 ABORT 兜底。
+     * 唯一索引是 (language, normalized_lemma, entry_type)。
+     */
+    @Query(
+        """
+        SELECT * FROM vocabulary_entries
+        WHERE language = :language AND normalized_lemma = :normalizedLemma AND entry_type = :entryType
+        LIMIT 1
+        """,
+    )
+    suspend fun findEntry(language: String, normalizedLemma: String, entryType: String): VocabularyEntryEntity?
+
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertList(list: VocabularyListEntity)
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertRevision(revision: VocabularyListRevisionEntity)
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertMember(member: VocabularyListMemberEntity)
+
+    /** 批量插入成员（同一 revision 的成员一次性写入，配合事务保证原子）。 */
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertMembers(members: List<VocabularyListMemberEntity>)
+
+    /**
+     * revision_number 取该 list 当前 max+1（IRM-012：导入=新建 revision，不覆盖历史）。
+     * 新 list 必然返回 1。
+     */
+    @Query("SELECT COALESCE(MAX(revision_number), 0) + 1 FROM vocabulary_list_revisions WHERE list_id = :listId")
+    suspend fun nextRevisionNumber(listId: String): Int
+
+    /**
+     * 幂等键查询（IRM-012）：同一 list 下已存在该 source hash 的 revision → 返回既有 revision。
+     * 对应 schema 的 (list_id, source_hash) 唯一索引，幂等按"list + 源内容"判定。
+     */
+    @Query("SELECT * FROM vocabulary_list_revisions WHERE list_id = :listId AND source_hash = :sourceHash LIMIT 1")
+    suspend fun findRevisionBySourceHash(listId: String, sourceHash: String): VocabularyListRevisionEntity?
+
+    /** 按名字解析目标 list（同名再导入 = 追加 revision，而非新建 list）。 */
+    @Query("SELECT * FROM vocabulary_lists WHERE name = :name LIMIT 1")
+    suspend fun findListByName(name: String): VocabularyListEntity?
+
+    /** 把 list 的 active_revision_id 指向刚建的 revision（与 list/revision/members 同事务）。 */
+    @Query("UPDATE vocabulary_lists SET active_revision_id = :revisionId, updated_at = :updatedAt WHERE list_id = :listId")
+    suspend fun setActiveRevision(listId: String, revisionId: String, updatedAt: Long)
+
+    @Query("UPDATE vocabulary_lists SET enabled = :enabled, updated_at = :updatedAt WHERE list_id = :listId")
+    suspend fun setEnabled(listId: String, enabled: Boolean, updatedAt: Long)
+
     @Query("DELETE FROM vocabulary_lists WHERE list_id = :listId") suspend fun deleteList(listId: String): Int
     @Query("SELECT COUNT(*) FROM vocabulary_list_members WHERE revision_id = :revisionId") suspend fun memberCount(revisionId: String): Int
+
+    /** 该 list 全部 revision 下的成员总数（删除前如实上报 deletedMembers）。 */
+    @Query(
+        """
+        SELECT COUNT(*) FROM vocabulary_list_members m
+        JOIN vocabulary_list_revisions r ON r.revision_id = m.revision_id
+        WHERE r.list_id = :listId
+        """,
+    )
+    suspend fun countMembersForList(listId: String): Int
+
+    /** 该 list 去重后的成员 entry id（用于判定"相关学习事件"的范围）。 */
+    @Query(
+        """
+        SELECT DISTINCT m.vocabulary_entry_id FROM vocabulary_list_members m
+        JOIN vocabulary_list_revisions r ON r.revision_id = m.revision_id
+        WHERE r.list_id = :listId
+        """,
+    )
+    suspend fun memberEntryIdsForList(listId: String): List<String>
+
+    /** 除本 list 外、其他 list 引用的 entry id（共享 entry 不能被本 list 删除波及）。 */
+    @Query(
+        """
+        SELECT DISTINCT m.vocabulary_entry_id FROM vocabulary_list_members m
+        JOIN vocabulary_list_revisions r ON r.revision_id = m.revision_id
+        WHERE r.list_id != :listId
+        """,
+    )
+    suspend fun memberEntryIdsExcludingList(listId: String): List<String>
+
+    /** DELETE_RELATED_LEARNING_DATA 时，只数/删"专属本词表"的 entry 的事件。 */
+    @Query("SELECT COUNT(*) FROM learning_events WHERE vocabulary_entry_id IN (:entryIds)")
+    suspend fun countEventsForEntries(entryIds: List<String>): Int
+
+    @Query("DELETE FROM learning_events WHERE vocabulary_entry_id IN (:entryIds)")
+    suspend fun deleteEventsForEntries(entryIds: List<String>): Int
+
+    @Query("SELECT * FROM vocabulary_lists ORDER BY created_at DESC")
+    fun observeLists(): Flow<List<VocabularyListEntity>>
+
+    @Query("SELECT * FROM vocabulary_lists WHERE list_id = :listId")
+    suspend fun findList(listId: String): VocabularyListEntity?
+
+    @Query("SELECT * FROM vocabulary_list_revisions WHERE list_id = :listId ORDER BY revision_number DESC")
+    suspend fun revisionsForList(listId: String): List<VocabularyListRevisionEntity>
 }
 
 @Dao

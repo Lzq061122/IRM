@@ -17,11 +17,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val repository = (application as IrmApplication).container.publicationRepository
+        val vocabularyRepository = (application as IrmApplication).container.vocabularyRepository
 
         setContent {
             IrmTheme {
                 IrmApp(
                     repository = repository,
+                    vocabularyRepository = vocabularyRepository,
                     onOpenBook = { book ->
                         Toast.makeText(
                             this@MainActivity,

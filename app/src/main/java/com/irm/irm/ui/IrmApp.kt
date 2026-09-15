@@ -31,8 +31,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.irm.domain.model.Book
 import com.irm.domain.ports.PublicationRepository
 import com.irm.irm.data.publication.importSourceOf
+import com.irm.irm.data.vocabulary.VocabularyListImporter
 import com.irm.irm.feature.library.LibraryScreen
 import com.irm.irm.feature.library.LibraryViewModel
+import com.irm.irm.feature.vocabulary_import.VocabularyImportRoute
 
 private val DESTINATION_ICONS: Map<IrmDestination, ImageVector> = mapOf(
     IrmDestination.LIBRARY to Icons.Filled.LibraryBooks,
@@ -52,6 +54,7 @@ private val DESTINATION_ICONS: Map<IrmDestination, ImageVector> = mapOf(
 @Composable
 fun IrmApp(
     repository: PublicationRepository,
+    vocabularyRepository: VocabularyListImporter,
     onOpenBook: (Book) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -79,14 +82,17 @@ fun IrmApp(
                 }
             },
         ) { innerPadding ->
-            if (current == IrmDestination.LIBRARY) {
-                LibraryRoute(
+            when (current) {
+                IrmDestination.LIBRARY -> LibraryRoute(
                     repository = repository,
                     onOpenBook = onOpenBook,
                     modifier = Modifier.padding(innerPadding),
                 )
-            } else {
-                PlaceholderScreen(
+                IrmDestination.VOCABULARY -> VocabularyImportRoute(
+                    repository = vocabularyRepository,
+                    modifier = Modifier.padding(innerPadding),
+                )
+                else -> PlaceholderScreen(
                     title = stringResource(current.labelRes),
                     modifier = Modifier.padding(innerPadding),
                 )

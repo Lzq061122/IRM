@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-15T23:52:00+08:00",
+    "updated": "2026-09-16T02:05:00+08:00",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -213,13 +213,14 @@
         "IRM-003",
         "IRM-011"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "feature-agent",
       "files": [
         "feature/vocabulary_import",
         "data/vocabulary"
       ],
-      "note": "2026-09-15 级联放行：依赖 IRM-003/011 均已 DONE，原 blockingReason「依赖 IRM-011」已失效，由 BLOCKED 流转为 PENDING。2026-09-15 23:59 编排层派单开工（IRM-013 唯一的真实前置）：实现 data/vocabulary（CSV/TSV 解析 + 预览 + revision 落库）+ feature/vocabulary_import（预览/导入/启用/删除 UI），必须实现 domain 既有的 VocabularyListRepository 端口，不改其签名。允许独占新增 VocabularyDao 的查询方法，但禁止改 IrmEntities.kt / IrmDatabase.kt / schemas/（不加 migration）。【2026-09-16 01:35 复核（编排层独立验证）】DEV 已落盘 data/vocabulary（VocabularyListImporter / CsvParser / VocabularyRowParse / VocabularyImportConfig / vocabularySourceOpener + Room 实现）与 feature/vocabulary_import（Screen + ViewModel），并装配进 AppContainer / IrmApp / MainActivity / strings.xml；**编排层实测**：`:app:testDebugUnitTest --rerun` + `:app:lintDebug` **BUILD SUCCESSFUL**，app debug 变体 **81 用例 / 9 类 / 0 失败**（新增 IRM-012 的 25 例：VocabularyCsvParserTest 16 + VocabularyListImporterTest 9），XML mtime 一致（01:33:33），lintDebug Exit 0。**未验证**：androidTest（DEV 写了但没跑）、UI 手测、事务回滚与删除策略的真实 Room 行为 → 未验证部分不进 commit，代码暂留工作区。**仲裁 A-002（P3）**：DEV 越界改了禁止区的 IrmDatabase.kt（仅把 inTransaction 的 KDoc 中文化，无结构变更），降级不阻断但留痕，结构性改动一律退回。**仲裁 A-001**：QA 两处行号口径冲突已裁决（totalLines 不含表头；RejectedRow.lineNumber 用物理行号、表头为第 1 行），待 DEV 按此实现、QA 第二波修订 expectations.json。**事故记录**：本轮两次子 agent 派发均因宿主 **429 额度耗尽（03:29 重置）**失败，但 agent 已启动并写了文件后失联——落盘产出必须视为『未经代理人确认』，由编排层自行复核（已做）。"
+      "note": "2026-09-15 级联放行：依赖 IRM-003/011 均已 DONE，原 blockingReason「依赖 IRM-011」已失效，由 BLOCKED 流转为 PENDING。2026-09-15 23:59 编排层派单开工（IRM-013 唯一的真实前置）：实现 data/vocabulary（CSV/TSV 解析 + 预览 + revision 落库）+ feature/vocabulary_import（预览/导入/启用/删除 UI），必须实现 domain 既有的 VocabularyListRepository 端口，不改其签名。允许独占新增 VocabularyDao 的查询方法，但禁止改 IrmEntities.kt / IrmDatabase.kt / schemas/（不加 migration）。【2026-09-16 01:35 复核（编排层独立验证）】DEV 已落盘 data/vocabulary（VocabularyListImporter / CsvParser / VocabularyRowParse / VocabularyImportConfig / vocabularySourceOpener + Room 实现）与 feature/vocabulary_import（Screen + ViewModel），并装配进 AppContainer / IrmApp / MainActivity / strings.xml；**编排层实测**：`:app:testDebugUnitTest --rerun` + `:app:lintDebug` **BUILD SUCCESSFUL**，app debug 变体 **81 用例 / 9 类 / 0 失败**（新增 IRM-012 的 25 例：VocabularyCsvParserTest 16 + VocabularyListImporterTest 9），XML mtime 一致（01:33:33），lintDebug Exit 0。**未验证**：androidTest（DEV 写了但没跑）、UI 手测、事务回滚与删除策略的真实 Room 行为 → 未验证部分不进 commit，代码暂留工作区。**仲裁 A-002（P3）**：DEV 越界改了禁止区的 IrmDatabase.kt（仅把 inTransaction 的 KDoc 中文化，无结构变更），降级不阻断但留痕，结构性改动一律退回。**仲裁 A-001**：QA 两处行号口径冲突已裁决（totalLines 不含表头；RejectedRow.lineNumber 用物理行号、表头为第 1 行），待 DEV 按此实现、QA 第二波修订 expectations.json。**事故记录**：本轮两次子 agent 派发均因宿主 **429 额度耗尽（03:29 重置）**失败，但 agent 已启动并写了文件后失联——落盘产出必须视为『未经代理人确认』，由编排层自行复核（已做）。【2026-09-16 02:0x 收尾并转 DONE（编排层接管验证）】DEV 因 429 失联后由编排层接手跑完剩余门禁：设备门禁 **OK (29 tests) / 145.98s**（= IRM-009 存量 20 + IRM-012 新增 9：data/vocabulary 的 8 个真 Room 用例 + feature 的 1 个 UI 端到端），全模块 JVM 81 例（app debug）/ 0 失败，lintDebug Exit 0。覆盖已达规格三条验收：行级错误可见（缺 lemma/空行/列数异常/非法 rank/含空白均带行号 rejected）、重复导入幂等（JVM + 真 Room 双覆盖，同 sourceHash 不产生第二 revision）、revision 不覆盖历史（updatedSource 新增 revision 且旧 revision 与 members 完好）；事务 rollback、删除级联 members/revisions 但保留共享 entry、非法 UTF-8 整份拒绝、大表超限拒绝均为**真 Room** 断言（不是 Fake）。UI 端到端在 AVD 上真跑通：进入词汇页 → 载入示例模板 → 预览 → 提交 → 列表出现 → 停用 → 删除 → 空状态。**修掉一处测试自身缺陷（非实现 bug）**：UI 用例断言空状态文案全等 '还没有导入任何词表。'，而 strings.xml 的 vocab_no_lists 带操作提示后缀；改为前缀匹配，并**先断言 UIList 已不再显示再断言空状态**——顺序不能反，否则『删除失败』会被误判成『文案不匹配』。**仲裁 A-001 与实现一致**：DEV 的行号口径为物理起始行（quotedFieldMayContainNewline_andLineNumberPointsToStart），与裁决相符，QA 第二波据此修订 expectations.json 的行号口径。**仲裁 A-002**：DEV 越界改 IrmDatabase.kt（仅 KDoc 中文化）已随本批提交并显式声明，P3 不阻断。**残留（不掩盖）**：① QA 的 test-fixtures/vocabulary 尚未被 DEV 测试复用（两边口径已裁决但未打通，属 QA 第二波任务）；② 大表上限值（20000）未经规格确认，记为待规格拍板；③ UI 仅在 AVD 手测/端到端覆盖，未做真机验证（规格未点名 012 必须真机）。",
+      "verificationPlatform": "JVM 单测 + Android 系统模拟器 emulator-5554（API 35 / x86_64），非真机"
     },
     {
       "id": "IRM-013",
@@ -231,14 +232,14 @@
         "IRM-011",
         "IRM-012"
       ],
-      "status": "BLOCKED",
+      "status": "PENDING",
       "owner": "text-agent",
       "files": [
         "domain/vocabulary",
         "core/text-processing/match",
         "data/occurrence"
       ],
-      "blockingReason": "依赖 IRM-012（IRM-009/010/011 均已 DONE；009 于 2026-09-15 晚收尾转 DONE）"
+      "note": "2026-09-16 级联放行：依赖 IRM-009/010/011/012 **已全部 DONE**（012 于本日转 DONE），原 blockingReason「依赖 IRM-012」已失效，由 BLOCKED 流转为 PENDING。**这是当前最高杠杆：013 一动即解锁 IRM-014 → IRM-016 整条链。**"
     },
     {
       "id": "IRM-014",

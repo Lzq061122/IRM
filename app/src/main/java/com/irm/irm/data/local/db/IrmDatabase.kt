@@ -40,5 +40,5 @@ abstract class IrmDatabase : RoomDatabase() {
     }
 }
 
-/** Shared transaction boundary for later repository implementations and rollback tests. */
+/** 共享事务边界：list + revision + members + active_revision_id 必须同生共死。 */
 suspend fun <T> IrmDatabase.inTransaction(block: suspend () -> T): T = withTransaction { block() }

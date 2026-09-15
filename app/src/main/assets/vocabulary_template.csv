@@ -1,0 +1,7 @@
+﻿lemma,gloss_zh,pos,rank
+apple,苹果,noun,1
+banana,香蕉,noun,2
+cherry,樱桃,noun,3
+dragonfruit,火龙果,noun,4
+elderberry,接骨木果,noun,5
+apple,苹果（重复行，导入时应被合并）,noun,1

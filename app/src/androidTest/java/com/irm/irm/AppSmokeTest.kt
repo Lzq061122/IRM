@@ -49,7 +49,7 @@ class AppSmokeTest {
             .assertIsDisplayed()
 
         composeRule.onNodeWithText("词汇", substring = false, useUnmergedTree = true).performClick()
-        composeRule.onNodeWithText("目标页面：词汇", substring = false, useUnmergedTree = true)
+        composeRule.onNodeWithText("导入词表", substring = false, useUnmergedTree = true)
             .assertIsDisplayed()
 
         composeRule.onNodeWithText("设置", substring = false, useUnmergedTree = true).performClick()
