@@ -317,3 +317,39 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
 - **伴生缺口**：`scripts/verify.ps1` 的四门禁**不含** `:core:text-processing:test` 与 `:test-fixtures:test`
   → 这 31 个用例（26 + 5）长期在"一键验证"覆盖之外。
   **"verify.ps1 全绿"≠"全工程绿"**，引用前先问一句"哪几个模块在门禁里"。
+
+## 2026-09-16 — 「能跑通 + 注释写得像样」的生成脚本，oracle 可能是空的
+
+- **坑**：QA agent 遗留的 `make_vocab_fixtures.py` 自称是"fixture 生成器 + 期望 oracle"，
+  文档串里把自己该实现的裁决（去重、行级拒绝、BOM、编码）一条条列得很专业。
+  实测跑完，**16 个 fixture 的 `dup` 与 `rejected` 全部输出 0** ——
+  包括文件名就叫 `duplicates.csv` 的那个（`dup=0`）。
+  而手算期望是 `dup=2` / `rejected=2` / `rejected=3`。
+  **一个 `rejected` 恒为 0 的 oracle 若被当成期望来源，会让所有拒绝类用例退化成永绿。**
+- **判定方法**：不要看脚本"声明了什么"，要看它**对已知答案的样本输出什么**。
+  拿 3 个手算过的 fixture 对拍（正例 + 反例 + 边界），反例全 0 即 oracle 未实现。
+- **伴生风险**：它同时**覆盖了 3 个字节级 fixture 并覆写了手算的 `expectations.json`**，
+  还新增 14 个命名与 README 完全不对应的文件（制造了第三套口径）。
+- **解法**：**先备份 → 输出到隔离目录 → 对拍 → 再决定是否覆盖**，绝不原地跑。
+  本次因先 `cp -r` 到 `/tmp/vocab-before` 才得以 `diff -rq` 验证 IDENTICAL 无损回滚。
+- **裁决入档**：`docs/qa/IRM-012/arbitration.md` §A-003 —— 手写 fixture 为唯一真源，
+  脚本移出 QA 独占区仅作留档。可复现性由**字节级 fixture + `.gitattributes`（`*.bin binary` / `*.csv -text`）+ git**保证，不依赖生成脚本。
+
+## 2026-09-16 — 期望数据集内部自相矛盾时，是真缺陷不是笔误级别的小事
+
+- **坑**：`testplan.md` 的 QA-008（P0）写「`bom.csv` 首条 lemma = `abandon`」，
+  而真实 fixture 与 `expectations.json` 都是 **`kernel`**（`abandon` 是与 `basic.csv` 串了）。
+- **后果**：这类"文档抄串了"的期望会让 P0 用例**永远跑不通**，或被误判为实现 bug，
+  排查时大家会先去怀疑解析器，白白烧一轮上下文。
+- **做法**：改任何一处口径时，**顺手把用例矩阵里的同一数字全量 grep 一遍**
+  （本次就是借 A-001 行号修订才顺带撞见它）。期望数据集与测试计划必须**双向对拍**，不能只改一头。
+
+## 2026-09-16 — 子 agent 派发 429：失败发生的位置决定有没有半成品
+
+- **事实**：本轮派发 IRM-013 DEV agent 返回 **429（03:29 重置）**。
+  与 2026-09-16 00:xx 那次不同——上次 agent **已启动并落盘后才失联**（DEV 写了 9 个文件、QA 写了脚本）；
+  这次 `core/text-processing/.../match/` **根本没被创建**，即 429 发生在创建阶段，**无半成品污染**。
+- **做法**：派发失败后**第一件事是探测有没有落盘**（`find ... -newermt "-10 minutes"` + `git status`），
+  别急着抢写同一批文件，也别急着假设"它什么都没做"——**两种可能都存在，要用证据区分**。
+- **对策**：派单书 + registry 先落盘再派发。这样即使 agent 创建失败，
+  下轮凭 `docs/qa/IRM-013/dev-workorder.md` 可原样重派，不丢上下文。

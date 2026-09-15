@@ -18,6 +18,22 @@
 | `bad-utf8.bin` | 非法 UTF-8 字节 | encodingOk=false，整份拒绝 |
 | `tools/gen_large_csv.py` | 生成超上限大表（默认 20001 行） | 超限须明确拒绝 |
 
+## 行号口径（仲裁 A-001，2026-09-16 已应用）
+
+- `totalLines` = **不含表头**的数据记录数；跨物理行的引号字段算 **1 条**记录。
+- `RejectedRow.lineNumber` = **物理行号，表头为第 1 行**；跨物理行的记录取**起始行**。
+- 实例：`quoted.csv` 的 3 条拒绝落在物理行 **3 / 4 / 6**（物理行 4-5 是同一条记录）；
+  `bad.csv` 落在物理行 **2 / 4**。
+
+## 已废弃的生成脚本（仲裁 A-003）
+
+`make_vocab_fixtures.py` 曾是 QA agent 遗留的"fixture 生成器 + 期望 oracle"，
+与本目录手写 fixture **口径冲突且 oracle 未实现**（它把 `dup` / `rejected` 恒算为 0）。
+
+已移至 `docs/qa/IRM-012/legacy-make_vocab_fixtures.py` **仅作留档**，
+**不得再作为生成源或期望来源**。二选一的完整裁决与实测证据见
+`docs/qa/IRM-012/arbitration.md` §A-003。
+
 ## 为什么**没有**登记进 `../MANIFEST.json`
 
 `MANIFEST.json` 是 IRM-004 的白名单清单，`FixtureIntegrityTest` 只遍历其中登记项；
