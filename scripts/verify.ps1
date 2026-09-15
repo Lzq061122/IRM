@@ -32,8 +32,14 @@ try {
     $env:TEMP = $taskTempDir
     $env:TMP = $taskTempDir
 
+    # 覆盖所有 JVM 模块。2026-09-15 前这里只有 :core:domain:test 与 :app，
+    # :core:text-processing（26 例）与 :test-fixtures（5 例）长期在门禁之外
+    # ——"verify.ps1 全绿" ≠ "全工程绿"。
     Invoke-Step "domain unit tests (IRM-002)" "gradlew.bat :core:domain:test"
-    Invoke-Step "app unit tests" "gradlew.bat testDebugUnitTest"
+    Invoke-Step "text-processing unit tests (IRM-009/010/011)" "gradlew.bat :core:text-processing:test"
+    Invoke-Step "test-fixtures integrity (IRM-004)" "gradlew.bat :test-fixtures:test"
+    # 只跑 debug 变体：release 变体看不到 src/debug 的尖刺类型（坑 17）。
+    Invoke-Step "app unit tests" "gradlew.bat :app:testDebugUnitTest"
     Invoke-Step "lint" "gradlew.bat lintDebug"
     Invoke-Step "assemble debug" "gradlew.bat assembleDebug"
 

@@ -1,6 +1,6 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.6
+Version: 3.7
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
@@ -10,6 +10,7 @@ Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.7 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增第 3.1 节「IRM-009 已收尾（DONE）」：data/chapter 适配器三件套落地、app 依赖补齐、抓到的 href/index 兜底缺陷；第 1 节计数改为 DONE 10 / PENDING 2 / BLOCKED 13 并写明**下一个最高杠杆是 IRM-012**（013 唯一真实前置）；第 6 节跨块级词边界改为「已由 ADR-0009 拍板」；第 4 节新增坑 20（安全闸拦 rm -rf，改用 --rerun）
 v3.6 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=第 1 节计数改为 DONE 9 / IN_PROGRESS 1 / BLOCKED 13；第 3 节「接手第一件事」改为 IRM-006 已结案，新增「真机不可得时的第三条路：AVD」小节（含 WHPX 判定与三个误导信号、config.ini 三处必改、nohup 会被杀）；作废原「未验证（设备离线）」清单与「IRM-015 在途未验证」小节；第 7 节补 405ce37 / 28eb2a5
 
 v3.5 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=第 3 节重写"接手第一件事"：新增「🔴 先解决设备连不上」（三层判定法 + setupapi.dev.log 会骗人 + 平板端四项确认 + 无线调试完整步骤与两个致命限制 + 必须单次 Bash 调用内跑完）；如实记录真机门禁首次尝试"因无线掉线失败、未取得任何结论"；第 1 节计数改为 IN_PROGRESS 2 并置顶设备阻塞；IRM-015 改为"子 agent 产出在途、未经任何验证"并列出 9 个待核文件
@@ -51,8 +52,14 @@ v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 
 IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本地优先 EPUB 阅读器**（Android）。
 不是 AI 阅读器，不是背词软件。规格基线 `IRM Implementation Specification v0.1.md`（工程内副本）。
-派单制推进 IRM-001～025。**当前 DONE 9 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/
-006 / 010 / 011 / 015；IN_PROGRESS 0 个；BLOCKED 16 个。Phase 0 已 5/5 收口。**
+派单制推进 IRM-001～025。**当前 DONE 10 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/
+006 / 009 / 010 / 011 / 015；IN_PROGRESS 0 个；PENDING 2 个（007 / 012）；BLOCKED 13 个。
+Phase 0 已 5/5 收口。**
+
+> 🎯 **下一个最高杠杆是 IRM-012，不是 009 的后续修补**（2026-09-15 23:52）：
+> IRM-009 已收尾转 DONE，但 **IRM-013 的依赖是 009/010/011/012 —— 前三者现在都 DONE 了，
+> 013 唯一的真实前置是 IRM-012（Versioned Vocabulary List Import，PENDING、不依赖设备与许可）**。
+> 012 一动，013 → 014 → 016 整条链才真正解锁。IRM-007（Reader Shell）价值其次但同样无阻塞。
 （本节计数只为速览，**权威仍是 `workorders/registry.json`**。）
 
 > ✅ **两条路障都已清**（2026-09-15）：
@@ -162,6 +169,34 @@ bash scripts/run-instrumented-tests.sh
   该轮 complex-markup 的标定残差偏大（`meanCssPx=15.67`，其余三本 ≤0.65）→ 先修标定再重测。
 - **A7 缺内存增量**：耗时数字有了，内存没有（需注入前后取 PSS）。
 - **A3 证据偏弱**：locator 的 `progression` 恒为 0.0、`text` 为空，不足以支撑"≤1 段落"精度表述。
+
+### ✅ IRM-009 已收尾（2026-09-15 晚，编排层）—— 细节见第 3.1 节
+
+抽取内核（`d656af9`）之外的最后一块拼图 `data/chapter` 已落地，009 转 **DONE**。
+残留与下一步见第 3.1 节与 registry；**别再在 009 上打磨，去开 IRM-012。**
+
+#### 3.1 IRM-009 收尾：data/chapter 适配器
+
+| 部件 | 位置 | 作用 |
+|---|---|---|
+| 端口 | `data/chapter/ChapterExtractionPorts.kt` | `ChapterResourceReader`（读字节）/ `ChapterTextExtractor` / `ChapterExtractionOutcome` + 5 态状态枚举。**无 Android/Readium 类型** → 编排可纯 JVM 测 |
+| 编排 | `data/chapter/DefaultChapterTextExtractor.kt` | 字节 → 解码（BOM / 无 BOM UTF-16 端序 / XML 声明编码）→ `XhtmlChapterExtractor`；非 XHTML 跳过、资源缺失、读取异常三态分开 |
+| Readium 适配 | `data/chapter/ReadiumChapterResourceReader.kt` | 全工程**唯一**出现 `org.readium.*` 的抽取类：按 href 取 spine 资源字节 |
+
+验证（同一运行窗口）：全模块 JVM **168 用例 / 31 类 / 0 失败**（23:40:59–23:41:17，`--rerun` 强制重跑）；
+`:app:lintDebug` Exit 0（`abortOnError=true`）；设备门禁 **OK (20 tests) / 155.146s**（AVD `emulator-5554`
+= 存量 18 + 新增 2）。新增 15 例：JVM `ChapterTextExtractorTest` 8 + `ChapterExtractionCorpusTest` 5
+（**真实 epub 语料字节**，块文本与人工预期一致、块间空隙不拼词、锚点往返）+ 插桩
+`ReadiumChapterExtractionTest` 2（真 Readium 按 href 取字节）。
+
+⚠️ **抓到的真缺陷（值得记住）**：初版 `resolveLink` 在 href 失配时按 `spineIndex` 兜底，
+把"这一章读不到"伪装成 OK 并**读成另一章的文本** —— 静默污染证据，比崩溃危险。
+已改为**只认 href**（精确 + 带 `/` 边界后缀），由插桩用例守住。
+教训：**身份匹配失败时不要拿"位置"兜底**（详见 `lessons-log.md` 2026-09-15 条）。
+
+**残留（不掩盖）**：① 状态/诊断只在返回结果可见，**未落库**（`processing_status`/`text_hash`/`token_count`
+的口径归 IRM-013 章节缓存一次定清）；② anchor 只做章节内映射，**落到 Readium Locator 属 IRM-013/014**；
+③ 用 AVD 顶替真机属口径变更（规格点名必须真机的只有 001/005/025，009 不在其列）。
 
 ### ✅ IRM-006 已结案（2026-09-15）—— 下一个可开工项见第 1 节
 
@@ -396,6 +431,10 @@ adb -s emulator-5554 shell getprop sys.boot_completed
       （IRM-005 立的规矩：不把 epub 二进制再复制一份进仓库造成双份真源）。
       写 androidTest 语料测试时**直接 `context.assets.open("xxx.epub")`**，别再复制一份。
     - 验证办法：`unzip -l app/build/outputs/apk/{androidTest/debug/*,debug/*}.apk | grep epub`。
+20. **安全闸会拦 `rm -rf build/test-results`（一次 >50 个文件）**，表现为
+    `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，整条 Gradle 命令根本没跑。
+    → 用 Gradle 7.6+ 的**内置任务选项 `--rerun`**（`gradlew :app:testDebugUnitTest --rerun`）
+    强制重跑指定任务，既不动文件，又比 `--rerun-tasks`（重跑整条依赖链）快得多。
 
 ## 5. 语义铁律（违反会污染数据且不可修复）
 
@@ -408,9 +447,10 @@ adb -s emulator-5554 shell getprop sys.boot_completed
 
 ## 6. 其它未决
 
-- **⚠️ 跨块级词边界待拍板**：IRM-005 实测 Readium 的 `Locator.Text` 会跨 `<p>` 边界拼接文本
-  （`green`+`house` → `greenhouse`），4/4 命中。**"词边界是否允许跨块级"必须在规格层面明确**，
-  否则 IRM-013 的词匹配会把读者没看过的"词"计入证据。归属：IRM-009。
+- **✅ 跨块级词边界已拍板**（原"待拍板"条目，2026-09-15 关闭）：IRM-005 实测 Readium 的 `Locator.Text`
+  会跨 `<p>` 拼接（`green`+`house` → `greenhouse`，4/4 命中）。**ADR-0009 已拍板：块间留 +1 分隔符空隙，
+  块边界 = 硬词边界**；IRM-009 的 `ChapterAnchor` 据此建模，`ChapterExtractionCorpusTest` 里有
+  "块间空隙不可定位 / 不拼出 PointThe"的断言守住。IRM-013 只需沿用，不要再重新讨论。
 - **A5（链接不破坏）无有效证据、A7（内存增量）未测**：均在 IRM-014 开工前补，需设备。
   补测前先修 complex-markup 的标定流程（该轮残差 `meanCssPx=15.67`，其余三本 ≤0.65）。
 - **旧副本已清理完毕**（2026-09-14，用户确认后进回收站）。留档与教训见第 0 节。

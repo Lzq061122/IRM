@@ -95,6 +95,9 @@ kotlin {
 
 dependencies {
     implementation(project(":core:domain"))
+    // IRM-009：章节抽取内核（XhtmlChapterExtractor / ChapterAnchor，纯 Kotlin）。
+    // app 侧的适配器在 data/chapter，负责从 Readium 取字节后调用内核。
+    implementation(project(":core:text-processing"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

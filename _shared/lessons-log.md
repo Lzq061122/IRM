@@ -276,6 +276,31 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
   （改动自 02:14 起）。**权威文件的"当前值"必须以工作树为准还是以 HEAD 为准，需要明确口径** ——
   否则并行 Agent 读到的可能是两种不同的"权威"。
 
+## 2026-09-15 — 「兜底逻辑」把失败伪装成成功：href 失配时用 spineIndex 顶上，读成了另一章
+
+- **坑**：`ReadiumChapterResourceReader.resolveLink` 初版写成"href 精确匹配 → 后缀匹配 → **按 spineIndex 取**"。
+  插桩用例（故意传一个不存在的 href）断言 `FAILED_MISSING_RESOURCE`，实测返回 `OK` ——
+  index 兜底取到了 spine 第 0 项，**读到了另一章的文本**。
+- **危害等级高于崩溃**：它不报错、不返回 null，而是**静默把 A 章文本挂到 B 章的 chapterId 上**，
+  污染的是词证据本身（且事后无法从数据看出错了）。
+- **规则**：**身份匹配失败时不要拿"位置"兜底**。href 是稳定身份（ADR-0003），
+  位置（spineIndex / 序号）只是结构序；二者冲突时**必须失败**，不能猜。
+  同类反模式：`indexOf` 找不到时回 0、按序号取列表项当主键、URL 解析失败回退到"第一个"。
+- **为什么测试才抓得到**：JVM 的 Fake reader 是按 href 精确给的，天然复现不了这个分支；
+  **只有走真实 Readium 定位的插桩用例才能暴露** → 适配器里那一点点"胶水"也值得写设备测试。
+- 另一个伴生决策：诊断里只记 `cause.javaClass.simpleName`，**不记 message** ——
+  message 可能带容器路径/正文片段，而诊断是允许落库/导出的（规格 P）。
+
+## 2026-09-15 — 安全闸会拦 `rm -rf build/test-results`（>50 文件），改用 `--rerun` 强制重跑
+
+- **坑**：为了防"增量把全量门禁拼成假证据"，惯例是先 `rm -rf <module>/build/test-results` 再跑。
+  本次一次删 73 个文件，被宿主的 safe-delete 拦下（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`，阈值 50），
+  Gradle 那一步根本没执行。
+- **解法**：Gradle 7.6+ 的**内置任务选项 `--rerun`**（`gradlew :app:testDebugUnitTest --rerun`）
+  只强制指定任务重跑，不碰文件、也不用 `--rerun-tasks`（那会把依赖链全部重跑，很慢）。
+- **验证仍然照旧**：跑完逐类读 `build/test-results/**/TEST-*.xml` 的 **mtime**，
+  确认全部落在同一次运行窗口内（本次 23:40:59–23:41:17），再谈"全绿"。
+
 ## 2026-09-15 — Gradle 增量把「全量门禁」变成拼接多个历史时刻的假证据
 
 - **坑**：一次调用跑五个测试任务

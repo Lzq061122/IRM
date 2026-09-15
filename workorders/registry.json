@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-15T23:08:55+08:00",
+    "updated": "2026-09-15T23:52:00+08:00",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -12,7 +12,7 @@
       "DONE",
       "BLOCKED"
     ],
-    "note": "【2026-09-15 23:05 更正：下述设备阻塞已于同日 13:23 解除 —— 真机 2dc04571 已连通并跑通两轮 OK (18 tests)（142.47s / 142.479s，日志 .workbuddy/run-logs/realdevice-2026-09-15.txt 与 realdevice-run2-2026-09-15.txt）。以下自「本轮最大阻塞」起至本段末为**历史留档**，仅记录当时为何卡住，不代表当前状态。】2026-09-15 本轮最大阻塞不是代码而是设备：USB 在 Windows 物理层完全不枚举（PnP 的 WPD/AndroidUsbDeviceClass 全空，setupapi.dev.log 的最后一次更新经查是 Xbox Gaming Services 重装驱动，与平板无关）；无线调试可配对成功（pair 走管道喂配对码），但连接端口与配对端口不同且随机，mdns 在校园网被拦、需扫 30000-45000 端口才找到，且**平板休眠/Wi-Fi 一断即掉线**（报 10060），一轮 1800s 超时的真机门禁跑到约 28 分钟时即因掉线失败，输出已被回收、**未取得任何测试结论**。另：adb daemon 每次 Bash 调用结束会被回收，导致无线连接无法跨调用保持，必须单次调用内 connect+编译+安装+instrument。【2026-09-15 01:5x 更新】真机仍连不上（第三次复查 PnP 的 AndroidUsbDeviceClass/WPD 全空、setupapi.dev.log 停在 00:31，物理层未建立链路 → 需换线/换 USB 口）。改用 Android 系统模拟器绕过：依据是规格里点名必须真机的只有 IRM-001 验收 / IRM-005 go-no-go / IRM-025 性能验收，**IRM-006 不在其列**；且模拟器无 MIUI 的 MIUIOP(10021) 拦截，device-guide 的插桩前置全部不需要。已装 system-images;android-35;google_apis;x86_64 并建 AVD IrmApi35（WHPX 可用）。【同日结论】IRM-006 插桩门禁已跑通两轮 OK (18 tests)（97.369s / 127.395s），详见 IRM-006 条目。【IRM-015 已于同日验证并提交 405ce37】【2026-09-15 13:23 级联放行】因 IRM-006/015 转 DONE 时未级联更新下游，IRM-007/009/012 滞留为「僵尸 BLOCKED」（依赖已全部 DONE，blockingReason 已失效）。本次将三者由 BLOCKED 流转为 PENDING；三者原 blockingReason 字段已移除，改以 note 留痕。**流程缺口已识别：派单转 DONE 时必须同时检查所有 dependsOn 包含它的派单并在同一次改动内级联更新**（见 WORKFLOW.md §一）。IRM-018 不在此列——其依赖 IRM-003 虽已 DONE，但受阻于词典数据源许可（外部门禁），非依赖滞留。"
+    "note": "【2026-09-15 23:05 更正：下述设备阻塞已于同日 13:23 解除 —— 真机 2dc04571 已连通并跑通两轮 OK (18 tests)（142.47s / 142.479s，日志 .workbuddy/run-logs/realdevice-2026-09-15.txt 与 realdevice-run2-2026-09-15.txt）。以下自「本轮最大阻塞」起至本段末为**历史留档**，仅记录当时为何卡住，不代表当前状态。】2026-09-15 本轮最大阻塞不是代码而是设备：USB 在 Windows 物理层完全不枚举（PnP 的 WPD/AndroidUsbDeviceClass 全空，setupapi.dev.log 的最后一次更新经查是 Xbox Gaming Services 重装驱动，与平板无关）；无线调试可配对成功（pair 走管道喂配对码），但连接端口与配对端口不同且随机，mdns 在校园网被拦、需扫 30000-45000 端口才找到，且**平板休眠/Wi-Fi 一断即掉线**（报 10060），一轮 1800s 超时的真机门禁跑到约 28 分钟时即因掉线失败，输出已被回收、**未取得任何测试结论**。另：adb daemon 每次 Bash 调用结束会被回收，导致无线连接无法跨调用保持，必须单次调用内 connect+编译+安装+instrument。【2026-09-15 01:5x 更新】真机仍连不上（第三次复查 PnP 的 AndroidUsbDeviceClass/WPD 全空、setupapi.dev.log 停在 00:31，物理层未建立链路 → 需换线/换 USB 口）。改用 Android 系统模拟器绕过：依据是规格里点名必须真机的只有 IRM-001 验收 / IRM-005 go-no-go / IRM-025 性能验收，**IRM-006 不在其列**；且模拟器无 MIUI 的 MIUIOP(10021) 拦截，device-guide 的插桩前置全部不需要。已装 system-images;android-35;google_apis;x86_64 并建 AVD IrmApi35（WHPX 可用）。【同日结论】IRM-006 插桩门禁已跑通两轮 OK (18 tests)（97.369s / 127.395s），详见 IRM-006 条目。【IRM-015 已于同日验证并提交 405ce37】【2026-09-15 13:23 级联放行】因 IRM-006/015 转 DONE 时未级联更新下游，IRM-007/009/012 滞留为「僵尸 BLOCKED」（依赖已全部 DONE，blockingReason 已失效）。本次将三者由 BLOCKED 流转为 PENDING；三者原 blockingReason 字段已移除，改以 note 留痕。**流程缺口已识别：派单转 DONE 时必须同时检查所有 dependsOn 包含它的派单并在同一次改动内级联更新**（见 WORKFLOW.md §一）。IRM-018 不在此列——其依赖 IRM-003 虽已 DONE，但受阻于词典数据源许可（外部门禁），非依赖滞留。【2026-09-15 23:52 第二次级联】IRM-009 转 DONE（data/chapter 适配器落地，见其条目）后，同步扫描下游：IRM-013 的 blockingReason 由「依赖 IRM-009~012」收敛为「依赖 IRM-012」——**009/010/011 已全部 DONE，013 当前唯一的真实前置是 IRM-012（Versioned Vocabulary List Import，PENDING、无设备/许可依赖）**；IRM-014 的 blockingReason 由「依赖 IRM-005 GO」改为「依赖 IRM-013」（005 已是 CONDITIONAL GO，不再是阻塞项），IRM-016 同步改为「依赖 IRM-014」。因此**解锁 IRM-013 的下一个最高杠杆是 IRM-012，不是 009 的后续修补**。"
   },
   "workOrders": [
     {
@@ -164,13 +164,14 @@
         "IRM-005",
         "IRM-006"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
+      "verificationPlatform": "JVM 单测 + Android 系统模拟器 emulator-5554（API 35 / x86_64），非真机",
       "owner": "text-agent",
       "files": [
         "core/text-processing/extraction",
         "data/chapter"
       ],
-      "note": "2026-09-15 级联放行：依赖 IRM-004/005/006 全部 DONE（006 见 commit 28eb2a5），原 blockingReason「依赖 IRM-004/005/006」已失效，由 BLOCKED 流转为 PENDING。同日 14:00 提交 d656af9（text-agent）：**抽取内核已完成**——core/text-processing/extraction 落地 XhtmlChapterExtractor（JDK DOM，零 Readium/Android 依赖）、HtmlEntityPreprocessor、BrokenXhtmlFallback、ChapterAnchor；**ADR-0009 拍板「块间 +1 分隔符空隙 → 块边界是硬词边界」**，据此封堵 IRM-005 实测的跨块假词（green+house→greenhouse 4/4 误匹配）；TEXT_PROCESSOR_VERSION 1.0.0→1.1.0 并登记 CHANGELOG；新增 17 个抽取/锚点/降级/幂等/纯度测试，:core:text-processing:test 全绿。**未完成部分**：files 里的 data/chapter（须读 Readium 的适配器）尚未落地，阻塞于 `app/build.gradle.kts` 未声明 `implementation(project(\":core:text-processing\"))`——该构建文件属编排层独占（AGENTS.md §三），需编排层补依赖后再实现适配器。**因此本次不转 DONE**（真实数据 ≥ 声称）。"
+      "note": "2026-09-15 级联放行：依赖 IRM-004/005/006 全部 DONE（006 见 commit 28eb2a5），原 blockingReason「依赖 IRM-004/005/006」已失效，由 BLOCKED 流转为 PENDING。同日 14:00 提交 d656af9（text-agent）：**抽取内核已完成**——core/text-processing/extraction 落地 XhtmlChapterExtractor（JDK DOM，零 Readium/Android 依赖）、HtmlEntityPreprocessor、BrokenXhtmlFallback、ChapterAnchor；**ADR-0009 拍板「块间 +1 分隔符空隙 → 块边界是硬词边界」**，据此封堵 IRM-005 实测的跨块假词（green+house→greenhouse 4/4 误匹配）；TEXT_PROCESSOR_VERSION 1.0.0→1.1.0 并登记 CHANGELOG；新增 17 个抽取/锚点/降级/幂等/纯度测试，:core:text-processing:test 全绿。**2026-09-15 晚收尾（编排层）**：补 `app/build.gradle.kts` 的 `implementation(project(\":core:text-processing\"))`（构建文件属编排层独占，AGENTS.md §三），并落地 `data/chapter` 适配器三件套——ChapterExtractionPorts（ChapterResourceReader / ChapterTextExtractor / ChapterExtractionOutcome，无 Android/Readium 类型，故编排可纯 JVM 测）、DefaultChapterTextExtractor（字节→解码→内核，含 BOM/无 BOM UTF-16/声明编码判定、非 XHTML 跳过、资源缺失/不可读三态）、ReadiumChapterResourceReader（唯一出现 org.readium.* 的地方）。新增 15 个用例：JVM ChapterTextExtractorTest 8（幂等/降级/跳过不读字节/缺失/异常诊断不带正文/UTF-16/逐章顺序）+ ChapterExtractionCorpusTest 5（**真实语料字节**，epub3/epub2/complex-markup 块文本与人工预期一致、块间空隙不拼词、锚点往返与空隙不可定位）+ 插桩 ReadiumChapterExtractionTest 2（真 Readium 按 href 取字节）。门禁：全模块 JVM 168 用例 / 31 类 / 0 失败，时间戳同窗口 23:40:59–23:41:17（`--rerun` 强制重跑，非增量）；`:app:lintDebug` Exit 0（abortOnError=true）；设备门禁 **OK (20 tests) / 155.146s**（AVD emulator-5554 = 存量 18 + 新增 2）。**抓到并修掉一个真缺陷**：初版 `resolveLink` 在 href 失配时按 spineIndex 兜底，导致「这一章读不到」被伪装成 OK 并**读成另一章的文本**（静默污染证据），已改为只认 href（精确 + 带 / 边界后缀），由插桩用例 `取不到的_href_返回_FAILED_MISSING_RESOURCE` 守。**残留（不掩盖）**：① 状态/诊断仅在返回结果可见，**未落库**——`chapters.processing_status / text_hash / token_count` 的写入口径（hash 对什么算、tokenCount 语义）归 IRM-013 章节缓存一次定清，此处不预先写无消费者的口径；② anchor 只做「章节内偏移 ↔ 块坐标」映射，**落到 Readium Locator（CFI/progression）属 IRM-013/014**，未声称已实现；③ 用 AVD 顶替真机属验收口径变更，规格点名必须真机的只有 001/005/025，009 不在其列。"
     },
     {
       "id": "IRM-010",
@@ -237,7 +238,7 @@
         "core/text-processing/match",
         "data/occurrence"
       ],
-      "blockingReason": "依赖 IRM-009~012"
+      "blockingReason": "依赖 IRM-012（IRM-009/010/011 均已 DONE；009 于 2026-09-15 晚收尾转 DONE）"
     },
     {
       "id": "IRM-014",
@@ -253,7 +254,7 @@
         "reader-readium/bridge",
         "feature/reader"
       ],
-      "blockingReason": "依赖 IRM-005 GO"
+      "blockingReason": "依赖 IRM-013（IRM-005 已 DONE / CONDITIONAL GO，不再是阻塞项）"
     },
     {
       "id": "IRM-015",
@@ -286,7 +287,7 @@
         "domain/encounter",
         "feature/reader/observation"
       ],
-      "blockingReason": "依赖 IRM-014（需 IRM-005 GO）"
+      "blockingReason": "依赖 IRM-014（IRM-005 已 CONDITIONAL GO，不再是阻塞项）"
     },
     {
       "id": "IRM-017",
