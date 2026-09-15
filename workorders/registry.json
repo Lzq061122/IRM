@@ -232,14 +232,14 @@
         "IRM-011",
         "IRM-012"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "owner": "text-agent",
       "files": [
         "domain/vocabulary",
         "core/text-processing/match",
         "data/occurrence"
       ],
-      "note": "2026-09-16 级联放行：依赖 IRM-009/010/011/012 **已全部 DONE**（012 于本日转 DONE），原 blockingReason「依赖 IRM-012」已失效，由 BLOCKED 流转为 PENDING。**这是当前最高杠杆：013 一动即解锁 IRM-014 → IRM-016 整条链。**"
+      "note": "2026-09-16 级联放行：依赖 IRM-009/010/011/012 **已全部 DONE**（012 于本日转 DONE），原 blockingReason「依赖 IRM-012」已失效，由 BLOCKED 流转为 PENDING。**这是当前最高杠杆：013 一动即解锁 IRM-014 → IRM-016 整条链。**【2026-09-16 02:4x 开工】派单书 `docs/qa/IRM-013/dev-workorder.md` 已落盘，状态转 IN_PROGRESS。**关键前提（编排层已核实，避免 DEV 重复造轮子）**：domain 侧契约已全部就位——`VocabularySnapshot`（含 revisionSetHash / entriesByLemma）、`VocabularyMatch`、`ProcessedChapter`、`Token`、`TextOccurrence.create`（确定性 ID + sentenceHash 已内建）均为 IRM-002/010/011 既有产物，DEV 必须复用、不得改签名。**设计收敛点**：VocabularyEntry 唯一键 (language, normalizedLemma, entryType) 且 IRM-012 跨词表共享 entry，故「同 lemma 属多个词表」在 entry 层天然收敛为一个 entryId → occurrence 只存一份由 entry 共享保证，**不需要新建 occurrence↔list 关联表**。三个切片：S1 匹配内核（纯 Kotlin）/ S2 章节缓存（cache key = contentHash + resourceHref + revisionSetHash + processorVersion）/ S3 落库与端到端。待确认 D1：未命中词表的 token 不落 occurrence（按 Non-Scope 判定，DEV 有反证须上报）。"
     },
     {
       "id": "IRM-014",
