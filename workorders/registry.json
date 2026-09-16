@@ -3,7 +3,7 @@
     "project": "IRM — Immersive Reading Mentor",
     "specVersion": "Implementation Specification v0.1",
     "authority": "本文件是派单生命周期状态的唯一权威，优先于任何文档题头或会话记忆",
-    "updated": "2026-09-16T02:05:00+08:00",
+    "updated": "2026-09-17T00:15:00+08:00",
     "statuses": [
       "PENDING",
       "ASSIGNED",
@@ -89,6 +89,9 @@
       "files": [
         "spikes/readium-word-interaction",
         "docs/spikes/IRM-005.md",
+        "docs/spikes/IRM-005-v01-report.md",
+        "docs/spikes/IRM-005-v01-session-handoff.md",
+        "docs/qa/IRM-005/",
         "app/src/debug/**",
         "app/src/androidTest/**"
       ],
@@ -98,9 +101,10 @@
         "005-R2 自定义 HtmlDecorationTemplate + Decoration 应用",
         "005-R3 JS bridge 可见曝光批量上报",
         "005-R4 验收矩阵 androidTest（A1~A8）",
-        "005-R5 真机跑矩阵 + 结论"
+        "005-R5 真机跑矩阵 + 结论",
+        "005-V01 判据改造 + 真机/AVD 复跑（2026-09-16）"
       ],
-      "note": "2026-09-14 真机矩阵跑完（两轮，OK (13 tests)，145.3s / 144.8s）。判定 CONDITIONAL GO，采用方案 A（装饰点击法，不 fork Readium）。实测：A1 基线 N=64 = 64/64 100.00%、合成 N=32 = 30/32 93.75%（唯一失败类别 softHyphen 2/4，两轮误匹配方向一致 s015->s018 / s017->s018）、跨块级越界控制组 4/4 被误匹配（Readium 的 Locator.Text 跨 <p> 拼接文本）；A2 每资源 1 批且批内条数=该页词数；A3/A4/A6 无破坏（A4 度量逐项相等）；A5 无有效证据（需重测）；A7 有时间数字、内存增量未测；A8 两轮计数 0 项不一致。严格读法（合成表也须 >=98%）则应为 NO-GO，两种读法见派单书 8.4。给 IRM-014 的 7 条硬约束见派单书 8.5。"
+      "note": "2026-09-14 真机矩阵跑完（两轮，OK (13 tests)，145.3s / 144.8s）。判定 CONDITIONAL GO，采用方案 A（装饰点击法，不 fork Readium）。实测：A1 基线 N=64 = 64/64 100.00%、合成 N=32 = 30/32 93.75%（唯一失败类别 softHyphen 2/4，两轮误匹配方向一致 s015->s018 / s017->s018）、跨块级越界控制组 4/4 被误匹配（Readium 的 Locator.Text 跨 <p> 拼接文本）；A2 每资源 1 批且批内条数=该页词数；A3/A4/A6 无破坏（A4 度量逐项相等）；A5 无有效证据（需重测）；A7 有时间数字、内存增量未测；A8 两轮计数 0 项不一致。严格读法（合成表也须 >=98%）则应为 NO-GO，两种读法见派单书 8.4。给 IRM-014 的 7 条硬约束见派单书 8.5。【2026-09-16 V01 尖刺（已落库 d4ade87；只动 app/src/debug 与 testDebug，产品代码一行未动）】判据改为预注册正文 oracle（irm005-oracle.json，钉 sha256 74070c58…683c32）+ 设备侧字符 Range + caretRangeFromPoint 独立确认，装饰 rect 降级为诊断量；新增 CALIBRATION_SUSPECT（标定自洽性坏则单列、不计入被测对象失败）与跨排版 column-count 常驻维度；新增第 5 个设备用例做 fault injection 证明该分支真会被触发。三种条件实测不可通约、不得互相替代：AVD 竖屏（单列）96/96 VERIFIED；真机横屏（column-count=2）84/96；真机竖屏 94/96。AVD 单列的跨排版栏如实报 INCONCLUSIVE，是工具自检通道而非产品达标证据。两个未解决缺陷：① 装饰包围盒重叠导致错目标，换排版即换失败集合（横屏 s015/s017→s018、竖屏 s023/s025→s026，恒 2/32），至今只有观察结论、无独立几何证据；② 跨块假词 4/4 误中，AVD 竖屏/真机横屏/真机竖屏三种条件全部复现（唯一的设备无关稳定缺陷）。A5/A7 仍未补、V02/V03 未做、报告 §11 六项待裁决（报告 docs/spikes/IRM-005-v01-report.md）。给 013/014 的两条硬约束不变：词级命中消歧用事件 point + 词自身字符级 rect 求交、不得依赖装饰 rect；块边界 = 硬词边界（ADR-0009，沿用不重议）。"
     },
     {
       "id": "IRM-006",
