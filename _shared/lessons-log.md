@@ -504,3 +504,25 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
   不是"产品达标证据"。
 - **记录**：`docs/spikes/IRM-005-v01-report.md` §9.2.4 / §9.2.5 / §12.1.1；
   原始日志 `.workbuddy/run-logs/avd-v01-hardened-round2-{instrument,logcat}.txt`。
+
+---
+
+## 2026-09-17（IRM-005 几何通道 · 真机复测）
+
+- **坑（bash 脚本）**：`timeout 300 A shell am instrument ...`，其中 `A()` 是 shell 函数 ——
+  `timeout` 是外部程序，**不能执行 shell 函数**，直接报 `timeout: failed to run command 'A'`。
+  更毒的是脚本不报错退出：两次 `am instrument` **全部静默空跑**，`OK (N tests)` 一行都没有，
+  而 `grep` 也匹配不到 → 输出看起来像"跑完了但没结果"。
+  → **通则：带超时的 adb 调用必须写全绝对路径命令，不要用函数别名；
+  并且必须断言输出里出现 `OK (` 或 `FAILURES!!!`，不能只看 exit code。**
+- **几何预测器是保守上界，不是点击结果预测器（本轮最重要的负面结论）**：
+  按"union bbox 覆盖字形中心 ⇒ DOM 序最大者胜"预测，真机横屏/竖屏**各多预测 1 条**
+  （`s016` / `s024`，恒为三个连续词里的中间那条），而这两条**点击实测命中正确**，
+  `caret` 独立确认也落在自己身上。横屏 round1/round2 两次完全一致。
+  → **通则：几何量（覆盖、IoU、膨胀）是硬证据；由几何量推出的"命中预测"是模型，
+  模型必须有反例检查，且不得反过来用它推算通过率。** 存在性证据与预测器要分开写、分开读。
+- **真因收敛**：缺陷 ① 不是泛泛的"包围盒重叠"，而是**装饰跨行 ⇒ union bbox 膨胀 ⇒ 盖住同行邻居中心**；
+  哪些词跨行由**行宽**决定。反证：AVD 竖屏与真机竖屏同为 `col=1`，结果却是 0 与 3。
+  → **`column-count` 只是行宽的代理量，不是因果量**，不得写成"双列导致失败"。
+- **记录**：`docs/spikes/IRM-005-v01-report.md` §9.3（重写，含 §9.3.4 反例）、§10-9、§11-6（收敛为 A/B 二选一）、§11-7（新增）；
+  原始日志 `.workbuddy/run-logs/geo-real-{landscape,portrait}.txt`。
