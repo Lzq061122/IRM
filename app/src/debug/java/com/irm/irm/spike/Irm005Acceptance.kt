@@ -5,7 +5,9 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
@@ -259,6 +261,118 @@ class Irm005Acceptance internal constructor(private val activity: SpikeActivity)
     suspend fun installObserver(): Int? = evalJson("__irm005.install()")?.trim()?.toIntOrNull()
 
     suspend fun diagnostics(): String? = evalJson("__irm005.diagnostics()")
+
+    // ------------------------------------------------------------------ V01：正文 oracle
+
+    /**
+     * 注入 V01 的正文 oracle 脚本（`window.__irm005o`）。
+     *
+     * 与可见性脚本分开注入：V01 的结论**不依赖**可见性链的任何东西，
+     * 反之亦然 —— 两条链互不背书（审计 §6 CHANGE 的要求）。
+     */
+    suspend fun injectOracleScript() {
+        runCatching { eval(activity.injectedOracleScript) }
+            .onFailure { SpikeRuntime.log("injectOracleScript 失败: ${it.message}") }
+    }
+
+    fun oracleEntries(): List<OracleEntry> = checkNotNull(activity.oracleTable).entries
+
+    fun oracleEntry(id: String): OracleEntry? = checkNotNull(activity.oracleTable).byId(id)
+
+    fun oraclePlan(): V01Plan = checkNotNull(activity.oracleTable).v01
+
+    /** 给 androidTest 用的公开只读入口（判定与预注册分母都在纯 JVM 侧）。 */
+    fun oracleTable(): OracleTable = checkNotNull(activity.oracleTable)
+
+    fun truthTable(): ExpectedWordsTable = checkNotNull(activity.truthTable)
+
+    /** 真值表 href 集合中，最终解析到同一个 Readium href 的那些（oracle 条目按真值表 href 索引）。 */
+    private fun truthHrefsFor(actualHref: String): Set<String> =
+        plan.resolvedHrefs.filterValues { it == actualHref }.keys
+
+    /** 诊断：设备上按固定块规则枚举出来的块清单（块索引对不上时靠它定位差异）。 */
+    suspend fun oracleBlockInventory(): String? = evalJson("__irm005o.blocks()")
+
+    suspend fun oracleDiagnostics(): String? = evalJson("__irm005o.diagnostics()")
+
+    suspend fun oracleViewportInfo(): String? = evalJson("__irm005o.viewportInfo()")
+
+    /** 定位一个 oracle 目标：返回原始 JSON（解析交给 [OracleJsParser]，判定交给 [Irm005OracleTally]）。 */
+    suspend fun oracleLocate(entry: OracleEntry): String? =
+        evalJson("__irm005o.locate(${jsArg(entry.toLocatorPayload())})")
+
+    /**
+     * 一次算出该资源所有 oracle 目标的字符级矩形 —— 用于"歧义集"判定。
+     *
+     * ⚠️ 必须同时按 **bookId** 过滤：三本 baseline 语料的正文都叫 `OEBPS/chapter1.xhtml`，
+     * 只按 href 过滤会把别的书的条目算进本页的歧义集（2026-09-16 首次 AVD 运行即踩到，
+     * 见 V01 报告"执行中修正"）。
+     */
+    suspend fun oracleRectsForHref(actualHref: String): String? {
+        val truthHrefs = truthHrefsFor(actualHref)
+        val book = bookId()
+        val entries = oracleEntries().filter {
+            it.bookId == book && it.href in truthHrefs && it.isInBlock
+        }
+        if (entries.isEmpty()) return null
+        val payload = entries.joinToString(",", "[", "]") { it.toLocatorPayload() }
+        return evalJson("__irm005o.oracleRects(${jsArg(payload)})")
+    }
+
+    /** 独立探针：这个 CSS 点下面是正文的哪个块、第几个字符。 */
+    suspend fun caretAt(cssX: Double, cssY: Double): String? =
+        evalJson("__irm005o.caretAt(${fmt(cssX)},${fmt(cssY)})")
+
+    private fun fmt(value: Double): String = "%.4f".format(java.util.Locale.US, value)
+
+    /** 把 JSON 文本安全地作为 JS 字符串字面量传入（避免引号/反斜杠破坏调用）。 */
+    private fun jsArg(jsonText: String): String {
+        val sb = StringBuilder(jsonText.length + 8)
+        sb.append('\'')
+        jsonText.forEach { ch ->
+            when (ch) {
+                '\\' -> sb.append("\\\\")
+                '\'' -> sb.append("\\'")
+                '\n' -> sb.append("\\n")
+                '\r' -> sb.append("\\r")
+                '\u2028' -> sb.append("\\u2028")
+                '\u2029' -> sb.append("\\u2029")
+                else -> sb.append(ch)
+            }
+        }
+        sb.append('\u0027')
+        return sb.toString()
+    }
+
+    // ------------------------------------------------------------------ V01：翻页与位置
+
+    /** 前进一页（分页模式）。返回 Readium 是否接受。 */
+    suspend fun goForwardPage(): Boolean = withContext(Dispatchers.Main) {
+        runCatching { nav.goForward(false) }
+            .onFailure { SpikeRuntime.log("goForward 失败: ${it.message}") }
+            .getOrDefault(false)
+    }
+
+    suspend fun goBackwardPage(): Boolean = withContext(Dispatchers.Main) {
+        runCatching { nav.goBackward(false) }
+            .onFailure { SpikeRuntime.log("goBackward 失败: ${it.message}") }
+            .getOrDefault(false)
+    }
+
+    fun pageIndex(): Int = SpikeRuntime.lastPageIndex
+
+    fun pageCount(): Int = SpikeRuntime.lastPageCount
+
+    /** 请求横/竖屏。返回是否成功提交（真正的重排要再等布局稳定）。 */
+    fun requestLandscape(landscape: Boolean) {
+        runCatching {
+            activity.requestedOrientation = if (landscape) {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+        }.onFailure { SpikeRuntime.log("requestedOrientation 失败: ${it.message}") }
+    }
 
     // ------------------------------------------------------------------ A3
 

@@ -16,6 +16,9 @@ object Irm005TestFiles {
     const val CORPUS_SYNTHETIC = "spikes/readium-word-interaction/corpus/synthetic/expected-words-synthetic.json"
     const val DEBUG_ASSET_COPY = "app/src/debug/assets/irm005/expected-words.json"
 
+    /** V01 的独立正文 oracle（唯一落点是 debug assets；生成器在 corpus/build_oracle.py）。 */
+    const val ORACLE_ASSET = "app/src/debug/assets/irm005/irm005-oracle.json"
+
     fun read(repoRelativePath: String): String {
         val file = locate(repoRelativePath)
         return file.readText(Charsets.UTF_8)

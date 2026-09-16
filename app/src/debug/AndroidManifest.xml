@@ -19,6 +19,7 @@
             android:exported="true"
             android:label="IRM-005 Spike"
             android:theme="@style/Theme.IRM"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation|uiMode"
             android:windowSoftInputMode="adjustResize" />
     </application>
 

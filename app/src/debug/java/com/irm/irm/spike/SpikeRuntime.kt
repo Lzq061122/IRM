@@ -31,6 +31,29 @@ object SpikeRuntime {
     @Volatile
     var onTapCount: Int = 0
 
+    /**
+     * 最近的页码信息（V01 的"非初始位置"证据）。
+     *
+     * 为什么不用 locator 的 `position/progression`：历史 A3 证据里它们恒为 0/空
+     * （`docs/spikes/IRM-005.md` §8.6 坑 5），信息量不足以支撑位置表述。
+     * `onPageChanged` 给出的 (pageIndex, pageCount) 是分页模式下唯一可靠的位置量。
+     */
+    @Volatile
+    var lastPageIndex: Int = -1
+
+    @Volatile
+    var lastPageCount: Int = -1
+
+    /**
+     * 当前页面的 `devicePixelRatio`（由验收侧每次取视口时写入）。
+     *
+     * Readium 的 `event.point` 是 `clientX * devicePixelRatio`（物理 px），
+     * 要把它换回 CSS px 才能和 oracle 的字符矩形在同一坐标系里比。除数为 0 或未知时
+     * 一律留 null —— 宁可不给值，也不要给一个猜出来的坐标。
+     */
+    @Volatile
+    var devicePixelRatio: Double = -1.0
+
     private val startedAtMs = System.currentTimeMillis()
 
     @Volatile
@@ -44,6 +67,9 @@ object SpikeRuntime {
         intendedTapId = null
         jumpToLocatorCount = 0
         onTapCount = 0
+        lastPageIndex = -1
+        lastPageCount = -1
+        devicePixelRatio = -1.0
         bridge = Irm005VisibilityBridge(probe)
     }
 

@@ -83,6 +83,12 @@ class SpikeActivity : FragmentActivity() {
         const val HIGH_RISK_BOOK_ID = "high-risk"
 
         private const val SCRIPT_ASSET = "irm005/irm005-visibility.js"
+
+        /**
+         * V01 的正文 oracle 脚本。与可见性脚本**分开注入**：
+         * V02 只管可见性，V01 只管 occurrence，两条链互不干扰、互不背书。
+         */
+        private const val ORACLE_SCRIPT_ASSET = "irm005/irm005-oracle.js"
         private const val PAGE_LOAD_TIMEOUT_MS = 15_000L
         private const val NAVIGATOR_READY_TIMEOUT_MS = 20_000L
 
@@ -133,6 +139,10 @@ class SpikeActivity : FragmentActivity() {
 
     internal val injectedScript: String by lazy {
         assets.open(SCRIPT_ASSET).bufferedReader().use { it.readText() }
+    }
+
+    internal val injectedOracleScript: String by lazy {
+        assets.open(ORACLE_SCRIPT_ASSET).bufferedReader().use { it.readText() }
     }
 
     internal fun targetBookId(): String =
@@ -230,6 +240,32 @@ class SpikeActivity : FragmentActivity() {
                 "expectedFailures=${table.expectedFailures.size}",
         )
 
+        // V01 的独立正文 oracle：与真值表一样钉 sha256，不匹配就停在这里。
+        val oracleJson = runCatching {
+            assets.open(Irm005TruthPins.ORACLE_ASSET).bufferedReader().use { it.readText() }
+        }.getOrElse {
+            fail("读取正文 oracle 失败: ${it.message}")
+            return false
+        }
+        val oraclePinError = runCatching { Irm005TruthPins.verifyOracle(oracleJson) }.exceptionOrNull()
+        if (oraclePinError != null) {
+            SpikeRuntime.log("ORACLE PIN FAIL: ${oraclePinError.message}")
+            fail(oraclePinError.message ?: "正文 oracle 钉子校验失败")
+            return false
+        }
+        val oracleTable = runCatching { OracleParser.parse(oracleJson) }.getOrElse {
+            fail("解析正文 oracle 失败: ${it.message}")
+            return false
+        }
+        this.oracleTable = oracleTable
+        SpikeRuntime.log(
+            "oracle: entries=${oracleTable.entries.size} " +
+                "inBlock=${oracleTable.entries.count { it.isInBlock }} " +
+                "crossBlockOnly=${oracleTable.entries.count { it.isCrossBlockOnly }} " +
+                "v01 main=${oracleTable.v01.mainDenominator} control=${oracleTable.v01.controlDenominator} " +
+                "sha256=${Irm005TruthPins.sha256(oracleJson)}",
+        )
+
         val bookId = intent?.getStringExtra(EXTRA_TARGET_BOOK_ID) ?: bookIdFromAsset(epubAsset)
         val wordsForBook = table.words.filter { it.bookId == bookId }
         if (wordsForBook.isEmpty()) {
@@ -288,7 +324,11 @@ class SpikeActivity : FragmentActivity() {
     /** R4 的验收会话。boot 未成功时返回 null，绝不返回半初始化对象。 */
     fun acceptanceOrNull(): Irm005Acceptance? {
         if (!bootCompleted.isCompleted) return null
-        if (publication == null || navigator == null || decorationPlan == null || truthTable == null) return null
+        if (publication == null || navigator == null || decorationPlan == null ||
+            truthTable == null || oracleTable == null
+        ) {
+            return null
+        }
         return Irm005Acceptance(this)
     }
 
@@ -337,6 +377,8 @@ class SpikeActivity : FragmentActivity() {
 
         val paginationListener = object : EpubNavigatorFragment.PaginationListener {
             override fun onPageChanged(pageIndex: Int, pageCount: Int, locator: Locator) {
+                SpikeRuntime.lastPageIndex = pageIndex
+                SpikeRuntime.lastPageCount = pageCount
                 SpikeRuntime.log("onPageChanged idx=$pageIndex/$pageCount href=${locator.href}")
                 pageLoadedSignal = CompletableDeferred()
             }
@@ -410,16 +452,22 @@ class SpikeActivity : FragmentActivity() {
                 object : DecorableNavigator.Listener {
                     override fun onDecorationActivated(event: DecorableNavigator.OnActivatedEvent): Boolean {
                         val intended = SpikeRuntime.intendedTapId
+                        val dpr = SpikeRuntime.devicePixelRatio
+                        val raw = event.point
+                        val cssX = if (raw != null && dpr > 0) (raw.x / dpr).toDouble() else null
+                        val cssY = if (raw != null && dpr > 0) (raw.y / dpr).toDouble() else null
                         SpikeRuntime.probe.recordTap(
                             Irm005ProbeState.TapRecord(
                                 intendedId = intended,
                                 actualId = event.decoration.id,
                                 group = event.group,
+                                pointCssX = cssX,
+                                pointCssY = cssY,
                             ),
                         )
                         SpikeRuntime.log(
                             "decorationActivated id=${event.decoration.id} intended=$intended " +
-                                "point=${event.point} rect=${event.rect}",
+                                "point=${event.point} cssPoint=($cssX,$cssY) dpr=$dpr rect=${event.rect}",
                         )
                         return true
                     }
@@ -722,6 +770,10 @@ class SpikeActivity : FragmentActivity() {
 
     /** 最近一次解析成功的真值表，只给 miss detail 与验收会话用。 */
     internal var truthTable: ExpectedWordsTable? = null
+        private set
+
+    /** V01 的独立正文 oracle（钉过 sha256）。 */
+    internal var oracleTable: OracleTable? = null
         private set
 
     private suspend fun copyAsset(name: String): File = withContext(Dispatchers.IO) {

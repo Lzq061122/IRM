@@ -18,6 +18,15 @@ class Irm005ProbeState {
         /** Readium 通过 `onDecorationActivated` 回传的 decoration id。 */
         val actualId: String,
         val group: String,
+        /**
+         * Readium 回传的 `event.point` 换算成 **CSS px** 后的值（`point / devicePixelRatio`）。
+         *
+         * 保留它是为了留证：Readium 自己认为"这次激活发生在哪个 CSS 点"。
+         * 该值与页面 capture 阶段记到的 click 坐标应当一致 —— 不一致就说明回调与本次触摸
+         * 对不上，属于必须暴露的异常，而不是可以忽略的细节。
+         */
+        val pointCssX: Double? = null,
+        val pointCssY: Double? = null,
     )
 
     /** 某一(pi)资源被实际探测后，DOM 里真正存在（即 Readium 成功定位）的 decoration id 集合。 */

@@ -14,6 +14,12 @@ package com.irm.irm.spike
  * 3. `expectedToFail == true` 的条目**不进**主分母，单独按越界探针统计，判据取反。
  * 4. 同一个词重复登记只认第一次，重复次数单独记账（防止刷分）。
  * 5. 分母为 0 时准确率返回 `null`，**绝不返回 100%**。
+ *
+ * F02（2026-09-16 L1 审计）后的两处修正：
+ * - 对外报的准确率一律用 [Tally.accuracyFixed]（**预注册固定分母**）；
+ *   [Tally.accuracy] 降级为"施测内条件口径"，只作诊断 —— 它会把漏测排除在分母外。
+ * - 越界探针只有"**完全没有激活**"才算 [ExpectedFailTally.correctRejections]；
+ *   回传了另一个 id 现在是 [ExpectedFailTally.misMatchedOther]（旧实现把它算成干净拒绝）。
  */
 class Irm005TapTally(private val words: List<ExpectedWord>) {
 
@@ -122,8 +128,22 @@ class Irm005TapTally(private val words: List<ExpectedWord>) {
         val notProbed: Int,
         val notProbedIds: List<String>,
     ) {
-        /** 严格准确率：把 NO_EVENT 记失败（默认口径）。null = 分母为 0，不可算。 */
+        /**
+         * **条件**准确率：把 NO_EVENT 记失败，分母只算"真正施测成功"的条目。
+         *
+         * ⚠️ F02 之后这**不是**对外报的门槛口径：它会让漏测（NOT_PROBED）不进分母，
+         * 于是"少测几个词"反而让百分比变好看。对外只报 [accuracyFixed]。
+         */
         fun accuracy(): Double? = if (probed == 0) null else exact.toDouble() / probed
+
+        /**
+         * **预注册固定分母**口径 —— 对外的唯一准确率（F02 要求的修正）。
+         *
+         * 分母恒为 [denominatorExpected]：`NOT_PROBED` 既不进分子也**不缩小分母**，
+         * 所以漏测只会拉低这个数，不会把它抬上去。
+         */
+        fun accuracyFixed(): Double? =
+            if (denominatorExpected == 0) null else exact.toDouble() / denominatorExpected
 
         /** 宽松准确率：把 NO_EVENT 排除（用于判断"NO_EVENT 是不是注入装置本身的问题"）。 */
         fun accuracyExcludingNoEvent(): Double? {
@@ -137,8 +157,16 @@ class Irm005TapTally(private val words: List<ExpectedWord>) {
         /** 越界探针被"成功定位并点中"—— 这是缺陷。 */
         val falseMatched: Int,
         val falseMatchedIds: List<String>,
-        /** 施测过、且没有被点中/没定位到 —— 正确拒绝。 */
+        /**
+         * 施测过、且**完全没有激活任何装饰** —— 唯一算"正确拒绝"的情形。
+         *
+         * 注意（F02）：旧实现把 MISMATCH 也归到这里，等于"误中另一个词"被算成干净拒绝。
+         * 现在 MISMATCH 单独进 [misMatchedOther]。
+         */
         val correctRejections: Int,
+        /** 施测过、但回传了**另一个** id —— 不是干净拒绝，单列。 */
+        val misMatchedOther: Int,
+        val misMatchedOtherDetail: List<String>,
         /** 从未施测 —— 既不算缺陷也不算通过。 */
         val notProbed: Int,
         val notProbedIds: List<String>,
@@ -171,11 +199,14 @@ class Irm005TapTally(private val words: List<ExpectedWord>) {
         val perRisk = denominatorWords.groupBy { it.riskCategory }
             .mapValues { (risk, list) -> tallyOf(list.map { it.id }, risk) }
 
-        // expectedToFail：判据取反。点中了 = 缺陷；没点中/没定位到 = 正确拒绝；没施测 = 单列。
+        // expectedToFail：判据取反。点中了 = 缺陷；**完全没有激活** = 正确拒绝；没施测 = 单列。
+        // F02：回传了"另一个 id"不算干净拒绝（旧实现把它算成 correctRejections）。
         val expectedFailWords = scoped.filter { it.expectedToFail }
         var falseMatched = 0
         val falseMatchedIds = ArrayList<String>()
         var correctRejections = 0
+        var misMatchedOther = 0
+        val misMatchedOtherDetail = ArrayList<String>()
         val efNotProbed = ArrayList<String>()
         expectedFailWords.forEach { word ->
             val rec = records[word.id]
@@ -186,7 +217,11 @@ class Irm005TapTally(private val words: List<ExpectedWord>) {
                     falseMatched += 1
                     falseMatchedIds += word.id
                 }
-                else -> correctRejections += 1
+                rec.outcome == TapOutcome.NO_EVENT -> correctRejections += 1
+                else -> {
+                    misMatchedOther += 1
+                    misMatchedOtherDetail += "${word.id}->${rec.actualId}"
+                }
             }
         }
 
@@ -203,6 +238,8 @@ class Irm005TapTally(private val words: List<ExpectedWord>) {
                 falseMatched = falseMatched,
                 falseMatchedIds = falseMatchedIds,
                 correctRejections = correctRejections,
+                misMatchedOther = misMatchedOther,
+                misMatchedOtherDetail = misMatchedOtherDetail,
                 notProbed = efNotProbed.size,
                 notProbedIds = efNotProbed,
             ),

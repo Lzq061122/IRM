@@ -358,3 +358,149 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
   别急着抢写同一批文件，也别急着假设"它什么都没做"——**两种可能都存在，要用证据区分**。
 - **对策**：派单书 + registry 先落盘再派发。这样即使 agent 创建失败，
   下轮凭 `docs/qa/IRM-013/dev-workorder.md` 可原样重派，不丢上下文。
+
+## 2026-09-16 — 005 真机触摸已跑通，但装饰坐标不能独立证明正文词定位
+
+- **审计事实**：A1 从被测装饰的 rect 选择触摸点，经 UiAutomation 真实输入后只比较回传 id。
+  真值 pins 校验 JSON hash/条数，不验证实际正文字符 Range。若装饰先错位再回传自身 id，该判据仍可能成功；这是静态盲区推导，不是本轮设备复现。
+- **历史证据复核**：两轮原始 per-book 行均为基线 64/64、合成 30/32，跨块反向控制 falseMatched=4/4；18 行计数比较零差异。
+  重复性不能补足位置 oracle 的独立性，也不能把 93.75% 解释成已达到原合成 ≥98% 门槛。
+- **下轮避免**：独立标定正文目标后施测，核具体 occurrence、歧义拒绝与重排对应；保留装饰中心测试作回调冒烟。
+- **范围**：现有 spike 只写 debug 内存测量，未见真实学习事件污染；生产输入校验/生命周期已分配 014/016，不能把未实现生产前置误判为已发生事故。
+- **审计记录**：`docs/qa/IRM-005/report.md`、`evidence-contract.md`、`evidence-validation.md`。本轮未运行构建或设备测试，未变更 registry。
+
+## 2026-09-16 — 005 F01/F02 修复 + V01：判据换了，数字才动
+
+- **做了什么**：按 GPT-6 审计只处理 F01（成功判据只认证装饰 ID）与 F02（门槛/计账口径），
+  建了一套**独立正文 oracle**（离线从 EPUB 源 XHTML 推字符区间，钉 sha256；设备侧建 DOM `Range`，
+  施测点取**目标字符字形中心**；再用 `caretRangeFromPoint` 独立确认），并在 AVD 上跑两轮 V01。
+- **结果**：主分母 96/96 VERIFIED（含 softHyphen 4/4）；**跨块控制 4/4 仍误匹配**；
+  稳定性 reflow/rotation/chapterReturn 全绿；两轮只差 `applyMs`。
+- **根因（读 minified `readium-reflowable.js` 实证）**：Readium 的装饰命中测试是 click 处理器里
+  对每组 `items.**reverse()**` 逐个做 `clickableElement.getBoundingClientRect()` 的**矩形包含**判定，
+  **第一个命中者胜出**。旧 A1 从**装饰 overlay 中心**施测，同段相邻软连字符词的包围盒重叠
+  → 稳定落到 DOM 序靠后那个 → `s015/s017→s018` 两轮一致；改到目标词字形中心后 30/32→32/32。
+- **避免**：
+  ① 判据变了就别再拿新旧数字对比当"通过"——两数量的是不同的事，要**并列披露 + 解释差额来源**；
+  ② 施测点永远取**被测目标自身的几何**，不取叠加层包围盒；
+  ③ 按文件/href 过滤候选时**必须再带 bookId**（三本 baseline 的正文都叫 `OEBPS/chapter1.xhtml`，
+     漏掉这层会把别的书条目算进本页歧义集，试跑即踩到）；
+  ④ 离线真值生成器的锚**只对上下文窗口放宽空白，词内 NBSP/软连字符必须逐字符精确**，否则高风险样本被抹平。
+- **本机两个新坑**：
+  ① `assembleDebug` 在 `dexBuilderDebug` 报 `拒绝访问`（`desugar_graph/.../graph.bin`、`project_dex_archive/*.dex`）
+     —— Gradle 增量状态被上次运行残留的只读/占用文件卡住。处置：`./gradlew --stop` +
+     删 `app/build/intermediates/{desugar_graph,project_dex_archive,dex}` + `app/build/tmp/kotlin-classes/debug` 再编。
+     **不要**因此怀疑源码。
+  ② 模拟器上跑插桩要**把三项动画缩放置 0**；`scripts/run-instrumented-tests.sh` 是照 MIUI 真机需要设为 1.0 的，
+     AVD 上正好相反（会拖慢 `ActivityScenario` 的 RESUMED 等待）。
+- **真机未跑**：本轮 V01 只在 AVD（API35/x86_64）上执行。**AVD 结果不等于 005 要求的真机证据**，
+  该要求仍未关闭，别拿本轮数字宣布 005 通过。
+- **旋转要能不重建 Activity**：debug manifest 给 SpikeActivity 加
+  `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation|uiMode"`
+  （仅 debug），否则旋转会重建 Activity、整个会话与装饰全丢，根本测不了"旋转后同一 occurrence"。
+- **记录**：`docs/spikes/IRM-005-v01-report.md`；原始日志 `.workbuddy/run-logs/v01-round{1,2}-logcat.txt`。
+
+## 2026-09-16 — 005 V01 真机复跑：AVD 的 96/96 没有复现，且差异被对照实验归因
+
+- **坑**：同一份 APK、同一套测试、同一个 oracle，**真机主分母 84/96（横屏）/ 94/96（竖屏）**，
+  而 AVD 是 96/96。若只跑真机不看 AVD、或只看用例 `OK (4 tests)`，会得出完全相反的结论
+  —— **用例全过 ≠ 判据达标**（判据把 `TAP_DRIFT`/`WRONG_TARGET` 都算"测完了"，不是 fail）。
+- **根因一：排版相关的装饰包围盒重叠（产品侧问题）。**
+  唯一变量是 `column-count`：真机竖屏 1 列 → softHyphen 4/4；真机横屏 2 列 → 2/4（`s015/s017→s018`）。
+  **而且失败会随排版换人**：竖屏下变成 `s023/s025→s026`，数量恒为 2/32。
+  → 证明这不是某个词的文本处理问题，而是 §2026-09-16 那条"`items.reverse()` 矩形包含、第一个命中者胜出"
+  机制在**真实设备上的必然外溢**。`caretRangeFromPoint` 确认点对了字符，Readium 仍回传相邻词。
+- **根因二：标定退化被表述成 reader 漂移（测试工具问题）。**
+  complex-markup 全灭 10/10 的真因是**标定采了一次坏样**（`offset=(-31.0,44.5)`，
+  其余全部 `offset=(1.0,61.4)`）→ 整组同向偏 `d≈(+12,+5)` CSS px → 撞上
+  `TAP_POINT_TOLERANCE_CSS=3.0` → **在判据 (a) 就被记 `TAP_DRIFT`，根本没走到 (c) 的 caret 检查**。
+  竖屏下标定恢复干净，该组 10/10 全过。
+- **避免**：
+  ① **AVD 结果不得外推真机**，反之亦然；两边都跑过才叫"设备无关"结论；
+  ② **判据链里"输入保真"（我们请求的点 vs 页面收到的点）与"被测对象行为"必须能分辨**——
+     本轮把标定残差带进判定结果就能自动区分，靠人工比对 `calib` 行是运气；
+     容差若按某一台设备的标定精度定，换设备必然误判；
+  ③ **复跑前先记录设备方向/列数**（`settings get system user_rotation` + logcat 的 `oracleViewport.columnCount`），
+     报告里必须写明——这是本轮唯一的自变量；
+  ④ 做受控对照（临时改方向）**跑完必须恢复用户原设置**。
+- **真机操作新坑**：`appops set` 对 `com.irm.irm.debug.test` **静默失败**（真机 `MIUIOP(10021)`
+  只对主包定义，`appops get <test包>` 里根本没这条 op）。**只需设主包那一个**。
+- **顺带确认**：`caretRangeFromPoint` 在 MIUI V816 / Android 13 / WebView 151 上**可用**（96 条全 `sup=true`），
+  原"真机可能不可用"的顾虑消除；但真机上 `page` 恒为 `0/1`（语料不超一屏），
+  **"旋转后 `pageCount` 变化证明真的重排"这条正向证据在真机上缺失**，别顺手写"已验证重排"。
+- **记录**：`docs/spikes/IRM-005-v01-report.md` §9.1/§12.1；
+  原始日志 `.workbuddy/run-logs/v01-realdevice-round{1,2}-logcat.txt`、`v01-realdevice-portrait-logcat.txt`。
+
+## 2026-09-16 — 判据改造：把"标定退化"与"reader 漂移"分开，并把排版列数变成常驻维度
+
+上一轮的 005 V01 真机报告暴露了两个**工具侧**（非产品侧）缺陷，本轮改完。教训本身有两个。
+
+- **坑一：拿结论去解释前提（循环论证）。**
+  发现 complex-markup 全组偏 `d≈(+12,+5)` 后，最省事的修法是"偏差大就算标定坏了"——
+  这会让"reader 真的漂移了"永远能被标定背锅。
+  **正确姿势**：只判**标定采样本身**是否自洽，与观测结果无关。
+  本轮判据：`scale` 偏离 `dpr` 超 1%，或任一 `offset` 为负（webView 左上角不可能在窗口外）。
+  `scale=2.2903 offset=(-31.0,44.5)` 因此被抓出，而正常样本 `offset=(1.0,61.4)` 不受影响。
+  → **通则：判"工具坏了"的证据必须来自工具自身，不能来自被测对象的表现。**
+- **坑二：合并报数 = 用达标的那一列掩盖不达标的那一列。**
+  同一份 APK，`column-count=1` 失败在 `s023/s025→s026`，`=2` 在 `s015/s017→s018`，数量恒 2/32。
+  合并成一个 `accFixed` 后，两个"各错 2 条"的条件互相稀释成"看起来还行"。
+  → **通则：只要存在已知会改变结果的自变量（排版、字号、方向、ROM），报告就必须按该变量分列，
+  并且门槛要按"每一列都达标"来判，不能按加权平均。**
+- **顺带发现的口径陷阱**：分列后的**列分母 ≠ 全局预注册固定分母**（列分母=该列实际目标数，
+  全局=预注册 96/32，漏测不缩）。两者不能互相套用；已在单测里钉住（`columnDenominatorIsPerColumnAndNotTheGlobalFixedOne`）。
+- **顺带发现的自欺风险**：能力分栏里"跨排版"栏在无数据时分子曾算出 `0`（`count{}` 的默认值），
+  会被读成"0 列达标"。已改为 `null` —— 与铁律 `UNOBSERVED = score == null`（**绝不能写成 0**）同源。
+  → **通则：凡是"没测到"的位置，一律 `null`，绝不落成 `0`；`count{}` / `sum()` / 默认初值是最常见的漏点。**
+- **避免**：改判定口径时，同步补本机单测（本轮 5 项），并把"这条口径改了"与"问题解决了"分开写进报告
+  ——本轮产品问题（装饰重叠、跨块假词）**一个都没解决**，改的只是"下一轮报告会不会说实话"。
+- **记录**：`docs/spikes/IRM-005-v01-report.md` §9.2；代码 `app/src/debug/.../Irm005OracleTally.kt`、
+  `app/src/androidTest/.../Irm005V01Test.kt`、`app/src/testDebug/.../Irm005OracleTallyTest.kt`。
+
+## 2026-09-16（下午续）— fault injection 的注入点必须落在"能被别的东西看见"的那一半
+
+为了让 `CALIBRATION_SUSPECT`（只在标定可疑时才走的分支）**真的被触发一次**，
+本轮加了设备侧 fault-injection 用例。第一版注入是错的，且**本机单测还"通过"了**。
+
+- **坑三：fixture 可以比产品更容易骗过你 —— 注入了一个数学上的 no-op。**
+  初版把**第二次采样点的屏幕坐标** `s2` 沿两点连线朝 `s1` 拉 15%，想在设备上造出坏标定。
+  AVD 第一轮直接打脸：`Tests run: 5, Failures: 1 — CALIBRATION_SUSPECT 必须 > 0（实际 0）`。
+  根因是**两点标定恒等自洽**：
+  ```
+  o = (s - offset)/scale_true;  dx = o2-o1 = (s2-s1)/scale_true
+  scale_fit = (s2-s1)/dx ≡ scale_true      // 分子分母同比例变化，与 s 无关
+  ```
+  挪注入点永远骗不过两点标定——**因为注入点和自报点本来是同一件事的两面**。
+  → **通则：做 fault injection 时，先写下"这个量是被谁看见的"。只改"我注入的那一半"、
+  不改"别人观察到的那一半"，等于什么都没改；而两半有确定函数关系时，改任何一半都可能被关系本身吸收掉。**
+- **坑四（更值得记）：本机单测之所以"绿"，是因为 fixture 把物理上不可能的组合同框了。**
+  初版 JVM 单测"通过"了 —— 因为它的 fixture 只挪 `s2`、不挪页面自报的 `o2`（**设备上不存在这种组合**），
+  于是人造出一个偏离，看起来注入生效。**AVD 才是那个说真话的**。
+  → **通则：模拟设备两步操作的 fixture，必须保持两步之间的物理约束；
+  否则单测证明的是"fixture 自洽"，不是"逻辑正确"。**
+  修正后的单测把两面都钉住：物理一致的移动 = 断言 `scale_fit ≡ dpr` 且不可疑；
+  物理不一致的移动 = 可疑，但**显式标注"设备上不可能"**，防止后人当证据引用。
+- **正确的注入点**：改**页面自报坐标** `o2`（与真机坏样同源——真机坏样就是"采样点与落点对不上"：
+  落点被记成了别的位置）。回撤 2.5% → `scale` 放大 2.56%、`offset` 转深负：
+  纯 JVM 复算得 `scale=2.3077 offset=-9.2`，与真机坏样 `scale=2.2903 offset=(-31.0,44.5)` **同号同量级同判据命中**。
+- **AVD 实测 A/B（同 APK、同书、背靠背）**：注入轮 `calibSuspect=7 tapDrift=0 explicitFailures=0
+  accProbed=1.0000 accFixed=0.65(invalidated)`；干净轮 `calibSuspect=0 accFixed=1.0000`。
+  **`accProbed=1.0` 是关键**：能测的全对 → reader 没问题；7 条测不了的被正确归给工具。
+  改造前这 7 条会静默落进 `TAP_DRIFT` 被读成"reader 漂移"——**与 §9.1 里 complex-markup 被误读是同一机制**。
+- **坑五（真机上已修、本轮复现口径）**：`offset` suspect 阈值曾是 `-1.0`，
+  结果一组**完全健康**的标定（`scale` 只偏 dpr 0.16%）算出 `offsetX=-1.1` 被误判成工具故障。
+  真机真实坏样是 `-31.0`，差一个数量级 → 阈值改为 **`-8.0`**。
+  → **通则：阈值必须落在信号与噪声之间。"更严"不是"更好"：漏报让假结论流出去，
+  误报让真结论被作废，两者都是有毒的。**
+- **坑六（门禁取数）**：`app/build/test-results/` 下同时有 `testDebugUnitTest/`（本轮，10 文件）
+  与**陈旧的** `testReleaseUnitTest/`（09-15 23:50，5 文件）。直接对整个 `test-results/` 求和
+  会得到虚高的 136 并顺带引用陈旧 release 数（坑 21 的变体）。
+  → **取数必须按子目录 + 校验 mtime 窗口**，本轮 29/29 文件全部 ≥14:35 才算数。
+- **AVD 口径**：`appops set … 10021` 在 AVD 上必然报 `Bad operation #10021`（MIUI 专属 op），
+  **这是预期行为不是故障**，AVD 无需该设置。判定只看 `OK (N tests)` / `FAILURES!!!`
+  （`INSTRUMENTATION_CODE: -1` 在全绿时也会出现）。
+- **避免**：AVD 竖屏只有 `colCounts=[1]`，跨排版栏如实力报 `INCONCLUSIVE` ——
+  **不得**把 AVD 的 `perColAccFixed=1:1.0000` 与真机的 84/96、94/96 混读。AVD 是"工具自检通道"，
+  不是"产品达标证据"。
+- **记录**：`docs/spikes/IRM-005-v01-report.md` §9.2.4 / §9.2.5 / §12.1.1；
+  原始日志 `.workbuddy/run-logs/avd-v01-hardened-round2-{instrument,logcat}.txt`。

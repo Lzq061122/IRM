@@ -32,6 +32,17 @@ object Irm005TruthPins {
 
     const val SYNTHETIC_ASSET = "expected-words-synthetic.json"
 
+    /**
+     * V01 的独立正文 oracle（`irm005/irm005-oracle.json`）。
+     *
+     * 它是"施测位置与期望文字"的唯一真源，由 `spikes/readium-word-interaction/corpus/build_oracle.py`
+     * 直接从 EPUB 源 XHTML 推出（不经过 Readium、不读装饰 rect）。
+     * 与真值表一样必须钉死：oracle 被改动而没人发现，V01 的结论就整体失效。
+     */
+    const val ORACLE_SHA256 = "74070c580da592422374392ab859c89ab29d052e4eac13d242cc6107da683c32"
+    const val ORACLE_ENTRY_COUNT = 100
+    const val ORACLE_ASSET = "irm005/irm005-oracle.json"
+
     class TruthPinMismatchException(message: String) : IllegalStateException(message)
 
     /**
@@ -68,6 +79,42 @@ object Irm005TruthPins {
     fun sha256(text: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    /**
+     * 校验设备上实际加载到的**正文 oracle**内容。
+     *
+     * 与 [verify] 同样硬失败：oracle 是 V01 施测位置与期望文字的唯一真源，
+     * 它一旦漂移，"命中正确 occurrence"的结论就整体不可信。
+     */
+    fun verifyOracle(content: String) {
+        val actual = sha256(content)
+        val problems = ArrayList<String>()
+        if (actual != ORACLE_SHA256) {
+            problems += "sha256 不一致(实际=$actual 钉子=$ORACLE_SHA256)"
+        }
+        val parsed = runCatching { OracleParser.parse(content) }.getOrElse { null }
+        if (parsed == null) {
+            problems += "解析失败"
+        } else if (parsed.entries.size != ORACLE_ENTRY_COUNT) {
+            problems += "条数不一致(实际=${parsed.entries.size} 钉子=$ORACLE_ENTRY_COUNT)"
+        } else {
+            val inBlock = parsed.entries.count { it.isInBlock }
+            val cross = parsed.entries.count { it.isCrossBlockOnly }
+            if (inBlock + cross != ORACLE_ENTRY_COUNT) {
+                problems += "oracleKind 分布异常(inBlock=$inBlock cross=$cross)"
+            }
+            if (parsed.v01.mainSet.size != inBlock) {
+                problems += "v01.mainSet(${parsed.v01.mainSet.size}) 与 IN_BLOCK 条数($inBlock) 不一致"
+            }
+        }
+        if (problems.isNotEmpty()) {
+            throw TruthPinMismatchException(
+                "正文 oracle 与钉子不符：${problems.joinToString("；")}。" +
+                    "oracle 由 build_oracle.py 生成，改动后必须重新同步 assets 并更新 Irm005TruthPins，" +
+                    "否则 V01 的\"命中正确 occurrence\"结论整体失效 —— 已硬失败。",
+            )
+        }
     }
 
     private fun expectedSha256(which: String): String = when (which) {
