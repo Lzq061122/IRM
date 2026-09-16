@@ -10,6 +10,7 @@ Scope: IRM-005 V01 尖刺工具链（非派单状态）
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.2 2026-09-16 | role=Incoming Agent (handoff verifier) | model=WorkBuddy | editor=incoming-agent | note=§0/§5.4/§8 同步落库状态：005 尖刺树以 d4ade87（26 文件 / +8629）提交，门禁 178 用例 + lint 0 Error + assembleDebug 通过
 v1.1 2026-09-16 | role=Incoming Agent (handoff verifier) | model=WorkBuddy | editor=incoming-agent | note=§5 失准修正：原称「三个文件是本轮全部改动」，实测脏文件为 10 个已跟踪修改 + 16 项未跟踪；改为完整清单 + 按原子单元提交粒度，并补 registry IRM-005.note 陈旧提示
 v1.0 2026-09-16 | role=IRM-005 V01 Spike Executor | model=WorkBuddy | editor=spike-executor | note=首版：AVD 轮次结束后的会话级交接（判据改造 + fault injection + 178 用例门禁），含三个 untracked 源文件清单与未提交状态
 -->
@@ -34,8 +35,8 @@ v1.0 2026-09-16 | role=IRM-005 V01 Spike Executor | model=WorkBuddy | editor=spi
 | 项 | 值 |
 |---|---|
 | 工作区 | `E:\IRM`（纯 ASCII，唯一真源） |
-| git HEAD（**仅记录，不追新**） | `8943de0`（`docs(IRM): 补正 HANDOFF 的自指信息——同步已落库，HEAD 行改为不追新`） |
-| 本段工作是否已提交 | **否**（三个源文件仍是 untracked，见 §5） |
+| git HEAD（以 `git log -1` 为准，本行不追新） | 记录时刻 `d4ade87` |
+| 本段工作是否已提交 | **已提交**（`d4ade87`，26 文件 / +8629，见 §5.4） |
 | 最近一次全量门禁 | 2026-09-16 **14:38**，`--rerun-tasks`，**178 用例 / 0 失败 / 0 错误** |
 | 最近一次设备门禁 | 2026-09-16 **14:33** AVD，`am instrument … Irm005V01Test` → **`OK (5 tests)` / 208.127s** |
 | 本轮是否改了产品代码 | **完全没有**（`app/src/main`、`core/**` 一行未动） |
@@ -324,7 +325,21 @@ clean    scaleX=2.2535 offsetX=-1.1   suspect=true   ← 健康标定被误判�
 
 `IRM-005.note` 仍是 **2026-09-14** 版本，**未吸收 09-16 的 V01 真机轮**
 （真机横屏 84/96、竖屏 94/96、AVD 96/96 三者**不可通约**，以及两个未解决缺陷）。
-后果：**任何人读 registry 都会拿到过时的 005 结论**。建议在提交 005 尖刺时由编排层同步补 note。
+后果：**任何人读 registry 都会拿到过时的 005 结论**。建议由编排层同步补 note。
+
+### 5.4 已落库（2026-09-16 23:5x，接手方执行）
+
+`d4ade87` `feat(IRM-005): 落地 V01 尖刺工具链——预注册 oracle 判据、标定/跨排版分列、fault injection`
+**26 文件 / +8629 / -8**，按上面 A+B+C 一个原子单元提交（排除 `.workbuddy/run-logs/**`）。
+
+落库前门禁（**同窗口 23:46–23:57**）：
+
+| 项 | 结果 |
+|---|---|
+| JVM 单测（app 101 + domain 46 + text-processing 26 + fixtures 5） | **178 / 0 失败 / 0 错误** |
+| `:app:lintDebug --rerun-tasks` | 41 issues / **0 Error** / 0 Fatal，报告 mtime 23:57 ✓ |
+| `assembleDebug` | 通过 |
+| `testReleaseUnitTest` | **未复跑（XML 仍 09-15 23:50，35 项）→ 不得引用** |
 
 ---
 
@@ -379,7 +394,8 @@ clean    scaleX=2.2535 offsetX=-1.1   suspect=true   ← 健康标定被误判�
 
 1. **先读**：本文件 → `_shared/iron-rules.md` → `_shared/two-group-collaboration.md`
    → `_shared/device-guide.md` → `workorders/registry.json`。
-2. **确认三个 untracked 文件的提交归属**（向编排层，见 §5），**不要自行 commit**。
+2. ~~确认三个 untracked 文件的提交归属~~ —— **已于 `d4ade87` 完成**（见 §5.4）。
+   剩余待办只剩 §5.3 的 **registry `IRM-005.note` 补写**（编排层独占，Agent 不得改）。
 3. **若继续做 005 工具链**：下一个最有价值的是把**几何测量**补上
    （§7.1-1 的装饰包围盒重叠至今只有"观察结论"、无独立几何证据），
    这需要一条**不依赖"点是否落在目标字符上"**的独立测量通道。
