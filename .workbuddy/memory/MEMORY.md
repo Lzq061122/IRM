@@ -26,7 +26,7 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 - 环境变量：PowerShell 5.1（不支持 `&&`）；构建时显式 `export JAVA_HOME='D:\dev\jdk17'`。**不要设 GRADLE_USER_HOME**，D 盘缓存目录会"拒绝访问"，用默认 `C:\Users\Administrator\.gradle`。
 - 已实测：**中文工程路径会导致 Gradle 测试 worker 报 ClassNotFoundException**（classpath URL 编码），必须用纯 ASCII 路径构建。`gradle.properties` 里的 `android.overridePathCheck=true` 只是为了绕过 AGP 的路径拒绝，不解决该问题。
 - 三个源：dl.google.com、plugins.gradle.org、repo1.maven.org 可达；developer.android.com 被拦。curl 下载大文件用 `--http1.1 -C -` 续传。
-- **真机（2026-09-13 起可用）**：小米平板5 `M2105K81AC`（elish），序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a，连接稳定。（曾用的小米手机 `6f587f13` / API 36 因 USB 线接触不良弃用。）
+- **设备（2026-09-16 口径）**：**AVD `IrmApi35`（API 35 / x86_64 / google_apis）是当前主力验证通道** —— WHPX 可用、无 MIUI 拦截、插桩前置全免，`scripts/run-instrumented-tests.sh` 可直接复用（启动须 `run_in_background` 常驻，`nohup ... &` 会被回收连带杀掉）。真机小米平板5 `M2105K81AC`（elish / `2dc04571` / Android 13 / API 33 / arm64-v8a）**USB 在 Windows 物理层不枚举**（需换线/换 USB 口），只有点名必须真机的 IRM-025 非它不可。曾用小米手机 `6f587f13` 因线材接触不良弃用。
 
 ## 真机插桩测试铁律（MIUI 专属，违反必静默挂死）
 - **不要直接跑 `./gradlew connectedDebugAndroidTest`。** UTP 运行前重装 APK → MIUI 重置 appops → `MIUIOP(10021)` 打回 `ignore` → 测试卡在 MIUI 的「启动应用 / 是否允许」弹窗上；UTP 的 `am_instrument_timeout` 是**一年**，不会自行失败。
@@ -45,19 +45,31 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
 - AGP 8.7.3 / Kotlin 2.0.21 / Gradle 8.9 / Compose BOM 2024.12.01 / minSdk 23 / compileSdk+targetSdk 35 / buildTools 35.0.0。
 - 图标用 `material-icons-extended`（core 只有 49 个图标，没有"书"类）。
 
-## 进度台账（2026-09-14 核对 registry）
-- **DONE 7**：IRM-001 / 002 / 003 / 004 / **005（CONDITIONAL GO）** / 010 / 011。**PENDING 2**：IRM-006、IRM-015（均不需要设备）。**BLOCKED 16**。
-- 测试：24 个 JVM 单测全绿 + **13 个真机插桩测试全绿**（`OK (13 tests)`；145.319s / 144.784s 两次可复现）。
+## 进度台账（2026-09-16 核对 registry，HEAD `0358b3b`）
+- **DONE 11**：001 / 002 / 003 / 004 / **005（CONDITIONAL GO）** / 006 / 009 / 010 / 011 / 012 / 015。
+  **IN_PROGRESS 1**：**013**（派单书 `docs/qa/IRM-013/dev-workorder.md` 已落盘，三切片代码未产出 —— 当前最高杠杆）。
+  **PENDING 1**：007（无阻塞，可与 013 并行）。**BLOCKED 12**：008 / 014 / 016 / 017 / 018 / 019 / 020 / 021 / 022 / 023 / 024 / 025。
+- **关键路径**：013 → 014 → 016 → 017 → 019/020 → 021/022 → 023 → 024 → 025。
+  两条外部阻塞：① 词典数据源许可未确认（018/019）；② 真机 USB 物理层不枚举（025 必须真机）。
+- 门禁现状（2026-09-16 02:04 `--rerun` 全量重跑）：全模块 JVM **158 用例 / 28 类 / 0 失败**
+  （debug 口径；含 release 变体 193 / 33）；设备插桩最新 **`OK (29 tests)` / 145.98s**（AVD）。
+  ⚠️ 判"绿"看 `build/test-results/**/TEST-*.xml` 的 mtime 是否同窗口 —— Gradle 增量会拼出假绿（HANDOFF 坑 21）。
 - IRM-001 真机验收：冷启动 832ms，MainActivity 正常，底部导航切换可用。IRM-003 真机验收：FK 拒绝孤儿行、book contentHash 唯一、event dedupeKey 唯一、事务整体回滚、book 删除级联（occurrence 删除保留 event）、list 删除级联不删共享 entry、10 个必需索引齐全。
 - **IRM-005 真机矩阵（2026-09-14，两轮）**：A1 基线 N=64 **100.00%**（64/64，notProbed=0、noEvent=0）；A1 合成 N=32 **93.75%**（唯一失败类别 softHyphen 2/4，两轮方向一致 `s015->s018`/`s017->s018`）；跨块级越界控制组 **4/4 被误匹配**；A2 达标；A3/A4/A6 无破坏（A4 度量逐项相等）；**A5 无有效证据**（需重测）；A7 有时间数字、**内存增量未测**；A8 计数类指标 0 项不一致。完整结论在 `docs/spikes/IRM-005.md` 第 8 节。
-- **IRM-005 暴露的两条硬约束（已挂到 IRM-013/014）**：① 词级命中消歧必须用事件 `point` + 词自身字符级 rect 求交，不得依赖装饰 rect 命中测试；② Readium 的 `Locator.Text` 会**跨块级 `<p>` 拼接文本**（`green`+`house` → `greenhouse`）→ **"词边界是否允许跨块级"须由 IRM-009 在规格层面拍板**，否则会把读者没看过的"词"计入证据。
-- 唯一阻塞：**词典许可未确认**（IRM-018/019）。
-- AVD 不可用原因：`Sdk\system-images\android-34\google_apis_playstore\x86_64\` 是空壳（仅 .installer），需补 1.5~2GB 镜像；且 IRM-005 按规格必须真机，模拟器过不了关口。
+- **IRM-005 暴露的两条硬约束（已挂到 IRM-013/014）**：① 词级命中消歧必须用事件 `point` + 词自身字符级 rect 求交，不得依赖装饰 rect 命中测试；② Readium 的 `Locator.Text` 会**跨块级 `<p>` 拼接文本**（`green`+`house` → `greenhouse`）→ 该问题已由 **ADR-0009 拍板**（块间留 +1 分隔符空隙，**块边界 = 硬词边界**），IRM-013 只需沿用，不要再重新讨论。
+- 唯一实质性外部阻塞：**词典许可未确认**（IRM-018/019），连带锁死 020~024。
+- **IRM-012 已完成**（`de59444` 实现 + `480bdb9` QA 第二波）：`data/vocabulary` + `feature/vocabulary_import`，
+  真 Room 断言（幂等 / revision 不覆盖历史 / 事务回滚 / 删除级联保留共享 entry）+ AVD 上的 UI 端到端；
+  仲裁 **A-001** 行号口径（`totalLines` 不含表头；`RejectedRow.lineNumber` 用物理行号）、
+  **A-002** DEV 越界改了禁止区 `IrmDatabase.kt` 的 KDoc（降级不阻断，结构性改动一律退回）。
 - IRM-010/011 有意偏离依赖顺序：纯 JVM NLP 内核自底向上先行，与 IRM-009 的集成推迟到 IRM-013。
 - IRM-011 指标（独立 gold 语料 366 条、难例 44.3%）：precision 98.6% / recall 99.5%（门槛 97%/95%）；难例子集 precision 96.9%，根因无 POS 消歧，属规格 Non-Scope。
-- **IRM-009 抽取内核已完成并提交**（`d656af9`，2026-09-15）：`core/text-processing/extraction`（纯 Kotlin，零 Readium 依赖）落地，ADR-0009 拍板"词边界不得跨块级"，17 个新测试全绿。
-  - **阻塞项（编排层独占）**：`app` 模块未依赖 `:core:text-processing`，`data/chapter` 适配器（须读 Readium）需编排层在 `app/build.gradle.kts` 加 `implementation(project(":core:text-processing"))` 后才能落地；该 build 文件 agent 不得改（AGENTS.md §三）。适配器代码已就绪待补。
-  - `scripts/verify.ps1` 不含 `:core:text-processing:test`，IRM-009 抽取测试不在标准门禁内（改它动 baseline，归编排层）。
+- **IRM-009 已收尾 DONE**：内核 `d656af9`（`core/text-processing/extraction`，纯 Kotlin 零 Readium）+ 适配器 `c9e566d`
+  （`data/chapter` 三件套；`app` 的依赖由编排层在 `app/build.gradle.kts` 补齐）。抓到真缺陷：
+  `resolveLink` 曾按 `spineIndex` 兜底 → 把"这一章读不到"伪装成 OK 并**读成另一章**（静默污染证据），
+  已改为只认 href；**通则：身份匹配失败时不要拿"位置"兜底**。
+  ⚠️ 旧记录"`verify.ps1` 不含 `:core:text-processing:test`"**已于 2026-09-15 修复**（现跑六个任务）；
+  引用"某处有缺口"前必须打开现状文件核实，别引流水账。
 - 旧副本清理**已完成**（2026-09-14）：删除前独立复核为**零独有源码**；留档在 `E:\IRM\.workbuddy\` ——
   `stale-copy-source-archive-2026-09-14.zip`（174 KB / 99 文件，长期保留）+
   `stale-copy-FULL-archive-2026-09-14.zip`（112 MB，含可再生的构建产物，可删）。
