@@ -517,6 +517,8 @@ adb -s emulator-5554 shell getprop sys.boot_completed
 ## 7. 提交历史（近期）
 
 ```
+4c7a65c docs(IRM): 状态文档全面同步——HANDOFF v3.8 / AGENT_CONTEXT / README / WORKFLOW v1.3
+a1e107f docs(memory): 补记 09-15 夜间 IRM-009 收尾，并同步项目长期记忆到 09-16 盘面
 0358b3b chore(IRM-013): 落派单书并开工, registry 转 IN_PROGRESS
 480bdb9 chore(IRM-012): QA 第二波落地 A-001 行号口径并裁决遗留脚本 A-003
 de59444 feat(IRM-012): 落地版本化词表导入（解析+预览+revision+UI），派单转 DONE
@@ -539,11 +541,11 @@ c71b9d1 feat(IRM-006): 建成 EPUB 导入管线与书架，真机验收待补
 fb04492 chore(IRM): 删除废弃旧副本，留档精简归档并记录两条教训
 ```
 
-> **HEAD = `0358b3b`**（2026-09-16 02:47）。`fb04492` 之后共 19 个提交，主线动作依次为：
+> **HEAD 以 `git log -1` 为准，本行不追新**。最近两个提交：
+> `4c7a65c`（本文件 v3.8 与另外三份状态文档的同步）与 `a1e107f`（memory 补记与长期记忆同步）。
+> `fb04492` 之后共 21 个提交，主线动作依次为：
 > IRM-006 建成并跑通设备门禁（`c71b9d1` → `28eb2a5`）→ IRM-015 落地（`405ce37`）→ IRM-009 抽取内核与适配器收尾
 > （`d656af9` → `c9e566d`）→ IRM-012 落地并结案（`b99980b` → `de59444` → `480bdb9`）
-> → registry 级联放行与状态台账（`61220dd`）→ IRM-013 派单书落盘并转 IN_PROGRESS（`0358b3b`）。
+> → registry 级联放行与状态台账（`61220dd`）→ IRM-013 派单书落盘并转 IN_PROGRESS（`0358b3b`）
+> → 状态文档全面同步（`a1e107f` / `4c7a65c`）。
 > 两次设备/文档口径修正见 `b280e0a`（v3.6 交接文档）与 `683278d`（WORKFLOW v1.2）。
->
-> ⚠️ **本文件（v3.8）与 `AGENT_CONTEXT.md`、`README.md`、`WORKFLOW.md` 的本次同步尚未提交**，
-> 下次提交时一并带上，并升级 HEAD 记录。已提交的只有 registry（随 `0358b3b`）。
