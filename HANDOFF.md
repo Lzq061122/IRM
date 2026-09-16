@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Handoff
-Version: 3.7
+Version: 3.8
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-15
+Updated: 2026-09-16
 Target: Incoming Agent (next session)
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v3.8 2026-09-16 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=全文同步 registry `2026-09-16T02:05` / HEAD `0358b3b`：第 1 节计数改为 DONE 11 / IN_PROGRESS 1（IRM-013）/ PENDING 1（007）/ BLOCKED 12；新增第 3.2 节「IRM-012 已结案」与第 3.3 节「IRM-013 在途」；测试数字改为实测（全模块 JVM 158 用例 / 28 类 0 失败；设备门禁 OK (29 tests)）；第 7 节提交历史补到 0358b3b
 v3.7 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增第 3.1 节「IRM-009 已收尾（DONE）」：data/chapter 适配器三件套落地、app 依赖补齐、抓到的 href/index 兜底缺陷；第 1 节计数改为 DONE 10 / PENDING 2 / BLOCKED 13 并写明**下一个最高杠杆是 IRM-012**（013 唯一真实前置）；第 6 节跨块级词边界改为「已由 ADR-0009 拍板」；第 4 节新增坑 20（安全闸拦 rm -rf，改用 --rerun）
 v3.6 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=第 1 节计数改为 DONE 9 / IN_PROGRESS 1 / BLOCKED 13；第 3 节「接手第一件事」改为 IRM-006 已结案，新增「真机不可得时的第三条路：AVD」小节（含 WHPX 判定与三个误导信号、config.ini 三处必改、nohup 会被杀）；作废原「未验证（设备离线）」清单与「IRM-015 在途未验证」小节；第 7 节补 405ce37 / 28eb2a5
 
@@ -23,8 +24,8 @@ v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 
 # IRM 交接（HANDOFF）
 
-> **接手顺序：先读本文件 → `_shared/` 四件套 → `workorders/registry.json` → 再干活。**
-> 更新：2026-09-14 12:05
+> **接手顺序：先读本文件 → `_shared/` 六件套 → `workorders/registry.json` → 再干活。**
+> 更新：2026-09-16 10:2x（同步 registry `2026-09-16T02:05` + git HEAD `0358b3b`）
 > **本文件不含生命周期状态；派单状态唯一权威是 `workorders/registry.json`。**
 
 ---
@@ -52,27 +53,29 @@ v3.0 2026-09-14 | role=Project Governance Maintainer | model=WorkBuddy | editor=
 
 IRM = **从真实英文阅读行为中积累「可解释」词汇证据的、本地优先 EPUB 阅读器**（Android）。
 不是 AI 阅读器，不是背词软件。规格基线 `IRM Implementation Specification v0.1.md`（工程内副本）。
-派单制推进 IRM-001～025。**当前 DONE 10 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/
-006 / 009 / 010 / 011 / 015；IN_PROGRESS 0 个；PENDING 2 个（007 / 012）；BLOCKED 13 个。
-Phase 0 已 5/5 收口。**
+派单制推进 IRM-001～025。**当前 DONE 11 个：001 / 002 / 003 / 004 / 005（CONDITIONAL GO）/
+006 / 009 / 010 / 011 / 012 / 015；IN_PROGRESS 1 个（IRM-013）；PENDING 1 个（IRM-007）；
+BLOCKED 12 个。Phase 0 已 5/5 收口，Phase 2 已 4/5（差 013）。**
 
-> 🎯 **下一个最高杠杆是 IRM-012，不是 009 的后续修补**（2026-09-15 23:52）：
-> IRM-009 已收尾转 DONE，但 **IRM-013 的依赖是 009/010/011/012 —— 前三者现在都 DONE 了，
-> 013 唯一的真实前置是 IRM-012（Versioned Vocabulary List Import，PENDING、不依赖设备与许可）**。
-> 012 一动，013 → 014 → 016 整条链才真正解锁。IRM-007（Reader Shell）价值其次但同样无阻塞。
+> 🎯 **当前最高杠杆是 IRM-013（已在途）**（2026-09-16 02:05）：
+> IRM-012 于 2026-09-16 转 DONE，**013 的四项前置（009 / 010 / 011 / 012）已全部满足**，
+> 派单书 `docs/qa/IRM-013/dev-workorder.md` 已落盘、registry 转 IN_PROGRESS，三切片代码尚未产出。
+> **013 一动，`014 → 016 → 017` 整条链才真正解锁。**
+> 平行的第二选择是 **IRM-007（Reader Shell，无阻塞，独占区与 013 不重叠，可并行）**。
 （本节计数只为速览，**权威仍是 `workorders/registry.json`**。）
 
-> ✅ **两条路障都已清**（2026-09-15）：
-> 1. **IRM-015 已验证并提交** `405ce37`（debug 125 用例 / release 22 用例全 0 失败，lint Error=0）。
-> 2. **IRM-006 已结案**（commit `28eb2a5`）：真机仍连不上，但改用 **AVD** 跑通
->    两轮 `OK (18 tests)`，SAF 手动路径也走通了。
+> ✅ **三条已清**（2026-09-15 ~ 09-16）：
+> 1. **IRM-015 已验证并提交** `405ce37`（按 09-16 复测口径：全模块 JVM 158 用例 / 28 类 0 失败，lint Exit 0）。
+> 2. **IRM-006 已结案**（commit `28eb2a5`）：真机仍连不上，但改用 **AVD** 跑通两轮 `OK (18 tests)`，SAF 手动路径也走通了。
+> 3. **IRM-012 已结案**（commit `de59444` + `480bdb9`）：设备门禁 `OK (29 tests)`，见第 3.2 节。
 >
 > ⚠️ **真机（小米平板5 `2dc04571`）仍未连上** —— Windows 物理层不枚举，
 > 需**换线 / 换 USB 口**。但只要不是点名必须真机的派单（只有 IRM-001/005/025 是），
 > **用 AVD 就能推进**，别再把"设备连不上"当成停工理由。
 > 接手先读第 3 节的「🔴 先解决设备连不上」与「✅ AVD 第三条路」。
 
-对外汇报稿见 `docs/reports/IRM-项目进度汇报-2026-09-14.md`（自包含，可直接转发给外部评审 AI）。
+对外汇报稿见 `docs/reports/IRM-项目进度汇报-2026-09-14.md`（自包含，可直接转发给外部评审 AI）
+—— ⚠️ **该稿停在 09-14（当时 DONE 7），对外转发前必须先按 registry 重出**。
 
 ## 2. 必读（先学后做，别跳）
 
@@ -173,7 +176,7 @@ bash scripts/run-instrumented-tests.sh
 ### ✅ IRM-009 已收尾（2026-09-15 晚，编排层）—— 细节见第 3.1 节
 
 抽取内核（`d656af9`）之外的最后一块拼图 `data/chapter` 已落地，009 转 **DONE**。
-残留与下一步见第 3.1 节与 registry；**别再在 009 上打磨，去开 IRM-012。**
+残留与下一步见第 3.1 节与 registry；**别再在 009 上打磨，去推进 IRM-013。**
 
 #### 3.1 IRM-009 收尾：data/chapter 适配器
 
@@ -198,7 +201,36 @@ bash scripts/run-instrumented-tests.sh
 的口径归 IRM-013 章节缓存一次定清）；② anchor 只做章节内映射，**落到 Readium Locator 属 IRM-013/014**；
 ③ 用 AVD 顶替真机属口径变更（规格点名必须真机的只有 001/005/025，009 不在其列）。
 
-### ✅ IRM-006 已结案（2026-09-15）—— 下一个可开工项见第 1 节
+#### 3.2 IRM-012 已结案（2026-09-16）—— 版本化词表导入
+
+**已 DONE**（`de59444` 落实现转 DONE，`480bdb9` 落 QA 第二波 A-001 行号口径）。落点 `data/vocabulary` + `feature/vocabulary_import`。
+
+- **设备门禁 `OK (29 tests)` / 145.98s**（AVD）= IRM-009 存量 20 + 本派单新增 9
+  （`data/vocabulary` 的 8 个**真 Room** 用例 + `feature` 的 1 个 **UI 端到端**）。
+- 规格三条验收均有断言：行级错误可见（缺 lemma / 空行 / 列数异常 / 非法 rank / 含空白，全部带行号 rejected）、
+  重复导入幂等（同 `sourceHash` 不产生第二 revision）、revision 不覆盖历史（新增 revision 且旧 revision 与 members 完好）。
+- 事务 rollback、删除级联 members/revisions 但保留共享 entry、非法 UTF-8 整份拒绝、大表超限拒绝
+  均为**真 Room** 断言（不是 Fake）。
+- UI 端到端在 AVD 上真跑通：进入词汇页 → 载入示例模板 → 预览 → 提交 → 列表出现 → 停用 → 删除 → 空状态。
+- **两条仲裁留痕**：A-002（DEV 越界改了 `IrmDatabase.kt` 的 KDoc，降级不阻断）；
+  A-001（行号口径已裁决：`totalLines` 不含表头、`RejectedRow.lineNumber` 用物理行号）。
+- **一次事故**：本轮两次子 agent 派发遇宿主 429 额度耗尽而失联，落盘产出由编排层自行复核后接管验证。
+
+#### 3.3 IRM-013 在途（2026-09-16 开工）—— 当前最高杠杆
+
+**状态 IN_PROGRESS**，派单书 `docs/qa/IRM-013/dev-workorder.md` 已落盘（commit `0358b3b`），**三切片代码尚未产出**。
+
+- 切片：**S1** 匹配内核（纯 Kotlin，`core/text-processing/match`）/ **S2** 章节缓存
+  （cache key = `contentHash + resourceHref + revisionSetHash + processorVersion`）/ **S3** 落库与端到端（`data/occurrence`）。
+- **关键前提（已核实，别重复造轮子）**：domain 侧契约全部就位且冻结——`VocabularySnapshot` /
+  `VocabularyMatch` / `ProcessedChapter` / `Token` / `TextOccurrence.create`（确定性 ID + sentenceHash 已内建），
+  DEV 必须复用、不得改签名。
+- **设计收敛点**：`VocabularyEntry` 唯一键 `(language, normalizedLemma, entryType)` 且 IRM-012 跨词表共享 entry，
+  故"同 lemma 属多个词表"在 entry 层天然收敛为一个 `entryId` → occurrence 只存一份，
+  **不需要新建 occurrence↔list 关联表**。
+- 待确认 **D1**：未命中词表的 token 不落 occurrence（按 Non-Scope 判定，DEV 有反证须上报）。
+
+### ✅ IRM-006 已结案（2026-09-15）—— 细节见下方小节
 
 IRM-006（Atomic EPUB Import and Bookshelf）**已 DONE**：插桩两轮 `OK (18 tests)`、
 SAF 手动路径走通、错误码按实测固化。详细结论见下方「IRM-006 已结案」小节与 commit `28eb2a5`。
@@ -435,6 +467,20 @@ adb -s emulator-5554 shell getprop sys.boot_completed
     `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，整条 Gradle 命令根本没跑。
     → 用 Gradle 7.6+ 的**内置任务选项 `--rerun`**（`gradlew :app:testDebugUnitTest --rerun`）
     强制重跑指定任务，既不动文件，又比 `--rerun-tasks`（重跑整条依赖链）快得多。
+21. **Gradle 增量会把「全量门禁」拼成假证据**（2026-09-15 实测）：一次跑五个测试任务，输出
+    `BUILD SUCCESSFUL in 29s`、退出码 0，看着全绿；实际是 `9 executed, 85 up-to-date` ——
+    **只有 `:app:testReleaseUnitTest` 真跑了**，其余四个模块被增量跳过，`TEST-*.xml` 全是旧文件
+    （四个模块分别停在 `01:02` / `02:06` / `14:35` / `09-12`，被拼成一份"同一时刻跑绿"的结论）。
+    → **判据不是 `BUILD SUCCESSFUL`、也不是退出码，而是逐类读 `build/test-results/**/TEST-*.xml` 的 mtime
+    是否落在同一次运行窗口内**。加 `--rerun` 后 2026-09-16 02:04 全量重跑：**158 用例 / 28 类 / 0 失败**
+    （core:domain 46 / core:text-processing 26 / test-fixtures 5 / app(debug) 81；含 release 变体 193 / 33）。
+22. **引用"门禁覆盖范围"前，先读脚本本身**（2026-09-16 自纠）：`scripts/verify.ps1` **曾经**只跑
+    `:core:domain:test` + `:app` 一条链，`:core:text-processing`（26 例）与 `:test-fixtures`（5 例）
+    长期在门禁之外 —— **该缺口已于 2026-09-15 补齐**，现在脚本依次跑六个任务
+    （domain / text-processing / test-fixtures / app debug / lint / assemble）。
+    ⚠️ 本次文档同步时曾据 `_shared/lessons-log.md` 的旧记录把它写成"仍覆盖不全"，
+    而那条记录写的是**当时的缺口**、事后已修。→ **任何"某处有缺口"的结论都要打开现状文件核实，
+    不能只读教训记录**（教训是流水账，不带时效）。
 
 ## 5. 语义铁律（违反会污染数据且不可修复）
 
@@ -455,28 +501,49 @@ adb -s emulator-5554 shell getprop sys.boot_completed
   补测前先修 complex-markup 的标定流程（该轮残差 `meanCssPx=15.67`，其余三本 ≤0.65）。
 - **旧副本已清理完毕**（2026-09-14，用户确认后进回收站）。留档与教训见第 0 节。
 - **IRM-018 词典数据源许可未确认** → IRM-018/019 阻塞；未确认前只能用自制测试小词典。
-- 可用设备：小米平板5 `M2105K81AC`（序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a）。
-  曾用的小米手机 `6f587f13` 因 USB 线接触不良弃用。
-  **2026-09-14 实测：平板拔掉时 Windows 侧连 USB 设备都不会枚举**（不是驱动/授权问题）——
-  排查"设备离线"先看 PnP 有没有 Android 设备，再看 adb。
+  **这是唯一实质性外部门禁**，连带锁死 019/020/021/022/023/024。
+- **IRM-013 待确认 D1**：未命中词表的 token 是否落 occurrence（派单书按 Non-Scope 判"不落"，
+  DEV 若有反证须上报编排层，不得自行改口径）。
+- **IRM-012 留下的越界留痕**：DEV 曾改到禁止区的 `IrmDatabase.kt`（仅 KDoc 中文化，无结构变更），
+  仲裁 A-002 降级不阻断；**结构性改动一律退回**。
+- **可用设备**：
+  - **AVD `IrmApi35`（主力）** —— 无 MIUI 拦截，插桩前置全免，`scripts/run-instrumented-tests.sh` 可直接复用；
+    启动必须用后台常驻方式（`nohup ... &` 会被连带杀掉）。
+  - 小米平板5 `M2105K81AC`（序列号 `2dc04571`，Android 13 / API 33 / arm64-v8a）—— **USB 物理层不枚举**，
+    需换线/换口；只有 IRM-025 非它不可。曾用的小米手机 `6f587f13` 因 USB 线接触不良弃用。
+  - **2026-09-14 实测：平板拔掉时 Windows 侧连 USB 设备都不会枚举**（不是驱动/授权问题）——
+    排查"设备离线"先看 PnP 有没有 Android 设备，再看 adb。
 
 ## 7. 提交历史（近期）
 
 ```
+0358b3b chore(IRM-013): 落派单书并开工, registry 转 IN_PROGRESS
+480bdb9 chore(IRM-012): QA 第二波落地 A-001 行号口径并裁决遗留脚本 A-003
+de59444 feat(IRM-012): 落地版本化词表导入（解析+预览+revision+UI），派单转 DONE
+b99980b chore(IRM-012): 落地 DEV/QA 两组并行规程，并产出 QA 第一波资产
+c9e566d feat(IRM-009): 落地 data/chapter 抽取适配器，派单收尾转 DONE
+02b1fa1 docs(memory): 记录本轮核对白天进展与两处状态腐烂
+b280e0a docs(IRM): 交接文档 v3.6——IRM-006 结案、新增 AVD 第三条路、作废两处过期小节
+61220dd chore(IRM): 派单状态台账——006/015 转 DONE、007/009/012 级联放行、009 转 IN_PROGRESS
+683278d docs(IRM): WORKFLOW v1.2 转 DONE 必须级联下游；补两条本日教训
+d656af9 feat(IRM-009): 章节 XHTML 抽取与稳定锚点（纯 Kotlin 内核）
+28eb2a5 test(IRM-006): 首次跑通设备插桩门禁（OK 18 tests），固化实测错误码并修两处测试缺陷
+405ce37 feat(IRM-015): 落地幂等学习事件记录器（domain 工厂 + Room 实现）
+c8c833d docs(IRM-006): 交接文档 v3.5，写死设备连接阻塞与 IRM-015 在途状态
+6334723 docs(memory): 记录 IRM-006 提交批次与三项设备无关收尾
+6d121fb docs(IRM-006): 记录错误码探针口径、assets 归属坑 19，坑 17 标注已修
+efb5672 refactor(IRM-006): 收口坑 17，把 IRM-005 尖刺单测移进 testDebug 源集
+d30c66f test(IRM-006): 修掉语料导入矩阵的两处自欺风险
+c71b9d1 feat(IRM-006): 建成 EPUB 导入管线与书架，真机验收待补
+8d869e6 docs(IRM-005): 补齐结案批次留档与真机原始日志
 fb04492 chore(IRM): 删除废弃旧副本，留档精简归档并记录两条教训
-16a05a0 docs(memory): 记录 IRM-005 真机结案过程与新学到的工具链坑
-5bc9741 docs(IRM-005): 真机矩阵两轮跑通，结案 CONDITIONAL GO
-644766f fix(IRM-005): 修复 navigator 挂载与装饰监听时序，堵住测试脚本三处假信号
-e26df93 docs(IRM): 重写交接文档，锁定 IRM-005 接手入口
-43b80a7 feat(IRM-005): 接入 Readium 3.0.0 并落地词交互尖刺（R1~R4）
-7c7bcf7 feat(IRM-005): 建立词定位真值表与高风险合成语料
-d063e93 chore(IRM): 补共享知识层并定稿 IRM-005 派单书
-22a905b docs(memory): 记录真机门禁跑通与 MIUI 插桩测试铁律
-99ac6c7 IRM-001/003 真机验收通过；修复 MIUI 插桩测试静默挂死
 ```
 
-> **HEAD = `fb04492`**（2026-09-14）。结案轮的四处动作依次见上表：修复 navigator 挂载/监听时序（`644766f`）
-> → 跑通两轮矩阵并结案（`5bc9741`）→ registry IRM-005 `IN_PROGRESS → DONE`、IRM-006 转 PENDING（随 `5bc9741`）
-> → 本文件升 v3.x。
-> 本文件 v3.2 与 `docs/reports/IRM-项目进度汇报-2026-09-14.md`、`_shared/lessons-log.md` 新增的坑 17
-> 属**同一批次，尚未提交**。
+> **HEAD = `0358b3b`**（2026-09-16 02:47）。`fb04492` 之后共 19 个提交，主线动作依次为：
+> IRM-006 建成并跑通设备门禁（`c71b9d1` → `28eb2a5`）→ IRM-015 落地（`405ce37`）→ IRM-009 抽取内核与适配器收尾
+> （`d656af9` → `c9e566d`）→ IRM-012 落地并结案（`b99980b` → `de59444` → `480bdb9`）
+> → registry 级联放行与状态台账（`61220dd`）→ IRM-013 派单书落盘并转 IN_PROGRESS（`0358b3b`）。
+> 两次设备/文档口径修正见 `b280e0a`（v3.6 交接文档）与 `683278d`（WORKFLOW v1.2）。
+>
+> ⚠️ **本文件（v3.8）与 `AGENT_CONTEXT.md`、`README.md`、`WORKFLOW.md` 的本次同步尚未提交**，
+> 下次提交时一并带上，并升级 HEAD 记录。已提交的只有 registry（随 `0358b3b`）。

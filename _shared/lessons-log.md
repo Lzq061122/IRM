@@ -317,6 +317,11 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
 - **伴生缺口**：`scripts/verify.ps1` 的四门禁**不含** `:core:text-processing:test` 与 `:test-fixtures:test`
   → 这 31 个用例（26 + 5）长期在"一键验证"覆盖之外。
   **"verify.ps1 全绿"≠"全工程绿"**，引用前先问一句"哪几个模块在门禁里"。
+  > ✅ **该缺口已于 2026-09-15 补齐**：`verify.ps1` 现在依次跑六个任务
+  > （domain / text-processing / test-fixtures / app debug / lint / assemble）。
+  > ⚠️ **2026-09-16 教训（元级）**：文档同步时曾据本行旧文把"verify.ps1 覆盖不全"写进 HANDOFF/README，
+  > 而缺口当时早已修复 —— **本日志是流水账、不带时效**，
+  > 任何"某处有缺口/缺失"的结论都必须**打开现状文件核实**，不能只引教训。
 
 ## 2026-09-16 — 「能跑通 + 注释写得像样」的生成脚本，oracle 可能是空的
 

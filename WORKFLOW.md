@@ -1,15 +1,16 @@
 <!-- PROMPT META
 Name: IRM Development Workflow
-Version: 1.2
+Version: 1.3
 Author Role: IRM Project Governance Maintainer
 Model: WorkBuddy
 Created: 2026-09-12
-Updated: 2026-09-15
+Updated: 2026-09-16
 Target: All IRM Agents
 Scope: IRM
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.3 2026-09-16 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=§二 第 4 步的"既有 45 个不回归"改为实测口径（全量 JVM 158 用例 / 28 类）并补「mtime 判据」与「引用门禁覆盖范围前先读脚本」；§六 红线 3 由"IRM-005 未 GO 前不得声称完成"改为"CONDITIONAL GO 的残留证据必须带进下游验收"；§三 分区表补 docs/qa 与 feature 落点
 v1.2 2026-09-15 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=§一 新增「转 DONE 必须级联更新下游」强制条款与反向前置核对要求；起因：IRM-006/015 转 DONE 时未级联，IRM-007/009/012 滞留为僵尸 BLOCKED
 v1.1 2026-09-13 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=新增"第 0 步 先学后做"（共享知识层必读清单）、IRM-005 专用独占区、卡住自检测要求
 v1.0 2026-09-12 | role=Project Governance Maintainer | model=WorkBuddy | editor=orchestrator | note=首版：派单生命周期、执行标准五步、并行分区表、持续改进机制
@@ -54,10 +55,17 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 | 1 探针 | 读 registry 取最新状态、读依赖派单产出、核对现有代码真实签名 | 不靠记忆，不靠推测 |
 | 2 实现 | 只改本派单独占区内的文件 | 未越界改共享文件 |
 | 3 编译 | `./gradlew :core:domain:test testDebugUnitTest lintDebug assembleDebug` | **零错误、零新增 lint Error** |
-| 4 测试 | 补本派单要求的测试（golden / 状态机 / fake clock） | 新测试全绿，既有 45 个不回归 |
+| 4 测试 | 补本派单要求的测试（golden / 状态机 / fake clock） | 新测试全绿；**既有全量 JVM 用例不回归（2026-09-16 实测口径：158 用例 / 28 类 / 0 失败）** |
 | 5 提交 | commit body 带 `Editor-Role/Model/WorkOrder` | 已验证才提交 |
 
 一键验证：`scripts/verify.ps1`（Windows PowerShell 5.1，不支持 `&&`）。
+
+> ⚠️ **判"绿"的判据**（踩过，见 `HANDOFF.md` 坑 21/22）：
+> **不是 `BUILD SUCCESSFUL`，也不是退出码，而是 `build/test-results/**/TEST-*.xml` 的 mtime
+> 是否落在同一次运行窗口内** —— Gradle 增量会把多个历史时刻的结果拼成一份"全绿"结论；
+> 全量重跑用 `--rerun`（不要 `rm -rf`，会触发安全闸）。
+> `verify.ps1` 现覆盖六个任务（domain / text-processing / test-fixtures / app debug / lint / assemble，
+> 2026-09-15 起补齐了后两个 JVM 模块）；引用"门禁覆盖范围"前请**先读脚本本身**，别引用备忘里的旧缺口。
 
 **卡住自检测（无人值守时必须）**：任何可能阻塞的命令显式加超时；超时后先查环境再查代码；
 连续两次同现象就改用日志插桩二分定位。详见 `_shared/team-bootstrap.md` 第四节。
@@ -70,13 +78,16 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 | 模块/目录 | 归属 | 可并行派单 |
 |---|---|---|
 | `core/domain/model`、`core/domain/policy`、`core/domain/ports` | 编排层独占 | 契约变更须上报 |
-| `core/text-processing/**` | 文本处理 Agent 独占 | IRM-009/010/011 |
-| `app/.../data/**` | 数据层 Agent 独占 | IRM-015 |
+| `core/text-processing/**`（extraction / segment / tokenize / lemma / **match**） | 文本处理 Agent 独占 | IRM-009/010/011/**013-S1/S2** |
+| `app/.../data/**`（publication / chapter / vocabulary / **occurrence** / events / local） | 数据层 Agent 独占 | IRM-003/006/009/012/015/**013-S3** |
+| `app/.../feature/**`（library / vocabulary_import / reader / discovery / …） | 各派单按功能目录分，同一文件单写入方 | IRM-006/012/**007**/014 |
 | `app/.../domain/learner`、`app/.../data/projection` | Learner Agent 独占 | IRM-020 |
 | `test-fixtures/**` | 语料 Agent 独占 | IRM-004 |
 | `app/src/debug/**`（尖刺代码，不进 release） | Reader Agent 独占 | IRM-005 |
 | `app/src/androidTest/**` | 各派单按测试类分文件，同一文件单写入方 | IRM-005 验收矩阵 |
 | `spikes/**`、`docs/spikes/**` | Reader Agent 独占 | IRM-005 |
+| `docs/qa/**`（派单书 / 测试计划 / 仲裁记录，按派单号分目录） | 编排层与 QA 组分文件写入 | 各派单 |
+| `_shared/**`（铁律 / 设备门禁 / 并行规程 / 复盘） | 编排层独占 | Agent 只读 |
 | `settings.gradle.kts` / `build.gradle.kts` / `libs.versions.toml` | **编排层独占** | Agent 不得改 |
 | `workorders/registry.json` | **编排层独占** | Agent 不得改 |
 
@@ -103,6 +114,8 @@ PENDING ──依赖满足──> ASSIGNED ──> IN_PROGRESS ──> VERIFY �
 
 1. domain / text-processing 纯度由 `DomainPurityTest` 拦截（引用 android/androidx/readium 即失败）。
 2. `UNOBSERVED` 只能是 `score == null`，绝不允许 `score = 0`。
-3. IRM-005 未 GO 前，IRM-014 及以后派单**不得声称完成**。
+3. **IRM-005 是 `CONDITIONAL GO`（已转 DONE），不是 `GO`** —— 其残留证据（**A5 无有效证据 / A7 缺内存增量**）
+   与给 IRM-014 的 **7 条硬约束**（派单书 8.5）**必须带进 IRM-014 及以后的实现与验收**；
+   不得因为派单已 DONE 就当成"全部达标"。改判不需重跑，数字都在 `docs/spikes/IRM-005.md` 8.4。
 4. IRM-018 词典数据源**许可是阻塞项**，未确认前只能用自制测试小词典。
 5. 真机门禁：IRM-001 验收、IRM-005 go/no-go、IRM-025 性能验收**必须真机**，模拟器不算数。
