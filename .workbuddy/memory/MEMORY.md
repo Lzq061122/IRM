@@ -97,6 +97,19 @@ Android-first、本地优先的英文 EPUB 阅读器，从真实阅读行为积�
   A/B 二选一（A 允许→014 必须字符级 rect 消歧；B 不允许→013 逐行切分，但引入"一词多装饰"身份问题）；
   **新增 §11-7**：命中规则反例 ⇒ **013/014 消歧设计不得建立在现有 union-bbox 模型上**。
 
+## 2026-09-17 起的分工（外部 HY4 开工指令，已落 `docs/handoff/2026-09-17-IRM-007-P0-开工交接.md`）
+- **P0 = IRM-007** 阅读器外壳 / TOC / 阅读偏好（registry：PENDING 无阻塞，依赖 006 已 DONE）。
+  P1 = **IRM-013 切片 S1**（纯词汇匹配内核）并行。→ **最高杠杆从 013 移到 007**。
+- **013 红线（最高优先约束）**：**IRM-009 Stable Anchor 正在一级审计** → 审计结论前**不得固化**
+  occurrence identity / Stable Anchor 语义 / anchor persistence contract / occurrence DB schema /
+  JS bridge 侧 anchor 语义。**能做的只有 S1 纯匹配内核**（不落库、不定 anchor 语义、不改 schema）。
+- **007 边界**：不碰 014 / encounter / lookup / 高亮 / Familiarity Model；
+  **不得因 `app/src/debug` 里有 spike 代码就复制成生产架构**（005 仍在独立审计、且是 CONDITIONAL GO）。
+- **档案缺口（要记住）**：`docs/qa/` 下**没有 IRM-007 派单书**（只有 005/012/013）。
+  007 的权威来源 = registry 那一条 note + 规格 §IRM-007；开工前须向编排层确认派单书是否另行下发。
+- **交接件目录约定**：`docs/handoff/`（与 spikes / qa / adr / reports 并列）放**可独立执行的开工交接提示词**；
+  `docs/spikes/IRM-005-v01-session-handoff.md` 是**会话级**交接，二者性质不同不要混。
+
 ### fault injection 教训（已沉淀为通则）
 - 注入点**必须是页面自报坐标 `o2`**，不能是采样屏幕坐标 `s2`：两点标定在数学上恒等自洽（分子分母同比例变化，scale/offset 纹丝不动）→ 挪注入点是 no-op。
 - **初版错误方案在 JVM 单测里是"绿"的**：fixture 组合出了设备上不存在的情形。**fixture 比产品更容易骗过你**：必须把物理一致/不一致两面都钉住，并对不一致组合显式标注"设备上不可能"。
