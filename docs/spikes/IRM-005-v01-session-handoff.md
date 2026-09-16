@@ -4,12 +4,13 @@ Version: 1.1
 Author Role: IRM-005 V01 Spike Executor
 Model: WorkBuddy
 Created: 2026-09-16
-Updated: 2026-09-16
+Updated: 2026-09-17
 Target: Incoming Agent (next session)
 Scope: IRM-005 V01 尖刺工具链（非派单状态）
 -->
 
 <!-- CHANGE LOG (newest first, keep last 3)
+v1.3 2026-09-17 | role=Incoming Agent (geometry channel) | model=WorkBuddy | editor=incoming-agent | note=§7.1-1 补上几何证据（Irm005Geometry + 设备探针，报告 §9.3）：缺陷真因收敛为「装饰跨行 ⇒ bounding box 膨胀 ⇒ 覆盖邻居中心」，并登记两条限制
 v1.2 2026-09-16 | role=Incoming Agent (handoff verifier) | model=WorkBuddy | editor=incoming-agent | note=§0/§5.4/§8 同步落库状态：005 尖刺树以 d4ade87（26 文件 / +8629）提交，门禁 178 用例 + lint 0 Error + assembleDebug 通过
 v1.1 2026-09-16 | role=Incoming Agent (handoff verifier) | model=WorkBuddy | editor=incoming-agent | note=§5 失准修正：原称「三个文件是本轮全部改动」，实测脏文件为 10 个已跟踪修改 + 16 项未跟踪；改为完整清单 + 按原子单元提交粒度，并补 registry IRM-005.note 陈旧提示
 v1.0 2026-09-16 | role=IRM-005 V01 Spike Executor | model=WorkBuddy | editor=spike-executor | note=首版：AVD 轮次结束后的会话级交接（判据改造 + fault injection + 178 用例门禁），含三个 untracked 源文件清单与未提交状态
@@ -363,8 +364,15 @@ clean    scaleX=2.2535 offsetX=-1.1   suspect=true   ← 健康标定被误判�
 本轮**只动判定口径与报告口径**，产品代码一行未动。以下两条**依然存在**：
 
 1. **装饰包围盒重叠**（`column-count=1` 失败在 `s023/s025→s026`，`=2` 在 `s015/s017→s018`，
-   **数量恒 2/32**）。本轮只把"列数"变成**可观测维度**，**未做几何测量**，触发条件仍未定。
-   → 需 §11-6 裁决。
+   **数量恒 2/32**）。
+   ✅ **2026-09-17 已补上几何证据**（报告 §9.3，`Irm005Geometry` + `Irm005GeometryProbeTest`）：
+   AVD 横屏第 3 页实测 `s026` 的装饰**跨两行** → bounding box 膨胀成
+   `x=145.8..682.7 / y=50.5..93.7`，盖住 `s023`（中心 x≈223.6）与 `s025`（中心 x≈507.8）的字形中心
+   → 按命中规则二者必然落到 `s026`，与真机竖屏观察逐条对上。
+   **真因收敛为：装饰跨行 ⇒ bounding box 膨胀 ⇒ 覆盖邻居中心；哪些词跨行由排版决定。**
+   ⚠️ 仍有两点未了：AVD 横屏 `col=1`（与真机横屏 `col=2` 不同，**未做真机几何复测**）；
+   几何预测多出 `s024` 一条，与真机实测的 2 条不符，待核对。
+   → 仍需 §11-6 裁决（现已可收敛为"生产侧是否允许一个装饰跨行"）。
 2. **跨块假词仍误匹配 4/4**。在 AVD、真机横屏、真机竖屏**三种条件下全部复现** ——
    本报告**唯一的"设备无关稳定缺陷"**。→ 需 §11-1 裁决。
 
