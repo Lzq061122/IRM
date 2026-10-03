@@ -1,0 +1,8 @@
+
+com.irm.irm.feature.reader.qa.ReaderWordInteractionTest:........
+
+Time: 13.784
+
+OK (8 tests)
+
+
