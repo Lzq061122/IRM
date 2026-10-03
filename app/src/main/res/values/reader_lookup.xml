@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_lookup_close">关闭</string>
+    <string name="reader_lookup_no_result">暂无释义</string>
+    <string name="reader_lookup_not_saved">查词记录未保存</string>
+</resources>

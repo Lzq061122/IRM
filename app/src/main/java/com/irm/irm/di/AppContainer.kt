@@ -21,6 +21,7 @@ import com.irm.irm.data.vocabulary.VocabularyListImporter
 import com.irm.irm.data.vocabulary.VocabularyLocalSource
 import com.irm.irm.data.vocabulary.VocabularySourceOpener
 import com.irm.irm.reader.readium.importer.ReadiumPublicationInspector
+import com.irm.irm.reader.readium.navigator.ReadiumPublicationOpener
 
 /**
  * 手写依赖装配（IRM-006）。
@@ -55,6 +56,10 @@ class AppContainer(applicationContext: Context) {
             clock = clock,
         )
     }
+
+    // ---- IRM-007：阅读器打开通道（持有 Readium Publication，供 navigator 使用） ----
+
+    val publicationOpener: ReadiumPublicationOpener by lazy { ReadiumPublicationOpener(context) }
 
     val publicationRepository: PublicationRepository by lazy {
         PublicationRepositoryImpl(

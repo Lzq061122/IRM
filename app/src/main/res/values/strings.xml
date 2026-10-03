@@ -23,13 +23,23 @@
     <string name="library_msg_rejected">导入失败：%1$s</string>
     <string name="library_msg_deleted">已删除《%1$s》，清理了 %2$d 条学习记录</string>
     <string name="library_msg_delete_file_left">《%1$s》已从书架移除，但文件删除失败（可在设置里重新清理）</string>
-    <string name="library_msg_reader_pending">阅读器界面在 IRM-007 实现，这本书已可导入与打开：%1$s</string>
 
     <string name="placeholder_title">功能尚未实现</string>
     <string name="placeholder_target">目标页面：%1$s</string>
     <string name="placeholder_body">当前为 IRM-001/002 工程骨架。该页面将在后续派单中实现。</string>
     <string name="placeholder_domain">领域契约：%1$s</string>
     <string name="content_desc_app_icon">IRM 应用图标</string>
+
+    <!-- 阅读器（IRM-007） -->
+    <string name="reader_content_desc_back">返回书架</string>
+    <string name="reader_action_toc">目录</string>
+    <string name="reader_action_previous">上一章</string>
+    <string name="reader_action_next">下一章</string>
+    <string name="reader_toc_title">目录</string>
+    <string name="reader_toc_empty">这本书没有目录</string>
+    <string name="reader_state_loading">正在打开…</string>
+    <string name="reader_state_empty">没有可阅读的内容</string>
+    <string name="reader_msg_navigate_failed">无法跳转到该章节</string>
 
     <!-- 词表导入（IRM-012） -->
     <string name="vocab_title">导入词表</string>

@@ -49,6 +49,7 @@ android {
         // 避免把 epub 二进制再复制一份进仓库造成双份真源。仅 debug，不进 release。
         getByName("debug").assets.srcDir("$rootDir/test-fixtures/epub")
         getByName("debug").assets.srcDir("$rootDir/spikes/readium-word-interaction/corpus/synthetic")
+        getByName("debug").assets.srcDir("$rootDir/test-fixtures/reader-word-interaction")
     }
 
     compileOptions {

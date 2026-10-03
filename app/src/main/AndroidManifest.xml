@@ -29,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- IRM-007：阅读器。不导出，只能从书架进入。 -->
+        <activity
+            android:name=".feature.reader.ReaderActivity"
+            android:exported="false"
+            android:label="@string/nav_reader"
+            android:theme="@style/Theme.IRM" />
     </application>
 
 </manifest>

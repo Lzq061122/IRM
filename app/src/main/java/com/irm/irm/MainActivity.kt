@@ -1,9 +1,9 @@
 package com.irm.irm
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.irm.irm.feature.reader.ReaderActivity
 import com.irm.irm.ui.IrmApp
 import com.irm.irm.ui.theme.IrmTheme
 
@@ -11,7 +11,7 @@ import com.irm.irm.ui.theme.IrmTheme
  * IRM 入口。
  *
  * IRM-006 之后这里多了两件事：从 Application 取依赖容器，接住"打开某本书"。
- * 真正的阅读界面是 IRM-007；现在只如实告诉用户这本书已经可以打开。
+ * IRM-007：打开书改为真正进入阅读器（不再只是 Toast 说明"阅读器未实现"）。
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,11 +25,7 @@ class MainActivity : ComponentActivity() {
                     repository = repository,
                     vocabularyRepository = vocabularyRepository,
                     onOpenBook = { book ->
-                        Toast.makeText(
-                            this@MainActivity,
-                            getString(R.string.library_msg_reader_pending, book.title),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        startActivity(ReaderActivity.createIntent(this@MainActivity, book.id))
                     },
                 )
             }

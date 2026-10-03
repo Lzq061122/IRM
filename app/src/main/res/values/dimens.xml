@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Reader 顶/底栏内容高度（不含系统栏 inset），用于给正文留出让开栏体的空间。
+
+      取值来源是**实测**：Android 35 / 440dpi 模拟器上，顶栏底边在屏幕 y=239，
+      WebView 顶部在 y=55，即被栏体压住的带宽 184px；其中状态栏 inset 占 77px，
+      故栏内容高 107px ≈ 38.9dp。这里取 40dp 留一点余量。
+    -->
+    <dimen name="reader_bar_content_height">40dp</dimen>
+</resources>
