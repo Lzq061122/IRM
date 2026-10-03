@@ -526,3 +526,371 @@ AGP 的 **debug** unit-test source set 会带上 `src/debug` 的产物，**relea
   → **`column-count` 只是行宽的代理量，不是因果量**，不得写成"双列导致失败"。
 - **记录**：`docs/spikes/IRM-005-v01-report.md` §9.3（重写，含 §9.3.4 反例）、§10-9、§11-6（收敛为 A/B 二选一）、§11-7（新增）；
   原始日志 `.workbuddy/run-logs/geo-real-{landscape,portrait}.txt`。
+
+---
+
+## 2026-09-17（IRM-007 · 设备验证：AVD 侧完成，真机待跑）
+
+- **坑（过程）**：本期 AVD 由我（AI）在后台任务里启动，**用户不知道设备还在被使用，把它关了**。
+  → **通则：凡需要真机 / 模拟器的会话，开工前必须先显式告知用户「设备需保持在线，测试期间不要关闭 / 拔线 / 息屏」，
+  并在每轮测试开始与结束时各通报一次。** 这不是礼貌，是会直接毁掉一轮测试的操作约束。
+- **坑（纠正既有认知）**：旧笔记写「AVD 必须 `run_in_background` 常驻」——**不准确**。
+  实测即使显式用了 `run_in_background`，AVD 仍在约 30 分钟后随后台任务结算被回收。
+  → **修正后的通则：AVD 的存活期受后台任务生命周期约束，不是真常驻；
+  需要设备的那一轮直前再起模拟器，别在会话开头就起。**
+- **坑（Compose 测试六连）**，均在 `feature/reader/ReaderTestFixture.kt` 注释里留了痕：
+  ① Compose 1.7.6 **没有 `createAndroidIntentComposeRule`**（javap 查 `ui-test-junit4-1.7.6` 确认无该符号），
+     带 Intent 只能手搓 `AndroidComposeTestRule(ActivityScenarioRule(intent)) { it.scenario... }`；
+     → 代价是**一个类一个 Intent**，四态因此拆成 4 个测试类，是刻意设计不是冗余。
+  ② **Kotlin 尾随 lambda 只落在最后一个形参**：`awaitX(condition, timeoutMs=...) {}` 报 "expected Long"，
+     有默认值的 `timeoutMs` 必须排在 lambda 形参前面。
+  ③ **`Lifecycle.State` 没有 STOPPED**，切后台用 `CREATED`。
+  ④ object 的**成员扩展**必须在每个调用点 import（同包也不例外）→ 跨文件 helper 写成顶层函数。
+  ⑤ 插桩导入语料要**保留真 importer**、只换 assets 版 `ImportSourceOpener`，
+     但必须挂 **`container.database` / `container.bookFileStorage`**，否则写进另一个 Room 实例，Activity 读不到。
+  ⑥ **纯 JVM 模块的任务名是 `test` 不是 `testDebugUnitTest`** —— 只跑后者会漏掉 domain 46 + tp 26 + fixtures 5 共 77 条。
+- **假绿避雷：一次成功的收紧案例**：初版断言「点下一章后 `currentHref` 变化」有假绿路径
+  （初始 href 为 null 时，navigator 首个 locator 自然到达即可通过，没证明点击起作用）。
+  收紧为「必须是 readingOrder 紧后一项」+ **变异检验**（把期望改错一格→如期 FAIL，
+  并吐出真数据 `order=[OEBPS/nav.xhtml, OEBPS/chapter1.xhtml, OEBPS/chapter2.xhtml]，0 → 1`）。
+  → **通则：凡"操作后某状态变化"的断言，先问"这个变化会不会由别的东西自然导致"；
+  再问"期望值改错，这条测试会不会红"。**
+- **文档矛盾待修**：`scripts/device-prep.ps1` 末尾 `[5/5]` 建议用 `gradlew connectedDebugAndroidTest`，
+  **与本项目铁律冲突**（UTP 重装 → appops 复位 → 卡 MIUI 弹窗且一年不自失败）。
+  新会话须用 §3 的手工/过滤路径；是否修脚本上报编排层，DEV 不顺手改。
+- **结果**：AVD `emulator-5554` / API35 / 竖屏 `OK (9 tests)`；JVM clean 后 190/0/0；lint 33 issues / 0 Error。
+  **仍未覆盖**：真机（2dc04571 未连线）、WebView 能否滑动（浮层吞触摸，**只能人工 smoke**）、
+  Loading 瞬时态（无稳定捕获手段 → 记未覆盖，不许写成"通过"）。
+- **记录**：`docs/handoff/2026-09-17-IRM-007-S1-真机验证交接.md`；
+  原始日志 `.workbuddy/run-logs/irm007-reader-avd-portrait-final-instrument.txt`、`irm007-mutation-check-instrument.txt`。
+
+## 2026-09-17 | IRM-007 S1 真机验证（DEV group）—— 真机三项已跑，但踩到四个"会让结论说谎"的坑
+
+**结果**：真机 `2dc04571`（小米平板5 / MIUI `V816.0.2.0.TKYCNXM` / API33）
+竖屏 `OK (9 tests)`/14.692s、横屏 `OK (9 tests)`/14.207s、还原后复跑 `OK (9 tests)`/14.32s；
+真机侧**变异检验 5/5 如期 FAIL 且吐真数据**。JVM 190/0/0，lint 30 issues / 0 Error。
+
+### 坑一（最险）：`dumpsys activity top` 混入**多个 app 的视图树**，按 `DecorView[ActivityName]` 认人会认错
+- 本机装了 **Mihon**（`eu.kanade.tachiyomi.*`，v0.20.4），**它的阅读器也叫 `ReaderActivity`**，
+  且同样有 `compose_overlay` / `reader_container` / `ViewPager`。
+- 我据第一段 `DecorView@xxx[ReaderActivity]` 直接做了"Compose 浮层吞触摸"的根因归因，
+  **实际读的是 Mihon 的树**，整段归因作废，白跑一轮。
+- **规矩**：`dumpsys activity top` 输出里用 `grep -n "Package:"` 找**目标包那一行**，
+  再 `sed -n '<那行>,<下一行 Package>p'` 切片读视图树。**永不用 `[ReaderActivity]` 这类类名认人**。
+
+### 坑二：`uiautomator dump` 会把 ViewPager **所有预加载页**的文本一起返回
+- 现象：dump 阅读器时同时出现 `"The Lighthouse on Driftwood Point"` 与目录的 `"1. The Lighthouse"`，
+  我一度以为**目录抽屉被误打开了**，还据此中断了流程去"关抽屉"。
+- 实际是 `R2ViewPager` 预加载的相邻页（`nav.xhtml`）也在语义树里。
+- **规矩**：`uiautomator dump` **不能用来判断"当前显示哪一页"**；
+  它也不保留 Compose 层级深度，**不能据此断定某节点属于哪个 Composable**。
+
+### 坑三：判定 WebView 分页状态**必须走 CDP**，且两个环境陷阱必踩
+- 正路：`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` → `http://127.0.0.1:9222/json`。
+- ⚠️ **本机系统代理会把 `127.0.0.1` 拦成 `502 Bad Gateway`** →
+  Python 侧必须 `build_opener(ProxyHandler({}))` 绕过；`curl` 不受影响，所以"curl 能通、Python 报 502"是代理。
+- ⚠️ **`adb forward` 常在一次连接后失效**（报 `ConnectionRefusedError`）→ **每次探测前重建 forward**，
+  且 socket 名（`..._remote_<pid>`）会随 app 重启变化，要现取。
+- 基座脚本：`.workbuddy/run-logs/cdp_pager.py`。
+
+### 坑四：**语料不足一屏 ⇒ "滑不动"是正确行为，不是缺陷**（差点报假缺陷）
+- `test-fixtures/epub/*` 与尖刺语料**最大单章仅 150 词**；`epub3-reflowable.epub` 的 chapter1 只有 **64 词**，
+  CDP 实测 `docWidth == winWidth == 1138` ⇒ `maxScrollX = 0` ⇒ 物理上无页可翻。
+- **`docWidth == winWidth` 是"本页只有一屏"的判据**；此时对"横滑无响应"必须报**不可判定**，
+  绝不能写成"滑动缺陷"。**交接件 §4 指定用 `epub3-reflowable.epub` 做滑动 smoke，与它自己的语料不匹配**。
+- 正确做法：自造长章节 EPUB（本轮 6526 词单章，`docWidth=12515` ⇒ 跨约 11 页），
+  放 `.workbuddy/run-logs/`、`adb push` 后用 **SAF 真实路径导入**（**不进 test-fixtures / assets / git**）。
+
+### 坑五：并行跑 gradle 会互相踩 `build/intermediates`
+- 同时起两个 gradle 任务 → **双双 `BUILD FAILED`，报的是 "New files were found / a process is still writing"**，
+  **不是测试失败**，极易误读成回归。**门禁任务必须串行。**
+
+### 坑六：`input swipe` 是否等于真实手指？**本轮未证实，须标注**
+- 在跨 11 页的长章节上：横滑双向 ×8、竖滑双向 ×2、左右 tap ×2 → `scrollX` **恒 0**、正文首句不变、截图一致。
+- **对照实验（关键）**：CDP `window.scrollTo(600/1200/3000)` → `scrollX` **精确响应**，无 JS 重置回流。
+  ⇒ `scrollX` 是有效观测量，**页内滚动能力真实存在且未被锁定**，但触摸到不了 WebView。
+- **但仍不能断言产品缺陷**：`input swipe` 是**合成手势**，理论上可能被 Readium 的手势识别器忽略。
+  **必须由人在真机上用手指复验**，或做"Compose 覆盖层减控实验"。
+  → **通则：用 `input swipe/tap` 得出的"无响应"结论，一律标注"合成手势，未与真人手势交叉验证"。**
+
+### 遗留线索（**已于 11:45 闭环**，见下方「坑七」）
+
+### 坑七：**"触摸没到"类结论必须先做正控**，否则观测手段本身可能就是坏的
+- 安装 JS 触摸监听器后读到"计数全 0"，**不能直接断定"事件没到"** —— 也可能是：
+  监听器挂在错误的执行上下文 / frame、被 CSP 拦、`TouchEvent` 构造函数不可用、页面根本没加载。
+- **正控做法**（`cdp_touchproof2.py`）：在**同一个 DOM** 里手工 `new TouchEvent(...)` 并
+  `dispatchEvent`，然后读同一批计数器。
+  - 正控**能**收到 ⇒ 监听器链路健康 ⇒ 真手势读 0 = **真没到**。
+  - 正控也收不到 ⇒ 观测手段坏，**上一轮结论作废**，必须换手段。
+- 本轮正控 `ts 0→1 / te 0→1`，且 `doc_cap_ts=win_cap_ts=body_bub_ts=1`（三路都收到），
+  坐标 `lastX=100` 正确读回 ⇒ 观测有效，**"触摸未到达 WebView" 成立**。
+- **通则：凡基于"未观测到 X"的断言，必须先给出"观测手段能看到 X"的正控证据。**
+
+### 坑八：★ **Compose 浮层吞触摸的判定，不能看 View 的 `isClickable`**
+- **反例（本轮实证）**：`ReaderActivity.kt:64` 写了 `overlay.isClickable = false`，注释声称
+  "不声明可点击，触摸才能穿透到下层 WebView"。**这个防护无效。**
+  - View 的 `clickable` 只影响**该 View 自己** `onTouchEvent` 的返回值；
+  - Compose 的命中测试走 `AndroidComposeView.dispatchTouchEvent → ComposeRootNode`，
+    **完全绕过 View 的 `clickable` 标志**；
+  - 父 View 也**不会**因为自身 `clickable=false` 就拦截**子 View 已消费**的事件。
+- **真正的判据是"往返实验"，不是读标志位**：
+  ① 对**下层目标**发手势 → 观测下层是否响应（本轮 `scrollX` Δ=0）；
+  ② 对**上层 Compose 元素**发同一手势 → 观测上层是否响应（本轮 tap 返回按钮 → Activity 真的 finish）。
+  - 上层响应 + 下层不响应 ⇒ **上层在 Compose 内部消费了命中**，实锤。
+- **View 标志位仍有参考价值但不能单独定论**：本轮 `ComposeView`/`AndroidComposeView` 均**无 `C`**，
+  说明"Compose 声明为 clickable 所以吞事件"的**朴素解释是错的**；
+  真正消费点在其**内部**（`ModalNavigationDrawer` 的 scrim / `Box(fillMaxSize())`）。
+- **系统层旁证**：`logcat` 的 `MIUIInput [MotionEvent] publisher ... channel '.../ReaderActivity (server)'`
+  可确认 **DOWN/UP 是否投递到目标窗口**，用于排除"MIUI 手势层吃掉 / 没投递到 app"。
+
+### 坑九：**注释自述的设计意图 ≠ 实现**，必须拿代码复核
+- `ReaderScreen.kt:46-53` 注释写"阅读态中间**刻意不放任何 composable**，触摸才会落到下层 WebView"；
+  但 `ReaderScreen.kt:83` 写的是 `Box(Modifier.fillMaxSize())` —— **它本身就是铺满整屏的 composable**，
+  直接违反同文件的自述意图。
+- **通则：看到"设计上不会发生 X"的注释时，去 grep 出实现再判，不要采信注释。**
+
+### 坑十：★ **测量前必须断言屏幕方向**，否则结论的适用条件会失控
+- **反例（本轮实证）**：抓了一张截图 + 读了一组 CDP 指标，**没有断言方向**就把两者当成同一状态，
+  写进结论。事后用户发来一张内容逐像素一致的图并指出"**横屏是这样的**"，
+  才发现在抓图的那一刻设备其实是横屏，而 CDP 那组 `winW=711 / cols=1` 是**另一时刻**（真竖屏）的读数。
+  → 结论本身（触摸到不了 WebView）方向无关、仍然成立，**但"在什么条件下成立"当时是说不清的**。
+- **权威判据**（本轮实测厘清）：
+  | 数据源 | 报什么 | 能否判方向 |
+  |---|---|---|
+  | `wm size` | `Physical size: 1600x2560`（**物理基准，不随旋转变**） | ❌ 会误导 |
+  | **`dumpsys window displays \| grep -oE "cur=[0-9]+x[0-9]+"`** | 竖 `cur=1600x2560` / 横 `cur=2560x1600` | ✅ **权威** |
+  | `dumpsys display` 的 `mOverrideDisplayInfo ... rotation N` | `0`=竖 / `1`=横 | ✅ 交叉验证 |
+  | `screencap -p` 的 PNG 尺寸 | **跟随逻辑方向** | ⚠️ 可粗判 |
+  我犯的具体错误：**据 `screencap` 尺寸（跟随方向）推断"设备横屏+app 竖屏运行"，
+  又据 `wm size`（不跟随）推断"设备竖屏"—— 两个推断互斥而未察觉，因为混用了语义不同的数据源。**
+- **强制某方向要两个开关一起设**：`accelerometer_rotation 0` **且** `user_rotation N`。
+  只设 `user_rotation` 而 `accelerometer_rotation=1` 时，**系统听重力传感器**，物理横放就仍报横屏。
+  另：`settings put` 后 `mRotation` **不会立刻变**，需 3-4s 或触发 Activity 重建。
+- **正解**：把方向断言写进脚本入口（本轮 `cdp_orientprobe.py`），**不符即拒绝出结论**。
+
+### 坑十一：★ **点击类实验必须取 `uiautomator dump` 的真实 `bounds`，不得按屏幕比例估算**
+- **本轮反例**：横屏下按 `PW*0.025, PH*0.045` 算得 `(64,72)` 点"返回"按钮 → 落在状态栏 → 没点中
+  → 我据此**误报"Compose 返回按钮在横屏下失效"**（差点写成"横屏下触摸连 Compose 都到不了"，
+  那会把根因归到完全错误的方向）。
+  用 `uiautomator dump` 取真实值：`content-desc="返回书架"` `bounds=[36,101][90,155]` → 中心 `(63,128)`
+  → 点下去 **Activity 真的 finish**，假象消除。
+- **历史同类坑**：更早一次把横屏截图（2560 宽）当 1080 宽算坐标，连点空两次。
+- **通则**：`bounds` 现取现用；**且同一 UI 元素在竖屏/横屏下 bounds 不同**
+  （本轮 `Paging Probe` 卡片：竖 `[36,222][398,765]`、横 `[36,222][369,722]`），
+  **不要复用上一轮的坐标**。
+
+### 坑十二：★ **铺满 ≠ 吞触摸** —— 别凭 `fillMaxSize()` 判根因，必须做 AB 减证实验
+- **反例（2026-09-19 实证，推翻了前两版诊断）**：我曾判定元凶是 `Box(Modifier.fillMaxSize())`，
+  理由是"它铺满整屏所以参与命中"。**这是错的。**
+  Compose 只有**声明了 `pointerInput`**（或其封装如 `clickable`）的节点才参与命中测试；
+  **裸 `Box` 即便 `fillMaxSize()` 也不消费事件。**
+- **真凶是 `ModalNavigationDrawer`**：它的 scrim 在 **closed 态仍是一个铺满且参与命中的节点**
+  （用于"点遮罩关抽屉"）。`gesturesEnabled = false` 只关拖拽手势，**不关 scrim 的命中区域**。
+- **AB 减证实验（唯一可靠做法）**：只去掉一个嫌疑组件，编译装上设备测，再对照。
+  | 版本 | 改动 | WebView `tm` 计数 |
+  |---|---|---|
+  | A | 去 `ModalNavigationDrawer`，**保留** `Box(fillMaxSize)` | **+12/+14/+11** ✅穿透 |
+  | B | 恢复 `ModalNavigationDrawer` | **+0/+0** ❌未穿透 |
+  两个版本各跑 2~3 轮、100% 稳定 ⇒ 差异完全由该组件造成。
+- **反向佐证（变异检验）**：在原版下断言"抽屉关着时组合树里不该有目录标题"→ FAIL 并报
+  **"实测 1 个"** ⇒ closed 态确实把 drawerContent 留在了语义树里。
+
+### 坑十三：**选错判据会产生"部分修复"的假象**（本轮差点误判）
+- 现象：4 个手势里只有 1 个（`横滑左→右`）到达 WebView，其余 3 个恒 0，且**高度可复现**。
+- 真因：**"右→左"会翻页 → `R2ViewPager` 换 WebView 实例 → 旧页的监听器读不到**，
+  属**观测假象**，不是"没穿透"。而"左→右"是"上一页"手势，第 0 页无法翻页 →
+  ViewPager 不消费 → 手势必然传给 WebView ⇒ **这才是干净判据**。
+- **通则：选判据时要先想清楚"被测动作会不会改变被测对象本身"**。
+  凡会切换页面/重建实例的观测点，都要重新 attach 再读，或改用不会触发切换的动作。
+
+### 坑十四：**验证交互状态时，中间不能插入会改变该状态的探测**
+- 反例：想验证"返回键关抽屉"，但在打开抽屉后、按返回键前，先跑了 CDP 探测脚本。
+  脚本发出的手势**先把抽屉关掉了**，于是返回键自然退出 Activity → 误判 `BackHandler` 失效。
+- **通则：被测状态是"瞬态"的（抽屉开/关、焦点、选中项）时，验证动作必须紧邻设置动作，
+  中间不插任何探测。**
+
+### 坑十五：`dumpsys activity activities | grep -m1 "<pkg>.*Activity"` **会匹配到历史 task**
+- 反例：用 `grep -m1 -oE "com\.irm\.irm\.[A-Za-z.]*Activity"` 看当前 Activity，
+  读到的是**上一个** Activity（历史 task 记录），导致"点书后没进阅读器"的假象。
+- **正确写法**：先 `grep topResumedActivity` 再从中提取：
+  ```bash
+  adb shell dumpsys activity activities | grep -m1 "topResumedActivity" | grep -oE "com\.irm\.irm\.[A-Za-z.]*Activity"
+  ```
+
+### 坑十六：Compose UI Test 1.7.6 的两个 API 坑
+- **`assertDoesNotExist` 在本版本不可用**（`AssertionsKt` 里只有 `assertIsNotDisplayed` 等）。
+  替代：`onAllNodesWithText(...).fetchSemanticsNodes()` 判空。
+- **`fetchSemanticsNodes` 是 `SemanticsNodeInteractionCollection` 的成员方法，不是顶层扩展函数** ——
+  `import androidx.compose.ui.test.fetchSemanticsNodes` 会报 "Unresolved reference"。
+  **不要 import，直接调用。**
+- 查证方法：解压 `ui-test-release-runtime.jar`，看类名
+  `SemanticsNodeInteractionCollection$fetchSemanticsNodes$1` 即可判定它是成员方法。
+
+### 过程约定（本轮新增，已写进 `USER.md` 层面的习惯）
+凡用真机/模拟器的会话，**开工前必须显式告知用户"测试期间不要拔线/息屏/关机"**，
+并在**每轮开始与结束各通报一次**。
+
+### 坑十七：Windows JDK Unix-domain socket 临时目录可让 Gradle 在任务前失败
+- **日期与来源**：2026-09-24，IRM Build Baseline Recovery。
+- Windows 上 Gradle 任务尚未开始就报 `Unable to establish loopback connection` / `PipeImpl` 时，分别探测 TCP、`Pipe.open()` 与 `Selector.open()`，并检查 JDK `jdk.net.unixdomain.tmpdir`；只改 `java.io.tmpdir` 未必有效。
+- 本机证据：Microsoft OpenJDK 17.0.20.1 默认临时目录下 `Pipe.open()` 失败；设置 `-Djdk.net.unixdomain.tmpdir=E:\IRM\.gradle` 后探针和 Gradle wrapper 成功。仓库级临时修复应只作用于 wrapper 子进程，不改全局环境。
+
+### 坑十八：横屏词点击失败先确认触点是否进入 WebView
+- **日期与来源**：2026-09-24，IRM Reader Word Interaction QA。
+- 旋转后目标字形落在 Compose 顶栏覆盖区时，真实触点不会到达 WebView（观察到 WebView click=0）；不能直接归因为 DOM 词识别失败。
+- 先核对目标字形、屏幕坐标、WebView 可见区域及真实 click 计数。给测试 fixture 移动目标只能验证无遮挡时的点击链，不能声称自然布局遮挡已修复或横屏可见性已通过。
+
+### 坑十九：给生产代码加诊断日志时，`Set-Content`/`-replace` 会破坏 UTF-8 且 Gradle 报 UP-TO-DATE 会掩盖编译失败
+- **日期与来源**：2026-09-24，IRM Reader Word Interaction Hardening。
+- 用 PowerShell `(Get-Content -Raw) -replace ... | Set-Content` 改写含中文注释的 Kotlin 源文件，会**破坏编码**并**吃掉行尾换行**，产生 `Class '<anonymous>' is not abstract and does not implement abstract member` 这类莫名其妙的编译错误。
+- 更危险的是：`Set-Content -NoNewline` 之后 Gradle 可能报任务 **UP-TO-DATE**（或不刷新 APK），于是**拿着陈旧 APK 跑验证**，得出一轮完全无效的 A/B 结论。本次实际发生。
+- **通则**：改写源文件一律用 `edit`/`write` 工具，不用 PowerShell 重写；每次设备验证前**比对源文件与 APK 的 mtime**（源新于 APK ⇒ 结论作废），并显式检查编译真的发生了。
+
+### 坑二十：验证"触点是否到达 WebView"时，计数器必须装在 `window` 的 capture 相位
+- **日期与来源**：2026-09-24，同上。
+- 生产 word-tap handler 在 `document` 上以 capture 注册并调用 `stopImmediatePropagation()`。探针若把计数器装在同一节点/同相位的**后面**注册，生产 handler 一旦正常消费，计数器就读到 0。
+- 后果：**"生产 handler 正常消费"与"触点根本没到"无法区分**，会把修复成功误判为仍然失败（本次实际发生，浪费了数轮实验）。
+- **做法**：计数器装 `window` 的 capture 相位（先于 `document` 收到），并**必须带正控**（在 WebView 正中打一发，正控收不到 ⇒ 本轮观测手段作废）。
+
+### 坑二十一：注入"保存失败"时删父行会级联删掉**别的用例**的事件，制造假失败
+- **日期与来源**：2026-09-24，IRM Reader Word Interaction DEV 切片（失败路径）。
+- 现象：新增的"落库失败"用例单独跑 `OK (1 test)`，与另一个用例同跑必失败：
+  `失败时不得写入任何事件 expected:<1> but was:<0>`。看起来像生产 bug。
+- 真因：用例为制造 FK 失败执行了 `DELETE FROM reading_sessions WHERE book_id = ?`（删**该书全部**会话）。
+  而 `learning_events.session_id` 是 **ON DELETE CASCADE** —— 同一次 instrumentation 里
+  **先前用例已落库的事件被连带删除**，导致本用例的 `before` 基线由 0 变 1，断言基准失真。
+- **通则**：注入失败时**只切断本用例自己的依赖行**（本次：只删"本次启动"那一条 session，
+  按 `ORDER BY started_at DESC LIMIT 1` 取），不要用宽条件删父行；
+  并且断言前先确认 `before` 的实际值符合预期，别默认它是 0。
+- 附带教训：`sqlite3` 直查 app 内 DB 时**必须先 `PRAGMA wal_checkpoint(FULL)`**，
+  否则读到的是旧 WAL 视图 —— 本次因此一度看到"4 条事件只回来 1 条"的假象。
+
+### 坑二十二：负路径用例必须配**变异检验**，否则"全绿"没有判别力
+- **日期与来源**：同上。
+- 新增失败路径用例 3 轮全绿 ≠ 它真的能发现问题。把生产 `ReaderActivity.kt` 的
+  `saved = result is RecordResult.Inserted || result is RecordResult.Duplicate` 改成 `saved = true`
+  （即"失败不再显示"）后重建，用例立刻
+  `java.lang.AssertionError: 失败态未在面板上显示` ⇒ 证明有判别力。
+- **做法**：任何"失败态/负路径"用例，交付前至少做一次反向变异，并在报告里附**变异后的原始失败行**；
+  变异后**逐字节还原**（用 sha256 前后比对，不要靠肉眼或想当然）。
+
+### 坑二十三：`useUnmergedTree = true` + `performClick()` 会点到**没有 OnClick 的 Icon 节点**，制造"空绿"
+- **日期与来源**：2026-09-24，Work Order1 审计后 DEV 复核（翻页无事件用例）。
+- 现象：`pageNavigationWithoutTappingAddsNoLookup` 连续 5 轮 `OK`，看起来证明了"翻页不产生事件"。
+- 真因有两层，**只查一层会得出错误结论**：
+  1. 该 fixture 的 `<spine>` 只有 1 个 `itemref` → `readingOrder size = 1` →
+     `canGoPrevious=canGoNext=false`（`ReaderScreen.kt:303,309` 传入 `enabled=false`）。
+  2. 但 `onNodeWithContentDescription(..., useUnmergedTree = true)` 命中的是
+     **`Icon` 节点**，该节点 `disabled=false, hasOnClick=false` ——
+     `performClick()` 因此**什么也没触发**。实测同一时刻 merged 树里 `disabled=true, hasOnClick=true`。
+- **所以用例连"禁用按钮不产生日志"都没证明到**，只是"点了一个没有点击动作的节点"。
+- **通则**：
+  - 用 `useUnmergedTree = true` 取到带 `contentDescription` 的节点时，**必须确认它持有 OnClick**；
+    要做"能不能点"的判定，用 **merged 树**（`useUnmergedTree = false`）或直接断言 `Disabled` 语义。
+  - 负路径用例必须配**正控**：先证明"该动作在应当生效时确实生效"，再断言"不该生效时不生效"。
+    只断言"增量为 0"而不证明"动作真的发出了"，等于没测。
+- 注：本项目的 Compose 断言口径（`substring=false` + `useUnmergedTree=true`）是为兼容合并语义树
+  而定的，**不能无条件沿用到需要判定可点击性的场景**。
+
+### 坑二十四：给"无事发生"类用例补正控时，**同批的其它用例往往也是空绿**
+- **日期与来源**：2026-09-24，Work Order1 裁决后 DEV 订正自测。
+- 修完翻页用例后，顺手给**滚动**用例补了同款正控（"滚动确实改变了阅读位置"），
+  立刻**失败**：`AssertionError: 滚动未改变阅读位置 … Actual: 0.0`。
+  原因与翻页同源：样本正文仅 **189 字符**，单屏即可容纳，**没有可滚动溢出**，
+  `scrollIntoView` 什么也滚不动。于是"事件增量为 0"同样只是"什么都没发生"。
+- **通则**：
+  1. 一处出现"空绿"，**要把同一批里所有形如『做了 X，某计数为 0』的用例全部过一遍正控** ——
+     它们共用同一个 fixture 时，往往因同一个原因集体失效。
+  2. **短样本（单屏可容纳）无法验证滚动与翻页**。要验证这两类动作，
+     fixture 必须有**真实的可滚动/可翻页溢出**（同章多页），否则只能如实记"不可验证"。
+  3. 直接调用 Readium `nav.goForward(animated=false)` **返回 `true` 也不代表位置变了**；
+     必须核对 `currentLocator.progression` / `href` 的实际变化。
+- **反向印证**：这次不是靠"再读一遍代码"发现的，而是靠**加正控**发现的 ——
+  与坑二十三的"负路径必须配正控"是同一条纪律的第二次兑现。
+
+### 坑二十五：`@get:Rule` 在**测试方法体之前**跑，方法体里设的注入永远是 null
+- **日期与来源**：2026-09-25，IRM RWI-11 第一切片（词法解析故障注入）。
+- 现象：`ReaderActivity.lexicalResolverOverride = fake` 写在 `@Test` 方法体第一行，
+  但事件里始终没有失败码。加日志后实测工厂打印
+  `factory: override=null`，正控用例报 `seen=[]`。
+- 真因：JUnit4 顺序为 **构造测试类 → 应用 `@Rule`（启动 Activity、构造 ViewModel）→ 执行方法体**。
+  方法体里赋值，对"构造期读取"的依赖已经太晚。
+- **正确做法**：用 `RuleChain.outerRule(注入规则).around(composeRule)`，
+  让注入规则先执行。改后日志显示
+  `override=…Test$resolverFor$1`，用例转绿。
+- **通则**：凡是"构造期消费"的注入点（静态 override、全局单例、DI 容器缓存），
+  注入时机必须早于**创建被测对象的那个规则**；在方法体里设一律视为无效。
+- **再次印证**：没有那个正控用例，这次会表现为"3 个用例全绿但什么都没测" ——
+  空绿第三次被同一纪律拦下。
+
+### 坑二十六：被调用方**抛异常**与**返回失败**是两条不同的路径，只测后者会漏掉"事件整个丢失"
+- **日期与来源**：2026-09-25，IRM RWI-11 第一切片 QA 回流。
+- 现象：DEV 的故障注入用例只让 fake **返回** `Failed(LEXICAL)`，全绿；QA 走查指出
+  `ReaderLookupStore` 直接调 `lexicalResolver.resolve(tap)`，**若它抛异常，事件根本不会被构造**，
+  raw 点击直接丢失。
+- **实证**：补一条"抛异常"用例后，把 store 的 `try/catch` 去掉做变异检验，
+  立刻出现 `lookup event count did not reach 1; actual=0` —— 确认原实现确实会丢事件。
+- **通则**：故障注入必须覆盖**两类**失败：①被调用方返回失败结果；②被调用方抛异常。
+  只测 ① 会漏掉②导致的"整条记录消失"，而后者恰恰是最严重的数据丢失。
+  边界处（本例是"记录 lookup 事件"这个边界）必须把异常转成受控失败，且**不得把异常消息写入 payload**。
+- 同类检查点：任何"外部依赖 + 本系统要留痕"的边界（写事件、存文件、发网络请求）都应确认
+  异常路径是否仍留下可解释的记录。
+
+### 坑二十七：日志/计数器清理不足会让"正控"本身空绿
+- **日期与来源**：同上，QA 回流第 5 条。
+- 正控用例依赖 companion 里的静态 `calls` 列表，但**没有每轮清空**；
+  `calls.contains("man")` 可能读到上一轮甚至上一次仪器运行的残留值 —— 正控自己变成空绿。
+- **做法**：①在注入规则的 `evaluate()` 进入前与 `finally` 里都重置计数；
+  ②断言**本轮的增量**（`count == 1`）而不是 `contains`；
+  ③仍要配变异检验（把注入改回"永远用生产实现"）确认它真会失败。
+- **通则**：静态/全局状态做观测点时必须**显式重置 + 断言增量**；
+  只断言"存在过"的观测点，跨用例运行时不可信。
+
+### 坑二十八：**块内偏移无法单独定位块** —— 按块长选块会稳定错到第 0 块
+- **日期与来源**：2026-09-25，IRM RWI-11 第二切片（locator/sentence 接线）。
+- 现象：`DefaultWordPositionResolver` 用"遍历块、`偏移 < 块长` 即命中"来选块，
+  多块场景下**永远返回第 0 块**（只要第 0 块够长，就能容纳任何较小的块内偏移）。
+- 被抓方式：新写的 JVM 单测 `resolvesTheCorrectBlockAmongSeveral` 直接报
+  `expected:<1> but was:<0>` —— **不是靠重读代码，是靠先写断言**。
+- **根因**：`blockTextOffset` 是**块内**偏移，不是章节级偏移。
+  多个块可以同时容纳同一个块内偏移量，长度信息**不足以**区分块。
+- **正确做法**：用能与块序列同序的显式标识选块（本例是 JS `pathOf()` 产出的 `p[n]` 序号），
+  序号越界就**如实判失败**，不要"就近取一个块"。
+- **通则**：当两个坐标系（DOM 路径 vs 抽取后块序列、块内偏移 vs 章节偏移）混用时，
+  先问"这个数属于哪个坐标系"，再决定能不能用它做唯一性判定；
+  **不要用"看起来能对上"的近似规则代替唯一标识**。
+
+### 坑二十九：跑设备测试前**必须**确认 `mWakefulness=Awake`
+- **日期与来源**：2026-09-25，同上。
+- 现象：新增用例后首次运行 **11/11 全失败**，报 `AssertionError: Reader has no visible WebView`。
+  看起来像"改动把 Reader 打挂了"，实际是设备处于 `mWakefulness=Asleep`，
+  WebView renderer 退出。
+- **做法**：跑之前 `adb shell dumpsys power | grep mWakefulness`；
+  必要时 `adb shell svc power stayon true` + `input keyevent KEYCODE_WAKEUP`。
+- **通则**：**同一轮内多个用例以完全相同的方式集体失败**时，先怀疑环境，
+  不要逐个去读产品代码 —— 与 `_shared/device-guide.md` 记录的是同一类陷阱。
+  该轮应明确记为**无效环境轮次**，不得计入产品回归，也不要写进交付结论。
+
+### 坑三十：改共享数据类的**参数顺序**会编译不过别人的测试
+- **日期与来源**：2026-09-25，IRM RWI-11 第二切片 QA 回流（QA-002）。
+- 现象：为加"块索引"给 `RawWordInteraction` 在中间插了个字段，
+  结果 QA 独立测试的 `RawWordInteraction(surface, href, path, offset, "", "")`
+  位置参数全部错位、编译失败；而 QA 测试属**独占区，DEV 不得修改** —— 等于把对方锁死。
+- **做法**：新字段一律**追加到末尾并给默认值**，既有位置参数构造因此继续成立。
+- **通则**：跨组共享的数据类/接口，**只允许在末尾追加可选字段**；
+  调整顺序、改类型、改语义都要先确认所有调用方（尤其**你无权修改的那些**）。
+- 附带教训：`StatementLocator.locate` 同样因改签名打断了 QA 的 `locate("Go!Next", 3)`；
+  解法是**保留原重载**、新增更多参数的重载，而不是替换签名。
+
+### 坑三十一：两个坐标系"看起来能对上"时，先证明它**唯一**再说
+- **日期与来源**：同上（QA-002 的根本原因）。
+- 现象：`blockPath` 的 `p[n]` 被拿来当"全章块序列下标"，`p[1]` 恰好对，
+  `div[1]/p[1]` 就错到第 0 块。因为 `p[n]` 是**同标签兄弟序号**，
+  而抽取块序列是**全章块级元素文档序**，且只为有自身内联文本的元素发块。
+- **更关键**：`TextBlock` 不记录嵌套深度，`p[1]` 与 `div[1]/p[1]` 末段相同 ——
+  该数据在原理上不可区分，再怎么调启发式都会在别的输入上翻车。
+- **做法**：①换用真正唯一的标识（本例：JS 按抽取器同一规则产出块下标）；
+  ②拿不到唯一键时，用**可核验的内容事实**做唯一性核对，**候选不唯一就显式失败**。
+- **通则**：任何"路径/序号/名字 → 下标"的映射，先问两件事：
+  ①两侧的计数口径是否**同源**？②拿不到唯一键时，失败是否比猜测更安全？
+  本项目已多次栽在"近似能对上就当成能对上"（参见坑二十八）。
