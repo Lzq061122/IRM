@@ -38,7 +38,34 @@ private fun requireEventContract(
         }
         LearningEventType.LOOKUP_OPENED -> {
             requirePayload(LookupOpenedPayload::class.java)
-            requirePresent(vocabularyEntryId, "vocabularyEntryId")
+            val lookup = payload as LookupOpenedPayload
+            if (lookup.rawSurface == null) {
+                requirePresent(vocabularyEntryId, "vocabularyEntryId or rawSurface")
+            } else {
+                requirePresent(sessionId, "sessionId")
+                requirePresent(bookId, "bookId")
+                require(lookup.rawSurface.isNotBlank()) { "rawSurface 不能为空" }
+                require(!lookup.resourceHref.isNullOrBlank()) { "raw lookup 缺少 resourceHref" }
+                require(!lookup.blockPath.isNullOrBlank()) { "raw lookup 缺少 blockPath" }
+                require(lookup.blockTextOffset != null && lookup.blockTextOffset >= 0) {
+                    "raw lookup 缺少块内偏移"
+                }
+                require(lookup.contextBefore.orEmpty().length <= 64 && lookup.contextAfter.orEmpty().length <= 64) {
+                    "raw lookup 上下文超出隐私上限"
+                }
+                require((lookup.occurrenceResolution == ResolutionStatus.RESOLVED) == (occurrenceId != null)) {
+                    "occurrence 解析状态与 occurrenceId 不一致"
+                }
+                // 裁决：当前 payload 不保存 lemma，不能仅凭函数返回候选词就标记词法 RESOLVED。
+                // 在没有可核验 lemma 事实之前，词法一律不得写 RESOLVED/AMBIGUOUS。
+                require(lookup.lexicalResolution == ResolutionStatus.UNRESOLVED) {
+                    "payload 尚无 lemma 字段，词法解析不得标记为 ${lookup.lexicalResolution}"
+                }
+                require(lookup.resolutionFailureStage != ResolutionFailureStage.LEXICAL ||
+                    lookup.lexicalResolution == ResolutionStatus.UNRESOLVED) {
+                    "词法失败阶段与词法解析状态矛盾"
+                }
+            }
         }
         LearningEventType.DISCOVERY_SHOWN -> {
             requirePayload(DiscoveryShownPayload::class.java)
@@ -79,11 +106,48 @@ data class EncounterConfirmedPayload(
 }
 
 @Serializable
+enum class ResolutionStatus { RESOLVED, AMBIGUOUS, UNRESOLVED }
+
+/**
+ * 解析失败的**阶段**。受控枚举，不含原文/异常消息/任意字符串（验收裁决 2026-09-25 第 1 条）。
+ *
+ * 语义（裁决 2026-09-25 第 3 条）：`resolutionFailureStage == null` **只能表示没有记录失败**，
+ * 不代表"未尝试"。区分"未尝试"与"尝试成功但未持久化 lemma"需要**显式的尝试事实字段**，
+ * 不能给 `null` 偷加语义 —— 本字段不承担该含义。
+ *
+ * 值非空 = **确已尝试且失败**，值指出失败阶段。
+ *
+ * `UNRESOLVED` 只表示"尚无可靠解析结果"，不含"尝试过并失败"的含义 —— 后者必须靠本码表达。
+ */
+@Serializable
+enum class ResolutionFailureStage {
+    /** 分词 / 词形还原阶段失败。 */
+    LEXICAL,
+    /** 定位器（locator）解析阶段失败。 */
+    LOCATOR,
+    /** 句子切分阶段失败。 */
+    SENTENCE,
+    /** occurrence 映射阶段失败。 */
+    OCCURRENCE,
+}
+
+@Serializable
 data class LookupOpenedPayload(
     val trigger: LookupTrigger,
     val dictionaryVersion: String? = null,
     /** 是否命中本地词典。NotFound 不能计为"用户学会了"。 */
     val dictionaryHit: Boolean = false,
+    /** 以下是原始点击证据；旧版按 entryId 记录的事件仍可反序列化。 */
+    val rawSurface: String? = null,
+    val resourceHref: String? = null,
+    val blockPath: String? = null,
+    val blockTextOffset: Int? = null,
+    val contextBefore: String? = null,
+    val contextAfter: String? = null,
+    val lexicalResolution: ResolutionStatus = ResolutionStatus.UNRESOLVED,
+    val occurrenceResolution: ResolutionStatus = ResolutionStatus.UNRESOLVED,
+    /** 解析失败阶段；`null` = **没有记录失败**（不代表"未尝试"，见 [ResolutionFailureStage]）。 */
+    val resolutionFailureStage: ResolutionFailureStage? = null,
 ) : LearningEventPayload
 
 @Serializable
@@ -145,6 +209,16 @@ data class LearningEvent(
     init {
         require(recordedAt.epochMillis >= 0L) { "recordedAt 非法" }
         requireEventContract(type, payload, sessionId, bookId, chapterId, vocabularyEntryId, occurrenceId)
+        if (type == LearningEventType.LOOKUP_OPENED && (payload as LookupOpenedPayload).rawSurface != null) {
+            require(schemaVersion.value >= 2) { "raw lookup 需要事件 schema v2" }
+        }
+        if (type == LearningEventType.LOOKUP_OPENED &&
+            (payload as LookupOpenedPayload).resolutionFailureStage != null
+        ) {
+            require(schemaVersion.value >= 3) {
+                "带解析失败阶段的事件需要 schema v3，实际为 ${schemaVersion.value}"
+            }
+        }
     }
 }
 
@@ -167,5 +241,15 @@ data class NewLearningEvent(
 ) {
     init {
         requireEventContract(type, payload, sessionId, bookId, chapterId, vocabularyEntryId, occurrenceId)
+        if (type == LearningEventType.LOOKUP_OPENED && (payload as LookupOpenedPayload).rawSurface != null) {
+            require(schemaVersion.value >= 2) { "raw lookup 需要事件 schema v2" }
+        }
+        if (type == LearningEventType.LOOKUP_OPENED &&
+            (payload as LookupOpenedPayload).resolutionFailureStage != null
+        ) {
+            require(schemaVersion.value >= 3) {
+                "带解析失败阶段的事件需要 schema v3，实际为 ${schemaVersion.value}"
+            }
+        }
     }
 }

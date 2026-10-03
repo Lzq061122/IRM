@@ -1,6 +1,7 @@
 package com.irm.domain.model
 
 import java.security.MessageDigest
+import java.util.UUID
 
 private const val UNIT_SEPARATOR = "␟"
 
@@ -75,6 +76,10 @@ object IrmDedupeKeys {
         occurrenceId: OccurrenceId,
         openedAt: IrmInstant,
     ): DedupeKey = DedupeKey(sha256Hex(join("lookup", sessionId.value, occurrenceId.value, openedAt.epochMillis.toString())))
+
+    /** 点击动作 ID 在面板打开时生成；同一次写入重试复用它，关闭后再次打开生成新 ID。 */
+    fun rawLookup(sessionId: SessionId, interactionId: UUID): DedupeKey =
+        DedupeKey(sha256Hex(join("raw-lookup", sessionId.value, interactionId.toString())))
 
     /** Discovery 是每个词全局只展示一次（规格 E3）。 */
     fun discovery(vocabularyEntryId: VocabularyEntryId): DedupeKey =

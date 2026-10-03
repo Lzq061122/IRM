@@ -46,6 +46,14 @@ object IrmVersions {
     /** 事件结构版本：IRM-002 定稿为 1。 */
     val EVENT_SCHEMA: SchemaVersion = SchemaVersion(1)
 
+    /**
+     * 含解析失败阶段字段（[ResolutionFailureStage]）的事件结构版本。
+     *
+     * 裁决 2026-09-25：新写事件递增 schema 版本；旧 payload 仍可解码
+     * （新字段带默认值 `null`，不为此改 Room 表结构）。
+     */
+    val EVENT_SCHEMA_WITH_RESOLUTION_FAILURE: SchemaVersion = SchemaVersion(3)
+
     val FAMILIARITY_V0: AlgorithmVersion = AlgorithmVersion("familiarity-v0")
     val LEMMATIZER_V0: AlgorithmVersion = AlgorithmVersion("lemma-en-v0")
     val PROJECTION_V0: ProjectionVersion = ProjectionVersion("projection-v0")
