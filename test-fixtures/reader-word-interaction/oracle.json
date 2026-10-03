@@ -1,0 +1,30 @@
+{
+  "source": "chapter.xhtml, manually counted from each p element's literal text",
+  "license": "CC0-1.0",
+  "offsetConvention": "zero-based Unicode code points, block-local, end exclusive",
+  "resourceHref": "OEBPS/chapter.xhtml",
+  "blocks": [
+    {"id":"basic","text":"Apple rests beside the river."},
+    {"id":"morphology","text":"She was running; then she went past a saw and chose the better path."},
+    {"id":"repeat","text":"The man saw the saw."},
+    {"id":"unknown","text":"A quartzlet glowed quietly."},
+    {"id":"split-a","text":"A green"},
+    {"id":"split-b","text":"house stood nearby."}
+  ],
+  "targets": [
+    {"id":"first-word","block":"basic","start":0,"end":5,"surface":"Apple"},
+    {"id":"common-word","block":"basic","start":19,"end":22,"surface":"the"},
+    {"id":"non-target","block":"basic","start":23,"end":28,"surface":"river"},
+    {"id":"running","block":"morphology","start":8,"end":15,"surface":"running"},
+    {"id":"went","block":"morphology","start":26,"end":30,"surface":"went"},
+    {"id":"saw-morph","block":"morphology","start":38,"end":41,"surface":"saw"},
+    {"id":"better","block":"morphology","start":56,"end":62,"surface":"better"},
+    {"id":"ordinary-man","block":"repeat","start":4,"end":7,"surface":"man"},
+    {"id":"saw-verb","block":"repeat","start":8,"end":11,"surface":"saw"},
+    {"id":"saw-noun","block":"repeat","start":16,"end":19,"surface":"saw"},
+    {"id":"no-result","block":"unknown","start":2,"end":11,"surface":"quartzlet"},
+    {"id":"split-green","block":"split-a","start":2,"end":7,"surface":"green"},
+    {"id":"split-house","block":"split-b","start":0,"end":5,"surface":"house"}
+  ],
+  "absentTokens": ["greenhouse"]
+}

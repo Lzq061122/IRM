@@ -1,0 +1,404 @@
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+com.irm.irm.feature.reader.qa.ReaderArbitrationTest:
+INSTRUMENTATION_STATUS: test=curlyApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: curly-right raw surface at actual offset 8 expected:<[can’]t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheRightSide(ReaderArbitrationTest.kt:246)
+
+INSTRUMENTATION_STATUS: stream=
+Error in curlyApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: curly-right raw surface at actual offset 8 expected:<[can’]t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheRightSide(ReaderArbitrationTest.kt:246)
+
+INSTRUMENTATION_STATUS: test=curlyApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=possessiveApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: possessive-right raw surface at actual offset 10 expected:<[river’]s> but was:<[]s>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheRightSide(ReaderArbitrationTest.kt:248)
+
+INSTRUMENTATION_STATUS: stream=
+Error in possessiveApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: possessive-right raw surface at actual offset 10 expected:<[river’]s> but was:<[]s>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheRightSide(ReaderArbitrationTest.kt:248)
+
+INSTRUMENTATION_STATUS: test=possessiveApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=lexicalProductionPathCalledOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=lexicalProductionPathCalledOnce
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=longChapterScrollOnlyCountsIfVerticalPositionChanges
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: vertical scroll not observed: locator=0.0 -> 0.0, anchor={"left":20,"top":0} -> {"left":20,"top":0}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.longChapterScrollOnlyCountsIfVerticalPositionChanges(ReaderArbitrationTest.kt:356)
+
+INSTRUMENTATION_STATUS: stream=
+Error in longChapterScrollOnlyCountsIfVerticalPositionChanges(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: vertical scroll not observed: locator=0.0 -> 0.0, anchor={"left":20,"top":0} -> {"left":20,"top":0}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.longChapterScrollOnlyCountsIfVerticalPositionChanges(ReaderArbitrationTest.kt:356)
+
+INSTRUMENTATION_STATUS: test=longChapterScrollOnlyCountsIfVerticalPositionChanges
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=lexicalTypedFailureKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=lexicalTypedFailureKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=straightApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: straight-right raw surface at actual offset 4 expected:<[Don']t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheRightSide(ReaderArbitrationTest.kt:244)
+
+INSTRUMENTATION_STATUS: stream=
+Error in straightApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: straight-right raw surface at actual offset 4 expected:<[Don']t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheRightSide(ReaderArbitrationTest.kt:244)
+
+INSTRUMENTATION_STATUS: test=straightApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=lexicalThrowKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=lexicalThrowKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=straightApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: straight-left raw surface at actual offset 0 expected:<Don['t]> but was:<Don[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheLeftSide(ReaderArbitrationTest.kt:243)
+
+INSTRUMENTATION_STATUS: stream=
+Error in straightApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: straight-left raw surface at actual offset 0 expected:<Don['t]> but was:<Don[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheLeftSide(ReaderArbitrationTest.kt:243)
+
+INSTRUMENTATION_STATUS: test=straightApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=possessiveApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: possessive-left raw surface at actual offset 4 expected:<river[’s]> but was:<river[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheLeftSide(ReaderArbitrationTest.kt:247)
+
+INSTRUMENTATION_STATUS: stream=
+Error in possessiveApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: possessive-left raw surface at actual offset 4 expected:<river[’s]> but was:<river[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheLeftSide(ReaderArbitrationTest.kt:247)
+
+INSTRUMENTATION_STATUS: test=possessiveApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=curlyApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: curly-left raw surface at actual offset 4 expected:<can[’t]> but was:<can[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheLeftSide(ReaderArbitrationTest.kt:245)
+
+INSTRUMENTATION_STATUS: stream=
+Error in curlyApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+org.junit.ComparisonFailure: curly-left raw surface at actual offset 4 expected:<can[’t]> but was:<can[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheLeftSide(ReaderArbitrationTest.kt:245)
+
+INSTRUMENTATION_STATUS: test=curlyApostropheLeftSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=nextChapterReallyChangesHrefWithoutLookup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nextChapterReallyChangesHrefWithoutLookup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=longChapterShowsPageMovementWithoutLookup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=longChapterShowsPageMovementWithoutLookup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+com.irm.irm.feature.reader.qa.ReaderWordInteractionTest:
+INSTRUMENTATION_STATUS: test=noDictionaryResultStillPersistsLookup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=noDictionaryResultStillPersistsLookup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=repeatedSawKeepsTwoDistinctSourceOffsets
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=repeatedSawKeepsTwoDistinctSourceOffsets
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openingAndNavigatingWithoutWordTapMakesNoLookup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openingAndNavigatingWithoutWordTapMakesNoLookup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=fontResizeAndOrientationKeepSawAtSourceOffset
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fontResizeAndOrientationKeepSawAtSourceOffset
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=ordinaryNonTargetWordOpensLookupAndPersistsRawEvent
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=ordinaryNonTargetWordOpensLookupAndPersistsRawEvent
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=adjacentBlocksNeverCreateGreenhouseLookup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=adjacentBlocksNeverCreateGreenhouseLookup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=sameWordAfterCloseCreatesSecondEventButOpenPanelDoesNot
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sameWordAfterCloseCreatesSecondEventButOpenPanelDoesNot
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=morphologicalSurfacesStayRawWhenLemmaIsUnresolved
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderWordInteractionTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=20
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=morphologicalSurfacesStayRawWhenLemmaIsUnresolved
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 29.764
+There were 7 failures:
+1) curlyApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: curly-right raw surface at actual offset 8 expected:<[can’]t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheRightSide(ReaderArbitrationTest.kt:246)
+2) possessiveApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: possessive-right raw surface at actual offset 10 expected:<[river’]s> but was:<[]s>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheRightSide(ReaderArbitrationTest.kt:248)
+3) longChapterScrollOnlyCountsIfVerticalPositionChanges(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+java.lang.AssertionError: vertical scroll not observed: locator=0.0 -> 0.0, anchor={"left":20,"top":0} -> {"left":20,"top":0}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.longChapterScrollOnlyCountsIfVerticalPositionChanges(ReaderArbitrationTest.kt:356)
+4) straightApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: straight-right raw surface at actual offset 4 expected:<[Don']t> but was:<[]t>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheRightSide(ReaderArbitrationTest.kt:244)
+5) straightApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: straight-left raw surface at actual offset 0 expected:<Don['t]> but was:<Don[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.straightApostropheLeftSide(ReaderArbitrationTest.kt:243)
+6) possessiveApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: possessive-left raw surface at actual offset 4 expected:<river[’s]> but was:<river[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheLeftSide(ReaderArbitrationTest.kt:247)
+7) curlyApostropheLeftSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest)
+org.junit.ComparisonFailure: curly-left raw surface at actual offset 4 expected:<can[’t]> but was:<can[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:235)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheLeftSide(ReaderArbitrationTest.kt:245)
+
+FAILURES!!!
+Tests run: 20,  Failures: 7
+
+
+INSTRUMENTATION_CODE: -1

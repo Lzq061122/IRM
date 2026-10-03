@@ -1,0 +1,37 @@
+--------- beginning of main
+09-25 09:06:05.114 11556 11572 I RWI_QA  : scroll progression 0.0 -> 0.0, anchor {"left":20,"top":0} -> {"left":20,"top":0}
+09-25 09:06:12.625 11556 11572 I RWI_QA  : chapter href OEBPS/apostrophes.xhtml -> OEBPS/long.xhtml
+09-25 09:06:14.068 11556 11572 I RWI_QA  : page progression 0.0 -> 0.0, anchor {"left":20,"top":0} -> {"left":-119.2727279663086,"top":0}, geometry={"width":5498,"viewport":393,"height":589,"viewportHeight":589,"scrollX":0,"scrollY":0}
+09-25 09:06:15.048 11556 11572 I RWI_QA  : tap no-result x=236 y=800 web=1080x1619 loc=0,501 rect={"x":86.18466186523438,"y":108.84091186523438,"width":393,"height":589}
+09-25 09:06:15.048 11556 11572 I RWI_QA  : tap=no-result screen=(236,800) webView=1080x1619 caret=6 nonce="a1ea89a7-08b8-4e7a-8ce8-e9ab8a7bd149"
+09-25 09:06:15.914 11556 11572 I RWI_QA  : tap saw-verb x=336 y=733 web=1080x1619 loc=0,501 rect={"x":122.28977966308594,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:15.915 11556 11572 I RWI_QA  : tap=saw-verb screen=(336,733) webView=1080x1619 caret=10 nonce="e22c40f6-ca81-4f9e-8ade-c07fefec70b4"
+09-25 09:06:16.246 11556 11572 I RWI_QA  : tap saw-noun x=506 y=733 web=1080x1619 loc=0,501 rect={"x":184.4119415283203,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:16.247 11556 11572 I RWI_QA  : tap=saw-noun screen=(506,733) webView=1080x1619 caret=18 nonce="e22c40f6-ca81-4f9e-8ade-c07fefec70b4"
+09-25 09:06:17.999 11556 11572 I RWI_QA  : tap saw-verb x=336 y=733 web=1080x1619 loc=0,501 rect={"x":122.28977966308594,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:18.000 11556 11572 I RWI_QA  : tap=saw-verb screen=(336,733) webView=1080x1619 caret=10 nonce="08aed51c-083d-41e1-9056-d7c9d3c43392"
+09-25 09:06:18.330 11556 11572 I RWI_QA  : tap saw-verb x=617 y=733 web=1080x1619 loc=0,501 rect={"x":224.57955169677734,"y":84.44886779785156,"width":393,"height":589}
+09-25 09:06:18.331 11556 11572 I RWI_QA  : tap=saw-verb screen=(617,733) webView=1080x1619 caret=10 nonce="08aed51c-083d-41e1-9056-d7c9d3c43392"
+09-25 09:06:18.949 11556 11572 I RWI_QA  : rotation beforeNonce="08aed51c-083d-41e1-9056-d7c9d3c43392" afterNonce="d2285c21-82a7-4801-a7be-91d14bb9c346" orientation=2
+09-25 09:06:18.952 11556 11572 I RWI_QA  : tap saw-verb x=681 y=407 web=2340x673 loc=0,242 rect={"x":247.74431610107422,"y":60.42045593261719,"width":851,"height":245}
+09-25 09:06:18.952 11556 11572 I RWI_QA  : tap=saw-verb screen=(681,407) webView=2340x673 caret=10 nonce="d2285c21-82a7-4801-a7be-91d14bb9c346"
+09-25 09:06:20.071 11556 11572 I RWI_QA  : tap ordinary-man x=236 y=733 web=1080x1619 loc=0,501 rect={"x":85.90056991577148,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:20.072 11556 11572 I RWI_QA  : tap=ordinary-man screen=(236,733) webView=1080x1619 caret=5 nonce="5b45f5b7-b316-41c3-9d99-4b56fa9b5743"
+09-25 09:06:21.496 11556 11572 I RWI_QA  : tap split-green x=201 y=866 web=1080x1619 loc=0,501 rect={"x":73.23579788208008,"y":133.05114364624023,"width":393,"height":589}
+09-25 09:06:21.497 11556 11572 I RWI_QA  : tap=split-green screen=(201,866) webView=1080x1619 caret=5 nonce="e905ca7d-8ed1-4761-bede-e1aec80bac4c"
+09-25 09:06:21.935 11556 11572 I RWI_QA  : tap split-house x=161 y=933 web=1080x1619 loc=0,501 rect={"x":58.664772033691406,"y":157.26136779785156,"width":393,"height":589}
+09-25 09:06:21.936 11556 11572 I RWI_QA  : tap=split-house screen=(161,933) webView=1080x1619 caret=2 nonce="e905ca7d-8ed1-4761-bede-e1aec80bac4c"
+09-25 09:06:22.678 11556 11572 I RWI_QA  : tap ordinary-man x=236 y=733 web=1080x1619 loc=0,501 rect={"x":85.90056991577148,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:22.679 11556 11572 I RWI_QA  : tap=ordinary-man screen=(236,733) webView=1080x1619 caret=5 nonce="3f818bda-730b-4309-a597-7e8129aed7cf"
+09-25 09:06:22.971 11556 11572 I RWI_QA  : tap ordinary-man x=236 y=733 web=1080x1619 loc=0,501 rect={"x":85.90056991577148,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:22.971 11556 11572 I RWI_QA  : tap=ordinary-man screen=(236,733) webView=1080x1619 caret=5 nonce="3f818bda-730b-4309-a597-7e8129aed7cf"
+09-25 09:06:23.332 11556 11572 I RWI_QA  : tap ordinary-man x=236 y=733 web=1080x1619 loc=0,501 rect={"x":85.90056991577148,"y":84.63068389892578,"width":393,"height":589}
+09-25 09:06:23.333 11556 11572 I RWI_QA  : tap=ordinary-man screen=(236,733) webView=1080x1619 caret=5 nonce="3f818bda-730b-4309-a597-7e8129aed7cf"
+09-25 09:06:24.350 11556 11572 I RWI_QA  : tap running x=365 y=600 web=1080x1619 loc=0,501 rect={"x":132.94318389892578,"y":36.21022891998291,"width":393,"height":589}
+09-25 09:06:24.350 11556 11572 I RWI_QA  : tap=running screen=(365,600) webView=1080x1619 caret=11 nonce="c84abd66-73f2-42eb-b5ff-aac457500167"
+09-25 09:06:24.784 11556 11572 I RWI_QA  : tap went x=717 y=600 web=1080x1619 loc=0,501 rect={"x":260.94034576416016,"y":36.21022891998291,"width":393,"height":589}
+09-25 09:06:24.786 11556 11572 I RWI_QA  : tap=went screen=(717,600) webView=1080x1619 caret=28 nonce="c84abd66-73f2-42eb-b5ff-aac457500167"
+09-25 09:06:25.101 11556 11572 I RWI_QA  : tap saw-morph x=957 y=600 web=1080x1619 loc=0,501 rect={"x":348.25852966308594,"y":36.21022891998291,"width":393,"height":589}
+09-25 09:06:25.101 11556 11572 I RWI_QA  : tap=saw-morph screen=(957,600) webView=1080x1619 caret=40 nonce="c84abd66-73f2-42eb-b5ff-aac457500167"
+09-25 09:06:25.416 11556 11572 I RWI_QA  : tap better x=417 y=667 web=1080x1619 loc=0,501 rect={"x":151.8892059326172,"y":60.42045593261719,"width":393,"height":589}
+09-25 09:06:25.417 11556 11572 I RWI_QA  : tap=better screen=(417,667) webView=1080x1619 caret=59 nonce="c84abd66-73f2-42eb-b5ff-aac457500167"

@@ -1,0 +1,10 @@
+{
+  "source": "IRM QA hand-written synthetic entries",
+  "license": "CC0-1.0",
+  "entries": {
+    "apple": ["a round fruit"],
+    "run": ["move quickly on foot"],
+    "saw": ["a tool with a toothed blade", "past tense of see"]
+  },
+  "deliberateNoResult": ["man", "river", "the", "quartzlet"]
+}

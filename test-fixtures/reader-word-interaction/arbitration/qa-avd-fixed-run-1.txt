@@ -1,0 +1,143 @@
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+com.irm.irm.feature.reader.qa.ReaderArbitrationTest:
+INSTRUMENTATION_STATUS: test=curlyApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: 等待阅读器状态超时（45000ms），最后一次观测到的状态是 Ready(bookTitle=IRM QA Apostrophe and Navigation, chapterTitle=null, currentHref=null, toc=[TocItem(href=OEBPS/apostrophes.xhtml, title=Apostrophes, depth=0), TocItem(href=OEBPS/long.xhtml, title=Long chapter, depth=0), TocItem(href=OEBPS/end.xhtml, title=Last chapter, depth=0)], canGoPrevious=false, canGoNext=false)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitStateUntil(ReaderTestFixture.kt:191)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState(ReaderTestFixture.kt:174)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState$default(ReaderTestFixture.kt:171)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:136)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheRightSide(ReaderArbitrationTest.kt:256)
+
+INSTRUMENTATION_STATUS: stream=
+Error in curlyApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: 等待阅读器状态超时（45000ms），最后一次观测到的状态是 Ready(bookTitle=IRM QA Apostrophe and Navigation, chapterTitle=null, currentHref=null, toc=[TocItem(href=OEBPS/apostrophes.xhtml, title=Apostrophes, depth=0), TocItem(href=OEBPS/long.xhtml, title=Long chapter, depth=0), TocItem(href=OEBPS/end.xhtml, title=Last chapter, depth=0)], canGoPrevious=false, canGoNext=false)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitStateUntil(ReaderTestFixture.kt:191)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState(ReaderTestFixture.kt:174)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState$default(ReaderTestFixture.kt:171)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:136)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.curlyApostropheRightSide(ReaderArbitrationTest.kt:256)
+
+INSTRUMENTATION_STATUS: test=curlyApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=possessiveApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheRightSide(ReaderArbitrationTest.kt:258)
+
+INSTRUMENTATION_STATUS: stream=
+Error in possessiveApostropheRightSide(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.possessiveApostropheRightSide(ReaderArbitrationTest.kt:258)
+
+INSTRUMENTATION_STATUS: test=possessiveApostropheRightSide
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=lexicalProductionPathCalledOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.lexicalProductionPathCalledOnce(ReaderArbitrationTest.kt:274)
+
+INSTRUMENTATION_STATUS: stream=
+Error in lexicalProductionPathCalledOnce(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.lexicalProductionPathCalledOnce(ReaderArbitrationTest.kt:274)
+
+INSTRUMENTATION_STATUS: test=lexicalProductionPathCalledOnce
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=longChapterScrollOnlyCountsIfVerticalPositionChanges
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.longChapterScrollOnlyCountsIfVerticalPositionChanges(ReaderArbitrationTest.kt:369)
+
+INSTRUMENTATION_STATUS: stream=
+Error in longChapterScrollOnlyCountsIfVerticalPositionChanges(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: word tap bridge not installed
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:142)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.longChapterScrollOnlyCountsIfVerticalPositionChanges(ReaderArbitrationTest.kt:369)
+
+INSTRUMENTATION_STATUS: test=longChapterScrollOnlyCountsIfVerticalPositionChanges
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=lexicalTypedFailureKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: 等待阅读器状态超时（45000ms），最后一次观测到的状态是 Ready(bookTitle=IRM QA Apostrophe and Navigation, chapterTitle=null, currentHref=null, toc=[TocItem(href=OEBPS/apostrophes.xhtml, title=Apostrophes, depth=0), TocItem(href=OEBPS/long.xhtml, title=Long chapter, depth=0), TocItem(href=OEBPS/end.xhtml, title=Last chapter, depth=0)], canGoPrevious=false, canGoNext=false)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitStateUntil(ReaderTestFixture.kt:191)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState(ReaderTestFixture.kt:174)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState$default(ReaderTestFixture.kt:171)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:136)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.lexicalTypedFailureKeepsOneRawEvent(ReaderArbitrationTest.kt:294)
+
+INSTRUMENTATION_STATUS: stream=
+Error in lexicalTypedFailureKeepsOneRawEvent(com.irm.irm.feature.reader.qa.ReaderArbitrationTest):
+java.lang.AssertionError: 等待阅读器状态超时（45000ms），最后一次观测到的状态是 Ready(bookTitle=IRM QA Apostrophe and Navigation, chapterTitle=null, currentHref=null, toc=[TocItem(href=OEBPS/apostrophes.xhtml, title=Apostrophes, depth=0), TocItem(href=OEBPS/long.xhtml, title=Long chapter, depth=0), TocItem(href=OEBPS/end.xhtml, title=Last chapter, depth=0)], canGoPrevious=false, canGoNext=false)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitStateUntil(ReaderTestFixture.kt:191)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState(ReaderTestFixture.kt:174)
+	at com.irm.irm.feature.reader.ReaderTestFixtureKt.awaitState$default(ReaderTestFixture.kt:171)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.ready(ReaderArbitrationTest.kt:136)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.apostropheTap(ReaderArbitrationTest.kt:203)
+	at com.irm.irm.feature.reader.qa.ReaderArbitrationTest.lexicalTypedFailureKeepsOneRawEvent(ReaderArbitrationTest.kt:294)
+
+INSTRUMENTATION_STATUS: test=lexicalTypedFailureKeepsOneRawEvent
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.irm.irm.feature.reader.qa.ReaderArbitrationTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=tokenizerDigitsFlagDistinguishesBypass
+INSTRUMENTATION_STATUS_CODE: 1

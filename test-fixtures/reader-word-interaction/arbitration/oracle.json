@@ -1,0 +1,18 @@
+{
+  "source": "QA handwritten XHTML text; ranges manually counted before Reader execution",
+  "license": "CC0-1.0",
+  "offsetConvention": "zero-based Unicode code points and UTF-16 units for these BMP-only words; block-local; end exclusive",
+  "chapters": [
+    {"file":"apostrophes.xhtml","href":"OEBPS/apostrophes.xhtml","targets":[
+      {"id":"straight-left","block":"straight","start":0,"end":5,"surface":"Don't","tapStart":0,"tapEnd":3},
+      {"id":"straight-right","block":"straight","start":0,"end":5,"surface":"Don't","tapStart":4,"tapEnd":5},
+      {"id":"ordinary-rush","block":"straight","start":6,"end":10,"surface":"rush","tapStart":6,"tapEnd":10},
+      {"id":"curly-left","block":"curly","start":4,"end":9,"surface":"can’t","tapStart":4,"tapEnd":7},
+      {"id":"curly-right","block":"curly","start":4,"end":9,"surface":"can’t","tapStart":8,"tapEnd":9},
+      {"id":"possessive-left","block":"possessive","start":4,"end":11,"surface":"river’s","tapStart":4,"tapEnd":9},
+      {"id":"possessive-right","block":"possessive","start":4,"end":11,"surface":"river’s","tapStart":10,"tapEnd":11}
+    ]},
+    {"file":"long.xhtml","href":"OEBPS/long.xhtml","targets":[]},
+    {"file":"end.xhtml","href":"OEBPS/end.xhtml","targets":[]}
+  ]
+}

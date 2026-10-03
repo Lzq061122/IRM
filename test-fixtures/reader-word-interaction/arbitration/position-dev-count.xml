@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.irm.irm.feature.reader.WordPositionResolverTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-25T12:26:46" hostname="CHINAMI-DK8UOFK" time="0.054">
+  <properties/>
+  <testcase name="sameInBlockOffsetDifferentBlockPathLandsOnDifferentBlocks" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.045"/>
+  <testcase name="providerThrowingYieldsLocatorFailure" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.001"/>
+  <testcase name="blockPathOrdinalOutOfRangeFailsLocator" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.001"/>
+  <testcase name="missingChapterTextYieldsUnresolved" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.001"/>
+  <testcase name="resolvesTheCorrectBlockAmongSeveral" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.0"/>
+  <testcase name="resolvesBlockAndSentenceFromRealChapterText" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.004"/>
+  <testcase name="locatesTheSentenceThatActuallyContainsTheWord" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.001"/>
+  <testcase name="offsetBeyondAllBlocksFailsLocator" classname="com.irm.irm.feature.reader.WordPositionResolverTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
